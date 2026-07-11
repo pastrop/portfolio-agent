@@ -19,6 +19,12 @@ like any run.  No API key needed.
 
 Design + locked decisions: see SESSION_NOTES.md → "What-If scenario tool".
 
+Large sleeves (≥10%) whose history can't reach the stress windows are handled
+by ``proxy_resolver``: a long-history stand-in is auto-picked (or given via
+``--proxy A=B``) for the loss-floor / Monte-Carlo checks ONLY — the delivered
+book is never changed, and every substitution (or refusal) is disclosed in the
+notes and ``proxy_substitutions``.  ``--no-auto-proxy`` disables it.
+
 Usage:
     # EDIT mode (before/after)
     uv run python whatif/whatif.py harness_output.json --substitute SPY=NVDA -o nvda
@@ -26,6 +32,8 @@ Usage:
     # DIRECT mode (standalone) — inline or file
     uv run python whatif/whatif.py --portfolio "SCHD=0.24,VTV=0.20,SGOV=0.56" -o my_book
     uv run python whatif/whatif.py --portfolio-file my_book.json
+    # modeling-only proxy override (either mode)
+    uv run python whatif/whatif.py --portfolio-file my_book.json --proxy VUSXX=SHV
 """
 
 from __future__ import annotations
@@ -56,6 +64,13 @@ from report import (                                          # noqa: E402
 )
 from risk import run_risk_profile                             # noqa: E402
 from tools import compute_backtest                            # noqa: E402
+
+# Sibling module (whatif/ is not a package; both script and importers put this
+# directory on sys.path).
+_WHATIF_DIR = os.path.dirname(os.path.abspath(__file__))
+if _WHATIF_DIR not in sys.path:
+    sys.path.insert(0, _WHATIF_DIR)
+from proxy_resolver import resolve_proxies                    # noqa: E402
 
 _WEIGHT_EPS = 1e-9
 
@@ -350,6 +365,7 @@ def evaluate(
     qtypes: dict[str, str],
     trailing_years: int = 5,
     precomputed: dict | None = None,
+    model_alloc: dict | None = None,
 ) -> dict:
     """
     Recompute the deterministic eval blocks for ``alloc``.  When ``precomputed``
@@ -357,16 +373,23 @@ def evaluate(
     are reused for the "before" side; the modified book passes ``precomputed=None``
     so everything is computed fresh.  Returns a dict with the harness-shaped
     blocks plus the trailing backtest and concentration.
+
+    ``model_alloc`` (from ``proxy_resolver``) is a modeling-only book — large
+    sleeves without stress-window history replaced by long-history stand-ins.
+    It feeds ONLY the two history-spanning checks (loss floor, Monte-Carlo);
+    pricing / correlation / trailing / concentration and the reported book
+    always use the REAL ``alloc``.
     """
+    model = model_alloc or alloc
     loss_floor_block = _reuse_or(
         precomputed, "loss_floor",
-        lambda: run_loss_floor_check(alloc, max_loss=target_max_loss,
+        lambda: run_loss_floor_check(model, max_loss=target_max_loss,
                                      descriptions=descriptions),
     )
     risk_block = _reuse_or(
         precomputed, "risk_profile",
         lambda: {"performed": True, "skipped_reason": None,
-                 **asdict(run_risk_profile(alloc, horizon_years=horizon_years))},
+                 **asdict(run_risk_profile(model, horizon_years=horizon_years))},
     )
     correlation_block = _reuse_or(
         precomputed, "correlation",
@@ -389,6 +412,40 @@ def evaluate(
         "trailing": _trailing_backtest(alloc, trailing_years),
         "concentration": _concentration(alloc, qtypes),
     }
+
+
+def _parse_proxy_flags(raw: list[str] | None) -> dict[str, str]:
+    """``--proxy A=B`` strings → ``{A: B}`` (upper-cased)."""
+    out: dict[str, str] = {}
+    for item in raw or []:
+        if "=" not in item:
+            raise ValueError(f"--proxy expects A=B, got '{item}'")
+        a, b = item.split("=", 1)
+        a, b = a.strip().upper(), b.strip().upper()
+        if not a or not b:
+            raise ValueError(f"--proxy expects A=B, got '{item}'")
+        out[a] = b
+    return out
+
+
+def _inject_proxy_records(eval_result: dict, proxy_report: dict) -> None:
+    """
+    Merge the resolver's ``{original, proxy, source, basis}`` records into the
+    two affected blocks' EXISTING ``proxy_substitutions`` arrays, so the .json
+    (and ui_designer, and report.py's "Long-history proxies used" lines)
+    disclose them with no schema change.
+    """
+    records = [
+        {"original": r["original"], "proxy": r["proxy"],
+         "source": r["source"], "basis": r["basis"]}
+        for r in proxy_report.get("resolutions", [])
+    ]
+    if not records:
+        return
+    for key in ("loss_floor", "risk_profile"):
+        blk = eval_result["blocks"].get(key)
+        if isinstance(blk, dict) and isinstance(blk.get("proxy_substitutions"), list):
+            blk["proxy_substitutions"].extend(records)
 
 
 # ===========================================================================
@@ -420,16 +477,18 @@ def compare(baseline_eval: dict, modified_eval: dict, *,
     def _within(lf: dict) -> str:
         if not lf.get("performed"):
             return "n/a"
+        if lf.get("organic_pass") is None:      # ran, but no year was judgeable
+            return "inconclusive (coverage)"
         return "within cap" if lf.get("organic_pass") else "BREACHES cap"
 
     wb, wm = blf.get("worst_gross_annual_loss"), mlf.get("worst_gross_annual_loss")
+
+    def _worst(w, lf: dict) -> str:
+        return f"{w * 100:+.1f}% ({lf.get('worst_year')})" if w is not None else "n/a"
+
     loss_cap_verdict = (
-        f"Worst stress-year loss "
-        f"{('%+.1f%%' % (wb * 100)) if wb is not None else 'n/a'} "
-        f"({blf.get('worst_year')}) → "
-        f"{('%+.1f%%' % (wm * 100)) if wm is not None else 'n/a'} "
-        f"({mlf.get('worst_year')}); ≤{target_max_loss:.0%} cap: "
-        f"{_within(blf)} → {_within(mlf)}"
+        f"Worst stress-year loss {_worst(wb, blf)} → {_worst(wm, mlf)}; "
+        f"≤{target_max_loss:.0%} cap: {_within(blf)} → {_within(mlf)}"
     )
 
     br = _horizon_row(b["blocks"]["risk_profile"], horizon_years)
@@ -654,7 +713,8 @@ def _render_standalone(eval_result: dict, *, notes: list[str], target_max_loss: 
         eval_result, baseline=None, notes=notes, target_max_loss=target_max_loss,
         horizon_years=horizon_years,
         methodology="User-specified portfolio (deterministic risk analysis; no LLM).",
-        rationale=f"Standalone analysis of a {len(alloc)}-holding portfolio.",
+        rationale=(f"Standalone analysis of a {len(alloc)}-holding portfolio."
+                   + (" Notes: " + "; ".join(notes) if notes else "")),
     )
     json_path = os.path.join(out_dir, f"whatif_{label}.json")
     with open(json_path, "w") as f:
@@ -761,6 +821,14 @@ def _build_parser() -> argparse.ArgumentParser:
                    help="pin TICKER at WEIGHT (fraction, e.g. GLD=0.10); others fill the rest.")
     p.add_argument("--remove", dest="edits", action=_EditAction, metavar="TICKER",
                    help="drop TICKER; the rest renormalize. Repeatable.")
+    # --- modeling-only proxies (both modes) ---
+    p.add_argument("--proxy", action="append", metavar="A=B", default=None,
+                   help="model A using B's history in the stress / Monte-Carlo "
+                        "checks (modeling-only — the book still holds A; contrast "
+                        "--substitute, which changes the book). Repeatable.")
+    p.add_argument("--no-auto-proxy", action="store_true",
+                   help="disable automatic long-history stand-in resolution for "
+                        "sleeves ≥10%% that lack stress-window data")
     # --- assumptions: explicit flag > baseline/file > default (0.05 / 5y / 100K) ---
     p.add_argument("--max-loss", type=float, default=None, metavar="FRACTION",
                    help="annual loss cap (direct-mode default 0.05; else from baseline/file)")
@@ -844,17 +912,47 @@ def _run_edit(args, raw_edits: list) -> int:
     for n in notes:
         print(f"  · {n}")
 
+    try:
+        manual_proxies = _parse_proxy_flags(args.proxy)
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+    auto_proxy = not args.no_auto_proxy
+
+    # Modeling-only stand-ins for the modified book (the one this run reports).
+    mod_proxy_report = resolve_proxies(modified_alloc, manual=manual_proxies,
+                                       enabled=auto_proxy)
+    for n in mod_proxy_report["notes"]:
+        print(f"  · {n}")
+    notes.extend(mod_proxy_report["notes"])
+
+    # The baseline side only needs resolution when its blocks aren't reusable
+    # from the input file (reused blocks are the run as it actually happened).
+    base_model = None
+    need_base = not all(
+        isinstance(baseline.get(k), dict) and baseline[k].get("performed")
+        for k in ("loss_floor", "risk_profile"))
+    if need_base:
+        base_report = resolve_proxies(baseline_alloc, manual=manual_proxies,
+                                      enabled=auto_proxy)
+        base_model = base_report["model_allocations"]
+        for n in base_report["notes"]:
+            print(f"  · baseline: {n}")
+
     qtypes = _security_types(set(baseline_alloc) | set(modified_alloc))
     print("Evaluating baseline (reusing computed blocks where present) …")
     base_eval = evaluate(baseline_alloc, descriptions=descriptions,
                          target_max_loss=target_max_loss, horizon_years=horizon_years,
                          capital=capital, qtypes=qtypes,
-                         trailing_years=args.trailing_years, precomputed=baseline)
+                         trailing_years=args.trailing_years, precomputed=baseline,
+                         model_alloc=base_model)
     print("Evaluating modified book …")
     mod_eval = evaluate(modified_alloc, descriptions=descriptions,
                         target_max_loss=target_max_loss, horizon_years=horizon_years,
                         capital=capital, qtypes=qtypes,
-                        trailing_years=args.trailing_years, precomputed=None)
+                        trailing_years=args.trailing_years, precomputed=None,
+                        model_alloc=mod_proxy_report["model_allocations"])
+    _inject_proxy_records(mod_eval, mod_proxy_report)
 
     comparison = compare(base_eval, mod_eval,
                          target_max_loss=target_max_loss, horizon_years=horizon_years)
@@ -899,11 +997,24 @@ def _run_direct(args) -> int:
     for n in notes:
         print(f"  · {n}")
 
+    try:
+        manual_proxies = _parse_proxy_flags(args.proxy)
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+    proxy_report = resolve_proxies(alloc, manual=manual_proxies,
+                                   enabled=not args.no_auto_proxy)
+    for n in proxy_report["notes"]:
+        print(f"  · {n}")
+    notes.extend(proxy_report["notes"])
+
     qtypes = _security_types(set(alloc))
     print("Evaluating portfolio …")
     eval_ = evaluate(alloc, descriptions={}, target_max_loss=max_loss,
                      horizon_years=horizon, capital=capital, qtypes=qtypes,
-                     trailing_years=args.trailing_years, precomputed=None)
+                     trailing_years=args.trailing_years, precomputed=None,
+                     model_alloc=proxy_report["model_allocations"])
+    _inject_proxy_records(eval_, proxy_report)
 
     json_path, md_path = _render_standalone(eval_, notes=notes, target_max_loss=max_loss,
                                             horizon_years=horizon, capital=capital,

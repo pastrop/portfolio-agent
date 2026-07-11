@@ -57,6 +57,32 @@ Edits apply in order, then the book renormalizes **once** (never silently):
 Assumptions resolve as **explicit CLI flag → file/baseline value → default**.
 Direct-mode defaults: `--max-loss 0.05`, `--horizon-years 5`, `--capital 100000`.
 
+### Auto-proxy for large sleeves without history
+
+A sleeve **≥ 10%** whose first data point can't reach the oldest stress year
+(2008) — and that the curated `RISK_PROXY_MAP` doesn't already cover — would
+sink the stress tests below their 90% coverage gate (e.g. `VUSXX`, a
+money-market *mutual fund*, has no Yahoo daily data before 2023). For such
+sleeves the tool attempts to pick a long-history stand-in from a **closed,
+curated shelf** (the proxy map's values + SPY), in order:
+
+1. **`--proxy A=B`** — your explicit choice (any weight; always wins).
+2. **Classification** — yfinance `quoteType`/`category` → curated table
+   (`MONEYMARKET → SHV`, `"Intermediate Core Bond" → AGG`, …). The only tier
+   that can catch a constant-NAV money market (zero variance ⇒ ρ undefined).
+3. **Measurement** — correlate the sleeve's *live* daily returns against each
+   candidate (≥126 overlapping days); accept the best match only at **ρ ≥ 0.80**
+   with a sane vol ratio.
+4. **Honest refusal** — nothing qualifies (e.g. `DBMF`: best candidate ρ≈0.30)
+   → the sleeve stays unmodeled and the note says exactly why.
+
+**Modeling-only:** the stand-in feeds just the stress-year and Monte-Carlo
+checks — pricing, correlation, trailing backtest, and the output book keep the
+real tickers (contrast `--substitute`, which changes the book). Every
+substitution and refusal lands in the report notes and in the blocks'
+`proxy_substitutions` (tagged `whatif-auto`/`manual`). `--no-auto-proxy`
+disables the automatic tiers.
+
 ## What it reports
 
 Recomputed from data (never the baseline's LLM-claimed numbers):

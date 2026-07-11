@@ -228,6 +228,17 @@ Each run produces two files in the directory it was run from:
   - Per-iteration detail
   - Planner / Generator / Evaluator / Refiner raw responses in collapsible `<details>` blocks
 
+## Companion tools (each has its own README)
+
+- **`viz/`** — LLM-driven dashboard designer: turns any `harness_output.json`
+  (or whatif output) into an interactive HTML dashboard.
+- **`whatif/`** — deterministic risk analysis, no LLM / API key: EDIT a
+  completed run (`--substitute/--set/--remove` → before/after deltas) or
+  ANALYZE a portfolio you supply (`--portfolio` / `--portfolio-file` →
+  standalone report). Large sleeves (≥10%) lacking stress-window history get
+  a long-history stand-in automatically (disclosed in the output; see
+  `whatif/README.md`).
+
 ## Configuration
 
 Edit the constants at the top of `harness.py`:
