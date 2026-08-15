@@ -38,7 +38,7 @@ import anthropic
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
-DEFAULT_MODEL = "claude-opus-4-7"
+DEFAULT_MODEL = "claude-opus-5"
 # Dashboards can be sizable — Tailwind classes, Chart.js scripts, embedded
 # data.  max_tokens is a CEILING not a quota — you only pay for tokens
 # actually generated, so set it high.  32k covers comprehensive multi-
@@ -48,8 +48,8 @@ DEFAULT_MAX_TOKENS = 32_768
 
 _MODEL_ALIASES: dict[str, str] = {
     "haiku":  "claude-haiku-4-5-20251001",
-    "sonnet": "claude-sonnet-4-6",
-    "opus":   "claude-opus-4-7",
+    "sonnet": "claude-sonnet-5",
+    "opus":   "claude-opus-5",
 }
 
 
@@ -116,7 +116,7 @@ SYSTEM_PROMPT = textwrap.dedent("""\
 
     SCHEMA OF THE harness_output.json YOU'LL RECEIVE:
     {
-      "model": str,                       # e.g. "claude-opus-4-7"
+      "model": str,                       # e.g. "claude-opus-5"
       "max_iterations": int,              # e.g. 3
       "pass_threshold": int,              # e.g. 7
       "target_max_loss": float,           # e.g. 0.05  (5% loss cap)

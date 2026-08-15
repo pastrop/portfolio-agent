@@ -17,7 +17,7 @@ What would you like the dashboard to show?
 (One sentence is fine; or describe a multi-section layout.)
 > compare iteration scores side-by-side and show a sortable table of final allocations
 
-→ Generating dashboard with claude-opus-4-7 (max_tokens=32768) ...
+→ Generating dashboard with claude-opus-5 (max_tokens=32768) ...
 ✓ Dashboard saved to: viz/generated/dashboard_20260524_143012.html
   Size: 14,832 bytes
   Opening in browser ...
@@ -95,7 +95,7 @@ uv run viz/ui_designer.py harness_output.json \
 |---|---|
 | `--prompt`, `-p` | Natural-language request. If omitted, the tool prompts interactively. |
 | `--output`, `-o` | Output HTML path. Default: `viz/generated/dashboard_<timestamp>.html` |
-| `--model` | Default `claude-opus-4-7`. Accepts the aliases `haiku`, `sonnet`, `opus`, or a full model ID. |
+| `--model` | Default `claude-opus-5`. Accepts the aliases `haiku`, `sonnet`, `opus`, or a full model ID. |
 | `--max-tokens` | Output token budget. Default `32768`. It's a *ceiling*, not a quota — you only pay for tokens actually generated, so set it high. Opus caps at 32k; Sonnet supports up to 64k. Bump (and switch to Sonnet) if the dashboard truncates. |
 | `--no-open` | Save the HTML but don't auto-open in the browser. |
 | `--interactive`, `-i` | After the initial generation, enter a REPL backed by the Claude Agent SDK. Each turn reads the current dashboard, applies targeted edits, and prints a one-line summary; you reload the browser to see the change. Session writes are scoped to the dashboard file (every other path is refused). |

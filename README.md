@@ -161,7 +161,7 @@ Plus yfinance batches for pricing / risk / correlation (no API key needed; per-t
 | Flag | Effect |
 |---|---|
 | `--test` | Smoke-test mode: Haiku 4.5 for ALL agents, 1 iteration, no refinement, no pricing, no risk, no correlation. ~3 API calls, cheapest end-to-end verification of the plumbing. Useful when Opus is overloaded or you just want to see the flow run. |
-| `--model {haiku\|sonnet\|opus\|fable\|<full-id>}` | Override the model **for all agents** (planner / generator / evaluator / refiner). Aliases resolve to `claude-haiku-4-5-20251001`, `claude-sonnet-4-6`, `claude-opus-4-7`, `claude-fable-5`. Any other string is passed through verbatim as a model ID. |
+| `--model {haiku\|sonnet\|opus\|fable\|<full-id>}` | Override the model **for all agents** (planner / generator / evaluator / refiner). Aliases resolve to `claude-haiku-4-5-20251001`, `claude-sonnet-5`, `claude-opus-5`, `claude-fable-5`. Any other string is passed through verbatim as a model ID. |
 | `--reasoning-model {haiku\|sonnet\|opus\|fable\|<full-id>}` | Override the model for **only the heavy reasoning agents** (generator / evaluator / refiner), leaving the **Planner** on its own model. Use it to A/B a reasoning model — e.g. `--reasoning-model fable` runs the reasoning agents on Claude Fable 5 (≈2× Opus cost) while the Planner stays on Sonnet. Ignored under `--test`; if combined with `--model`, this wins for the heavy agents. |
 | `--iterations N` | Override `MAX_ITERATIONS` for this run (default 3). |
 | `--max-loss FRACTION` | Override the max annual loss budget (`TARGET_MAX_LOSS`) as a fraction in `(0, 1)` — e.g. `0.10` for 10% (default 5%). Drives the Generator / Evaluator / Refiner prompts, the selection target, and the auto-derived under-utilisation band. **Unlike the other flags, this applies in `--test` mode too.** |
@@ -245,10 +245,11 @@ Edit the constants at the top of `harness.py`:
 
 | Constant | Default | Meaning |
 |---|---|---|
-| `MODEL` | `claude-opus-4-7` | Default model for Generator / Evaluator / Refiner (override via `--model`, which patches all three per-agent globals) |
-| `PLANNER_MODEL` | `claude-sonnet-4-6` | Model for the Planner (recall + JSON structuring) |
+| `MODEL` | `claude-opus-5` | Default model for Generator / Evaluator / Refiner (override via `--model`, which patches all three per-agent globals) |
+| `PLANNER_MODEL` | `claude-sonnet-5` | Model for the Planner (recall + JSON structuring) |
 | `MAX_TOKENS` | `4096` | Per-call token budget for most agents |
-| `REFINER_MAX_TOKENS` | `8192` | Refiner-only token budget (emits full portfolio + per-critique rationale; 4096 was truncating mid-string) |
+| `GENERATOR_MAX_TOKENS` / `EVALUATOR_MAX_TOKENS` / `REFINER_MAX_TOKENS` | `16384` | Heavy-reasoning-agent token budget (full portfolio JSON / backtest narration + critique) — defined in `api.py` |
+| `FABLE_MIN_MAX_TOKENS` | `64000` | Floor `call_claude()` bumps `max_tokens` up to whenever the resolved model is Claude Fable 5 / Mythos 5. Fable's thinking is always on and not configurable (no `budget_tokens`, can't disable), so at `effort="max"` it can spend the whole 16384 ceiling on thinking and return 0 chars of text — this floor fixes that. Requests above `STREAMING_MAX_TOKENS_THRESHOLD` (16000) are sent via `client.messages.stream(...)` instead of `.create(...)` to avoid the SDK's non-streaming timeout guard — defined in `api.py` |
 | `MAX_ITERATIONS` | `3` | Generator ↔ evaluator rounds (override via `--iterations`) |
 | `PASS_THRESHOLD` | `7` | Minimum average score for a portfolio to pass |
 | `TARGET_MAX_LOSS` | `0.05` | The max annual loss-budget target the selector aims for; also templated into the Generator / Evaluator / Refiner prompts. Override per run via `--max-loss` (or the server's `max_loss` field) |

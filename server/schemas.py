@@ -16,8 +16,8 @@ from pydantic import BaseModel, Field
 # Short aliases accepted in ``RunRequest.model``.  Mirrors harness.py's CLI.
 MODEL_ALIASES: dict[str, str] = {
     "haiku": "claude-haiku-4-5-20251001",
-    "sonnet": "claude-sonnet-4-6",
-    "opus": "claude-opus-4-7",
+    "sonnet": "claude-sonnet-5",
+    "opus": "claude-opus-5",
     "fable": "claude-fable-5",
 }
 

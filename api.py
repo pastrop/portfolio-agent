@@ -37,11 +37,11 @@ import anthropic
 # ---------------------------------------------------------------------------
 # Model selection (per-agent; patched by the CLI in harness.py)
 # ---------------------------------------------------------------------------
-MODEL = "claude-opus-4-7"
+MODEL = "claude-opus-5"
 # Per-agent override.  The Planner is mostly recall + JSON structuring, so
 # it doesn't need Opus.  Generator / Evaluator / Refiner do the real
 # reasoning work and stay on MODEL (Opus by default).
-PLANNER_MODEL = "claude-sonnet-4-6"
+PLANNER_MODEL = "claude-sonnet-5"
 
 # ---------------------------------------------------------------------------
 # Token budgets
@@ -50,15 +50,18 @@ MAX_TOKENS = 4096
 # ---- Heavy reasoning-agent headroom (Generator / Evaluator / Refiner) ----
 # These agents emit structured JSON AFTER a chunk of reasoning, and when
 # adaptive "thinking" is enabled those thinking tokens count against
-# max_tokens.  A powerful thinker like Fable 5 can spend the entire 4096
-# default on thinking and emit ZERO text (stop_reason=max_tokens, 0-char
-# response -> `_parse_json_response` falls back to an empty dict and the
-# agent's output is lost).  max_tokens is a CEILING, not a target — you are
-# billed for tokens actually generated, and adaptive thinking self-regulates —
-# so a generous ceiling is free insurance.  NB: on Opus 4.7/4.8 adaptive
-# thinking is OFF unless the request sets thinking={"type":"adaptive"} (this
-# harness does not — yet), so today this headroom is slack on Opus and load-
-# bearing mainly for Fable; see GENERATOR_EFFORT / EVALUATOR_EFFORT below.
+# max_tokens.  A powerful thinker can spend the entire budget on thinking and
+# emit ZERO text (stop_reason=max_tokens, 0-char response -> `_parse_json_
+# response` falls back to an empty dict and the agent's output is lost).
+# max_tokens is a CEILING, not a target — you are billed for tokens actually
+# generated, and adaptive thinking self-regulates — so a generous ceiling is
+# free insurance.  NB: on Opus 4.7/4.8 adaptive thinking was OFF unless the
+# request explicitly set thinking={"type":"adaptive"} (this harness never
+# has), so on those models this headroom used to be pure slack. THAT CHANGED
+# on Claude Opus 5: thinking is ON BY DEFAULT there (omitting `thinking` runs
+# adaptive), so the same 0-char-response failure that used to be Fable-only
+# now also hits Opus 5 at high effort — see the THINKING_MODEL_MIN_MAX_TOKENS
+# floor bump in call_claude() below, which now covers both.
 GENERATOR_MAX_TOKENS = 16384   # full portfolio JSON (allocations + descriptions
                                # + methodology + rationale) after reasoning
 REFINER_MAX_TOKENS = 16384     # portfolio JSON + point-by-point critique reply
@@ -67,6 +70,35 @@ EVALUATOR_MAX_TOKENS = 16384   # multi-round backtest narration + scores/critiqu
 # spec (objective / constraints / asset_universe / risk_budget /
 # evaluation_criteria) plus web_search narration fits comfortably in 8192.
 PLANNER_MAX_TOKENS = 8192
+
+# ---- Always-thinking-model floor (Claude Fable 5 / Mythos 5 / Opus 5) ----
+# Fable's thinking is ALWAYS ON and NOT configurable (no budget_tokens, no
+# thinking={"type": "disabled"} at all). Opus 5's thinking is ON BY DEFAULT
+# (omitting `thinking` runs adaptive, unlike Opus 4.7/4.8) and — at
+# GENERATOR_EFFORT/EVALUATOR_EFFORT/REFINER_EFFORT = "max" — disabling it
+# isn't even an option (thinking={"type":"disabled"} 400s above effort
+# "high" on Opus 5). Either way, the model can spend the ENTIRE max_tokens
+# ceiling on thinking and emit zero (or a truncated amount of) output text
+# (stop_reason=max_tokens -> _parse_json_response either returns {} or fails
+# on the incomplete JSON, and the pipeline silently loses that agent's
+# output). 128000 is Opus 5 / Fable 5's actual max output-token ceiling (see
+# the Claude API skill's model catalog) — call_claude() bumps max_tokens up
+# to this floor whenever the resolved model is Fable/Mythos/Opus 5,
+# regardless of which agent is calling. This is cheap insurance, since
+# you're only billed for tokens actually generated; adaptive thinking is
+# documented to self-regulate its depth rather than scale to fill whatever
+# ceiling it's given, so more headroom should mean more room for visible
+# output, not more thinking. If a response STILL truncates at this ceiling,
+# call_claude() falls back to retrying at a lower `effort` (see
+# _EFFORT_LADDER / MAX_TRUNCATION_RETRIES below) rather than giving up.
+THINKING_MODEL_MIN_MAX_TOKENS = 128000
+# Non-streaming requests above ~16K max_tokens risk the SDK's built-in
+# "this will probably take >10 minutes" guard (ValueError) as well as real
+# client-side timeouts on genuinely long generations. Once max_tokens
+# crosses this line, _messages_create_with_retry switches to
+# client.messages.stream(...).get_final_message() instead of
+# client.messages.create(...).
+STREAMING_MAX_TOKENS_THRESHOLD = 16000
 
 # ---------------------------------------------------------------------------
 # Effort (output_config.effort) for the heavy reasoning agents
@@ -156,7 +188,15 @@ def _messages_create_with_retry(**kwargs: Any) -> Any:
     """
     for attempt in range(1, RETRY_MAX_ATTEMPTS + 1):
         try:
-            resp = client.messages.create(**kwargs)
+            # Large max_tokens (the THINKING_MODEL_MIN_MAX_TOKENS floor, or
+            # any caller-supplied value above the threshold) risks the SDK's
+            # non-streaming timeout guard — stream instead and collect the
+            # accumulated final message.
+            if kwargs.get("max_tokens", 0) > STREAMING_MAX_TOKENS_THRESHOLD:
+                with client.messages.stream(**kwargs) as stream:
+                    resp = stream.get_final_message()
+            else:
+                resp = client.messages.create(**kwargs)
             # Surface truncation explicitly — otherwise it presents as
             # malformed JSON downstream and is hard to diagnose.  Include
             # the model name so mixed-model runs are easier to debug.
@@ -230,6 +270,27 @@ def _tool_result_content(value: Any) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Internal: is this Claude Fable 5 / Mythos 5 (always-on, unbudgeted thinking)
+# ---------------------------------------------------------------------------
+def _is_fable_model(model: str) -> bool:
+    """Whether ``model`` is Claude Fable 5 or Claude Mythos 5 (same
+    always-on-thinking behavior — see THINKING_MODEL_MIN_MAX_TOKENS above)."""
+    m = model.lower()
+    return "fable" in m or "mythos" in m
+
+
+# ---------------------------------------------------------------------------
+# Internal: is this Claude Opus 5 (thinking ON BY DEFAULT, unlike 4.7/4.8)
+# ---------------------------------------------------------------------------
+def _is_opus5_model(model: str) -> bool:
+    """Whether ``model`` is Claude Opus 5 specifically (not 4.x) — the first
+    Opus-tier model where omitting ``thinking`` runs adaptive thinking rather
+    than no thinking. See THINKING_MODEL_MIN_MAX_TOKENS above."""
+    m = model.lower()
+    return "opus-5" in m
+
+
+# ---------------------------------------------------------------------------
 # Internal: which models accept output_config.effort
 # ---------------------------------------------------------------------------
 def _model_supports_effort(model: str) -> bool:
@@ -238,13 +299,44 @@ def _model_supports_effort(model: str) -> bool:
 
     Effort is GA on Opus 4.5+, Sonnet 4.6, and Fable 5, but Haiku 4.5 and
     Sonnet 4.5 reject it with a 400.  This harness only ever runs
-    opus-4-7 / sonnet-4-6 / fable-5 / haiku-4-5 (the last via ``--test``), so
+    opus-5 / sonnet-5 / fable-5 / haiku-4-5 (the last via ``--test``), so
     excluding Haiku is what matters in practice; sonnet-4-5 is excluded too for
     safety.  Resolved at call time because ``--test`` patches ``MODEL`` to
     Haiku globally.
     """
     m = model.lower()
     return "haiku" not in m and "sonnet-4-5" not in m
+
+
+# ---------------------------------------------------------------------------
+# Internal: effort fallback ladder, used only when a response truncates
+# ---------------------------------------------------------------------------
+# Ordered most-to-least thorough.  When a response still hits
+# stop_reason="max_tokens" even at THINKING_MODEL_MIN_MAX_TOKENS (128000 —
+# already Opus 5 / Fable 5's actual ceiling), raising max_tokens further is
+# not an option, so the only lever left is to make the model think LESS.
+# call_claude() retries at the next rung down on truncation, never up, and
+# only for models that accept output_config.effort in the first place.
+_EFFORT_LADDER: list[str] = ["max", "xhigh", "high", "medium", "low"]
+# At most this many extra attempts (each one rung lower) before giving up
+# and returning whatever (possibly truncated) text came back — the caller's
+# `_parse_json_response` degrades gracefully from there, same as before this
+# fallback existed.
+MAX_TRUNCATION_RETRIES = 2
+
+
+def _next_lower_effort(effort: str | None) -> str | None:
+    """
+    Return the next weaker rung below ``effort`` in ``_EFFORT_LADDER``, or
+    ``None`` if ``effort`` is unrecognized (including ``None``) or already
+    the lowest rung — either way, signals "nothing left to step down to".
+    """
+    if effort not in _EFFORT_LADDER:
+        return None
+    idx = _EFFORT_LADDER.index(effort)
+    if idx + 1 >= len(_EFFORT_LADDER):
+        return None
+    return _EFFORT_LADDER[idx + 1]
 
 
 # ---------------------------------------------------------------------------
@@ -313,110 +405,157 @@ def call_claude(
     # would be invisible here.
     effective_model = model if model is not None else MODEL
 
-    create_kwargs: dict[str, Any] = {
-        "model": effective_model,
-        "max_tokens": max_tokens,
-        "system": system,
-        "messages": [{"role": "user", "content": user}],
-    }
-    if tools:
-        create_kwargs["tools"] = tools
-    if effort and _model_supports_effort(effective_model):
-        # output_config.effort tunes reasoning depth + thoroughness.  Silently
-        # skipped on models that reject it (Haiku under --test) so the smoke
-        # test still runs; resolved against effective_model (post --test patch).
-        create_kwargs["output_config"] = {"effort": effort}
+    # Fable/Mythos think unconditionally, and Opus 5 thinks by default (unlike
+    # 4.7/4.8) — both can burn the whole ceiling on thinking before emitting
+    # any output text. Give them a much larger floor than the caller asked
+    # for (see THINKING_MODEL_MIN_MAX_TOKENS above).
+    effective_max_tokens = max_tokens
+    if (
+        (_is_fable_model(effective_model) or _is_opus5_model(effective_model))
+        and effective_max_tokens < THINKING_MODEL_MIN_MAX_TOKENS
+    ):
+        effective_max_tokens = THINKING_MODEL_MIN_MAX_TOKENS
 
-    # Fast path: no tools means single round-trip, behavior identical
-    # to the pre-tool-use version of this wrapper.
-    if not tools:
-        resp = _messages_create_with_retry(**create_kwargs)
-        return _extract_text(resp)
+    def _attempt(effort_value: str | None) -> tuple[str, str | None]:
+        """
+        One full attempt at ``effort_value`` — either a single round-trip
+        (no tools) or the whole client-side tool-use loop.  Returns
+        ``(text, final_stop_reason)`` so the caller can decide whether to
+        retry at a lower effort on truncation.
+        """
+        create_kwargs: dict[str, Any] = {
+            "model": effective_model,
+            "max_tokens": effective_max_tokens,
+            "system": system,
+            "messages": [{"role": "user", "content": user}],
+        }
+        if tools:
+            create_kwargs["tools"] = tools
+        if effort_value and _model_supports_effort(effective_model):
+            # output_config.effort tunes reasoning depth + thoroughness.
+            # Silently skipped on models that reject it (Haiku under --test)
+            # so the smoke test still runs; resolved against effective_model
+            # (post --test patch).
+            create_kwargs["output_config"] = {"effort": effort_value}
 
-    # Client-side tool-use loop.  Server-side tools (web_search etc.)
-    # don't trigger this loop because they execute inline and return
-    # stop_reason="end_turn" on the first round.
-    handlers = tool_handlers or {}
-    resp: Any = None
-    for round_idx in range(1, max_tool_rounds + 1):
-        resp = _messages_create_with_retry(**create_kwargs)
+        # Fast path: no tools means single round-trip, behavior identical
+        # to the pre-tool-use version of this wrapper.
+        if not tools:
+            resp = _messages_create_with_retry(**create_kwargs)
+            return _extract_text(resp), getattr(resp, "stop_reason", None)
 
-        if getattr(resp, "stop_reason", None) != "tool_use":
-            return _extract_text(resp)
+        # Client-side tool-use loop.  Server-side tools (web_search etc.)
+        # don't trigger this loop because they execute inline and return
+        # stop_reason="end_turn" on the first round.
+        handlers = tool_handlers or {}
+        resp: Any = None
+        for round_idx in range(1, max_tool_rounds + 1):
+            resp = _messages_create_with_retry(**create_kwargs)
 
-        # Collect every tool_use block the model emitted (it may emit
-        # several in parallel — we execute them all and send back one
-        # batched user turn with all the tool_result blocks).
-        tool_uses = [
-            b for b in (getattr(resp, "content", []) or [])
-            if getattr(b, "type", None) == "tool_use"
-        ]
-        if not tool_uses:
-            # stop_reason claimed tool_use but there are no tool_use
-            # blocks — defensive bail-out, return whatever text exists.
-            return _extract_text(resp)
+            if getattr(resp, "stop_reason", None) != "tool_use":
+                return _extract_text(resp), getattr(resp, "stop_reason", None)
 
-        # Append the assistant turn to the conversation so the next
-        # request carries full context.
-        create_kwargs["messages"].append(
-            {"role": "assistant", "content": resp.content}
+            # Collect every tool_use block the model emitted (it may emit
+            # several in parallel — we execute them all and send back one
+            # batched user turn with all the tool_result blocks).
+            tool_uses = [
+                b for b in (getattr(resp, "content", []) or [])
+                if getattr(b, "type", None) == "tool_use"
+            ]
+            if not tool_uses:
+                # stop_reason claimed tool_use but there are no tool_use
+                # blocks — defensive bail-out, return whatever text exists.
+                return _extract_text(resp), getattr(resp, "stop_reason", None)
+
+            # Append the assistant turn to the conversation so the next
+            # request carries full context.
+            create_kwargs["messages"].append(
+                {"role": "assistant", "content": resp.content}
+            )
+
+            # Execute each tool and collect tool_result blocks.
+            tool_results: list[dict[str, Any]] = []
+            for tu in tool_uses:
+                name = getattr(tu, "name", "")
+                tu_id = getattr(tu, "id", "")
+                inp = getattr(tu, "input", {}) or {}
+                handler = handlers.get(name)
+                if handler is None:
+                    msg = f"ERROR: no handler registered for tool '{name}'"
+                    print(f"  ⚠️  tool '{name}' (round {round_idx}): {msg}",
+                          flush=True)
+                    tool_results.append({
+                        "type": "tool_result",
+                        "tool_use_id": tu_id,
+                        "content": msg,
+                        "is_error": True,
+                    })
+                    continue
+                try:
+                    # Log the call so the user can see the tool-use trace.
+                    # Keep input compact — just key names, not full values.
+                    print(
+                        f"  🔧 tool '{name}' (round {round_idx}) "
+                        f"called with keys: {list(inp.keys())}",
+                        flush=True,
+                    )
+                    result = handler(inp)
+                    tool_results.append({
+                        "type": "tool_result",
+                        "tool_use_id": tu_id,
+                        "content": _tool_result_content(result),
+                    })
+                except Exception as exc:
+                    msg = f"{type(exc).__name__}: {exc}"
+                    print(f"  ⚠️  tool '{name}' raised: {msg}", flush=True)
+                    tool_results.append({
+                        "type": "tool_result",
+                        "tool_use_id": tu_id,
+                        "content": msg,
+                        "is_error": True,
+                    })
+
+            create_kwargs["messages"].append(
+                {"role": "user", "content": tool_results}
+            )
+
+        # max_tool_rounds exhausted — the model is still asking for more
+        # tool calls.  Return whatever final text exists; the caller's JSON
+        # parser will degrade gracefully if nothing usable came back.
+        print(
+            f"  ⚠️  tool-use loop hit max_tool_rounds={max_tool_rounds}; "
+            f"returning last response (model may not be finished)",
+            flush=True,
         )
+        return _extract_text(resp), getattr(resp, "stop_reason", None)
 
-        # Execute each tool and collect tool_result blocks.
-        tool_results: list[dict[str, Any]] = []
-        for tu in tool_uses:
-            name = getattr(tu, "name", "")
-            tu_id = getattr(tu, "id", "")
-            inp = getattr(tu, "input", {}) or {}
-            handler = handlers.get(name)
-            if handler is None:
-                msg = f"ERROR: no handler registered for tool '{name}'"
-                print(f"  ⚠️  tool '{name}' (round {round_idx}): {msg}",
-                      flush=True)
-                tool_results.append({
-                    "type": "tool_result",
-                    "tool_use_id": tu_id,
-                    "content": msg,
-                    "is_error": True,
-                })
-                continue
-            try:
-                # Log the call so the user can see the tool-use trace.
-                # Keep input compact — just key names, not full values.
-                print(
-                    f"  🔧 tool '{name}' (round {round_idx}) "
-                    f"called with keys: {list(inp.keys())}",
-                    flush=True,
-                )
-                result = handler(inp)
-                tool_results.append({
-                    "type": "tool_result",
-                    "tool_use_id": tu_id,
-                    "content": _tool_result_content(result),
-                })
-            except Exception as exc:
-                msg = f"{type(exc).__name__}: {exc}"
-                print(f"  ⚠️  tool '{name}' raised: {msg}", flush=True)
-                tool_results.append({
-                    "type": "tool_result",
-                    "tool_use_id": tu_id,
-                    "content": msg,
-                    "is_error": True,
-                })
-
-        create_kwargs["messages"].append(
-            {"role": "user", "content": tool_results}
+    # Truncation-retry loop: if a response hits stop_reason="max_tokens" even
+    # at THINKING_MODEL_MIN_MAX_TOKENS, more max_tokens isn't available — the
+    # only remaining lever is less thinking, so step `effort` down the ladder
+    # and try again (each attempt is a fresh, independent conversation; the
+    # API is stateless per call_claude invocation, so restarting is safe).
+    # Stops as soon as a response doesn't truncate, the ladder bottoms out,
+    # or MAX_TRUNCATION_RETRIES is exhausted — at which point we return
+    # whatever (possibly still-truncated) text came back, same fail-soft
+    # degradation `_parse_json_response` already handled before this existed.
+    current_effort = effort
+    text = ""
+    retries_used = 0
+    while True:
+        text, stop_reason = _attempt(current_effort)
+        if stop_reason != "max_tokens" or retries_used >= MAX_TRUNCATION_RETRIES:
+            return text
+        next_effort = _next_lower_effort(current_effort)
+        if next_effort is None:
+            return text
+        retries_used += 1
+        print(
+            f"  ⚠️  {effective_model}: still truncated at max_tokens="
+            f"{effective_max_tokens}, effort={current_effort!r} — retrying "
+            f"at effort={next_effort!r} ({retries_used}/{MAX_TRUNCATION_RETRIES})",
+            flush=True,
         )
-
-    # max_tool_rounds exhausted — the model is still asking for more
-    # tool calls.  Return whatever final text exists; the caller's JSON
-    # parser will degrade gracefully if nothing usable came back.
-    print(
-        f"  ⚠️  tool-use loop hit max_tool_rounds={max_tool_rounds}; "
-        f"returning last response (model may not be finished)",
-        flush=True,
-    )
-    return _extract_text(resp)
+        current_effort = next_effort
 
 
 # ---------------------------------------------------------------------------
