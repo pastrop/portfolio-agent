@@ -25,3 +25,7 @@ runs/
 
 # Local-only session notes for fresh Claude Code sessions
 SESSION_NOTES.md
+
+# Re-creatable download caches: fund-universe pipeline (~225 MB), review evidence prices
+universe/.cache/
+review/data/
