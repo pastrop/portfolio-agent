@@ -238,6 +238,12 @@ Each run produces two files in the directory it was run from:
   standalone report). Large sleeves (≥10%) lacking stress-window history get
   a long-history stand-in automatically (disclosed in the output; see
   `whatif/README.md`).
+- **`universe/`** — deterministic fund-list pipeline, no LLM: turns every
+  US-listed ETF into short, nested lists of distinct exposures, as of today or
+  any past year-end.
+- **`engine/`** — walk-forward scoreboard, no LLM: re-runs portfolio methods at
+  every past decision date on data available then, and scores them (and this
+  tool's saved outputs) against simple baselines.
 
 ## Configuration
 
