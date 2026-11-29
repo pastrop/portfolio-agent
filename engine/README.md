@@ -144,22 +144,32 @@ baseline's return with no more breaches. Reference rows are never eligible.
 
 ### Where the long history comes from
 
-Each splice was checked over the months when both funds existed:
+Before an asset class had an ETF, its history comes from a long-running
+stand-in fund. Each stand-in was compared with the ETF whose history it
+extends (the oldest ETF in that class), using monthly returns over the months
+both existed. A correlation of 1.0 means they moved identically. Tracking
+error is the typical yearly gap between their returns.
 
-| Exposure | Stand-in (from) | Correlation with ETF | Tracking error/yr |
-|---|---|--:|--:|
-| US stocks | VFINX (1980) | 0.998 | 0.8% |
-| US aggregate bonds | VBMFX (1987) | 0.978 | 0.9% |
-| Long Treasuries | VUSTX (1986) | 0.992 | 2.3% |
-| TIPS | VIPSX (2000) | 0.993 | 0.7% |
-| Developed ex-US / emerging stocks | VGTSX (1996) / VEIEX (1994) | 0.984 / 0.978 | 3.0% / 4.4% |
-| REITs | VGSIX (1996) | 0.995 | 2.2% |
-| Gold | COMEX futures (2000) | 0.992 | 2.2% |
-| High yield | VWEHX (1980) | 0.906 | 4.4% |
-| Commodities | PCRIX (2002) | 0.906 | 8.2% |
-| Managed futures | RYMFX (2007) | **0.701** | **8.0%** (and +4.0%/yr return gap) |
+| Exposure | ETF | Stand-in (data from) | Months compared | Correlation | Tracking error/yr |
+|---|---|---|---|--:|--:|
+| US stocks | SPY | VFINX (1980) | 1993–2026 (405) | 0.998 | 0.8% |
+| US aggregate bonds | AGG | VBMFX (1987) | 2003–2026 (277) | 0.978 | 0.9% |
+| Long Treasuries | TLT | VUSTX (1986) | 2002–2026 (291) | 0.992 | 2.3% |
+| TIPS | TIP | VIPSX (2000) | 2004–2026 (274) | 0.993 | 0.7% |
+| Developed ex-US stocks | EFA | VGTSX (1996) | 2001–2026 (302) | 0.984 | 3.0% |
+| Emerging stocks | EEM | VEIEX (1994) | 2003–2026 (282) | 0.978 | 4.4% |
+| REITs | IYR | VGSIX (1996) | 2000–2026 (316) | 0.995 | 2.2% |
+| Gold | GLD | COMEX gold futures (2000) | 2004–2026 (263) | 0.992 | 2.2% |
+| High yield | HYG | VWEHX (1980) | 2007–2026 (234) | 0.906 | 4.4% |
+| Commodities | DBC | PCRIX (2002) | 2006–2026 (248) | 0.906 | 8.2% |
+| Managed futures | DBMF | RYMFX (2007) | 2019–2026 (89) | **0.701** | **8.0%** |
 
-Managed-futures history before 2019 is a weak proxy. Funds in that category
+The same check for every class, including intermediate and short Treasuries
+and investment-grade credit, is in the Data section of
+[output/board.md](output/board.md).
+
+Managed-futures history before mid-2019 is a weak proxy. While both existed,
+RYMFX also earned about 4% a year less than DBMF. Funds in that category
 differ from each other (DBMF vs KMLM vs AQMIX: 0.55–0.61), so treat any result
 that leans on 2008-era managed futures with care.
 
