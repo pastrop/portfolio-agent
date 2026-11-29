@@ -7,7 +7,7 @@ deterministic, point-in-time and uses no LLM.
 ```bash
 python -m universe fetch            # first time ~10 min (Yahoo rate limits); cached in universe/.cache
 python -m universe build            # latest list  -> universe/output/universe_<date>.{json,md}
-python -m universe history          # the list at every year-end since 2008 -> universe/output/history.{json,md}
+python -m universe history          # the list at every year-end since 2007 -> universe/output/history.{json,md}
 ```
 
 Run these from the repo root with the project venv. Once the cache exists,
@@ -54,9 +54,9 @@ December.
 
 | List | Candidates per year | Promised | Delivered | Worst year | 12-month windows past −10% |
 |---|--:|--:|--:|--:|--:|
-| core | 11–13 | 8.1% | 5.6% | −17.7% | 9% |
-| core + extended | 14–21 | 8.7% | 5.4% | −20.2% | 12% |
-| all three | 41–63 | 12.4% | 5.3% | −26.4% | 21% |
+| core | 11–13 | 8.1% | 5.5% | −17.8% | 10% |
+| core + extended | 14–21 | 8.6% | 5.0% | −21.2% | 12% |
+| all three | 41–63 | 12.7% | 5.6% | −25.4% | 22% |
 
 A longer list buys a bigger promise and more breaches, not more return,
 matching the earlier hand-picked 3/9/41-fund test. The core list performs like
@@ -74,7 +74,7 @@ this test because no ETF chain reaches back to 2007.)
 | 3 | Near-copies | Complete-linkage clusters: every pair has weekly correlation ≥0.97 **and** volatilities within 1.25× over the trailing 3 years. Representative = cheapest member trading ≥$25M/day | `stats.py` |
 | 4 | Candidates | **Core:** one per core asset class, broadest first (`CORE_ORDER`). **Extended:** one flagship per other category. **Granular:** every other cluster | `build.py` |
 | 5 | Distinct | Walk the candidates in order. Keep one only if the kept funds (long-only, no borrowing, the 12 most correlated) reproduce ≤90% of its weekly variance (≤80% for granular), measured out of sample, and leave ≥1.5%/yr unexplained | `stats.py` |
-| 6 | History | Each exposure's returns are its representative's, extended back with its oldest near-copy before launch | `returns.py` |
+| 6 | History | Each exposure's returns come from its longest-lived near-copy, then the next oldest where that one has no data. The representative is what to buy today, but a younger fund may have tracked something else before it became a copy: SPYM (formerly SPLG) followed another large-cap index until 2017 | `returns.py` |
 
 Lists are **nested**: core ⊂ core+extended ⊂ all three. A portfolio method can
 be scored on each, so whether a longer list helps is a measurement, not an

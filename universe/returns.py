@@ -1,11 +1,14 @@
 """
-Return history for an exposure: the representative's own returns, extended
-backwards with its near-copies' returns before it launched.
+Return history for an exposure: its near-copies' returns, longest-lived first.
 
-The chain is ``[representative, oldest copy, next oldest, ...]``; each day
-takes the first fund in the chain that has a return that day.  Near-copies
-are, by construction, >= 0.97 correlated at a similar volatility over the
-build window, so the older fund is a reasonable stand-in for earlier years.
+The chain is the cluster's members, oldest first; each day takes the first
+fund in the chain that has a return that day. Near-copies are, by
+construction, >= 0.97 correlated at a similar volatility over the build
+window, but only over that window. A younger fund may have followed a
+different mandate before: SPYM (formerly SPLG) tracked another large-cap
+index until 2017, with 2-5%/yr tracking error to SPY. The oldest member's
+record is the most consistent history of the exposure; the representative
+(cheapest liquid member) is what to buy today. Fee differences are a few bp.
 """
 
 from __future__ import annotations

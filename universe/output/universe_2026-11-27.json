@@ -1,6 +1,6 @@
 {
  "as_of": "2026-11-27",
- "built_at": "2026-11-28T10:55:43",
+ "built_at": "2026-11-28T22:31:42",
  "config": {
   "rules": {
    "min_history_years": 3.0,
@@ -131,7 +131,6 @@
     "SUSA"
    ],
    "history_chain": [
-    "SPYM",
     "SPY",
     "IVV",
     "IWB",
@@ -141,6 +140,7 @@
     "ITOT",
     "VV",
     "SUSA",
+    "SPYM",
     "SCHB",
     "SCHX",
     "VOO",
@@ -196,13 +196,13 @@
     "TOUS"
    ],
    "history_chain": [
-    "IDEV",
     "EFA",
     "IEFA",
     "INTF",
     "GSIE",
     "DIVI",
     "ESGD",
+    "IDEV",
     "AVDE",
     "DFAI",
     "DFIC",
@@ -246,10 +246,10 @@
     "GEM"
    ],
    "history_chain": [
-    "IEMG",
     "EEM",
     "AAXJ",
     "EEMA",
+    "IEMG",
     "GEM",
     "EMGF",
     "ESGE",
@@ -357,10 +357,10 @@
     "SCHQ"
    ],
    "history_chain": [
-    "SPTL",
     "TLT",
     "TLH",
     "BLV",
+    "SPTL",
     "VGLT",
     "SCHQ"
    ],
@@ -392,8 +392,8 @@
     "SCHP"
    ],
    "history_chain": [
-    "SCHP",
-    "TIP"
+    "TIP",
+    "SCHP"
    ],
    "history_start": "2003-12-05",
    "net_assets": 32149514300.0,
@@ -428,13 +428,13 @@
     "HYDB"
    ],
    "history_chain": [
-    "SCYB",
     "HYG",
     "JNK",
     "SPHY",
     "HYLB",
     "HYDB",
-    "USHY"
+    "USHY",
+    "SCYB"
    ],
    "history_start": "2007-04-11",
    "net_assets": 69980889950.0,
@@ -481,10 +481,10 @@
     "FREL"
    ],
    "history_chain": [
-    "SCHH",
     "IYR",
     "ICF",
     "VNQ",
+    "SCHH",
     "FREL",
     "XLRE",
     "DFAR"
@@ -529,8 +529,8 @@
     "DBC"
    ],
    "history_chain": [
-    "PDBC",
-    "DBC"
+    "DBC",
+    "PDBC"
    ],
    "history_start": "2006-02-06",
    "net_assets": 10006726510.0,
@@ -567,7 +567,6 @@
     "IGLD"
    ],
    "history_chain": [
-    "IAUM",
     "GLD",
     "IAU",
     "SGOL",
@@ -575,7 +574,8 @@
     "BAR",
     "GLDM",
     "AAAU",
-    "IGLD"
+    "IGLD",
+    "IAUM"
    ],
    "history_start": "2004-11-18",
    "net_assets": 240126231460.0,
@@ -658,11 +658,11 @@
     "ILCG"
    ],
    "history_chain": [
-    "SPYG",
     "QQQ",
     "IVW",
     "IWF",
     "IUSG",
+    "SPYG",
     "ONEQ",
     "ILCG",
     "IWY",
@@ -707,8 +707,8 @@
     "ESML"
    ],
    "history_chain": [
-    "VB",
     "IWM",
+    "VB",
     "SCHA",
     "VTWO",
     "SMLF",
@@ -797,8 +797,8 @@
     "VWOB"
    ],
    "history_chain": [
-    "VWOB",
-    "EMB"
+    "EMB",
+    "VWOB"
    ],
    "history_start": "2007-12-19",
    "net_assets": 20147649000.0,
@@ -879,8 +879,8 @@
     "CWB"
    ],
    "history_chain": [
-    "ICVT",
-    "CWB"
+    "CWB",
+    "ICVT"
    ],
    "history_start": "2009-04-16",
    "net_assets": 12860316700.0,
@@ -1300,10 +1300,10 @@
     "FTXL"
    ],
    "history_chain": [
-    "SOXQ",
     "SMH",
     "SOXX",
-    "FTXL"
+    "FTXL",
+    "SOXQ"
    ],
    "history_start": "2000-06-05",
    "net_assets": 113938128690.0,
@@ -1337,8 +1337,8 @@
     "FLKR"
    ],
    "history_chain": [
-    "FLKR",
-    "EWY"
+    "EWY",
+    "FLKR"
    ],
    "history_start": "2000-05-12",
    "net_assets": 24091217250.0,
@@ -1373,9 +1373,9 @@
     "RING"
    ],
    "history_chain": [
-    "RING",
     "GDX",
-    "GDXJ"
+    "GDXJ",
+    "RING"
    ],
    "history_start": "2006-05-22",
    "net_assets": 32954878140.0,
@@ -1585,8 +1585,8 @@
     "KBE"
    ],
    "history_chain": [
-    "KRE",
-    "KBE"
+    "KBE",
+    "KRE"
    ],
    "history_start": "2005-11-15",
    "net_assets": 5504129410.0,
@@ -1749,8 +1749,8 @@
     "SIVR"
    ],
    "history_chain": [
-    "SIVR",
-    "SLV"
+    "SLV",
+    "SIVR"
    ],
    "history_start": "2006-04-28",
    "net_assets": 28635784460.0,
@@ -1878,8 +1878,8 @@
     "MCHI"
    ],
    "history_chain": [
-    "MCHI",
-    "FXI"
+    "FXI",
+    "MCHI"
    ],
    "history_start": "2004-10-08",
    "net_assets": 9257429730.0,
@@ -1914,9 +1914,9 @@
     "FCOM"
    ],
    "history_chain": [
-    "XLC",
     "VOX",
-    "FCOM"
+    "FCOM",
+    "XLC"
    ],
    "history_start": "2004-09-29",
    "net_assets": 28559221660.0,
@@ -2040,9 +2040,9 @@
     "IPAC"
    ],
    "history_chain": [
-    "FLJP",
     "EWJ",
     "IPAC",
+    "FLJP",
     "BBJP"
    ],
    "history_start": "1996-03-18",
@@ -2191,8 +2191,8 @@
     "FLIN"
    ],
    "history_chain": [
-    "INDA",
     "EPI",
+    "INDA",
     "FLIN"
    ],
    "history_start": "2008-02-26",
@@ -2473,8 +2473,8 @@
     "BBCA"
    ],
    "history_chain": [
-    "BBCA",
-    "EWC"
+    "EWC",
+    "BBCA"
    ],
    "history_start": "1996-03-18",
    "net_assets": 19502245900.0,
@@ -3651,8 +3651,8 @@
     "MORT"
    ],
    "history_chain": [
-    "MORT",
-    "REM"
+    "REM",
+    "MORT"
    ],
    "history_start": "2007-05-04",
    "net_assets": 764445696.0,
@@ -5504,9 +5504,9 @@
     "SCHR"
    ],
    "history_chain": [
-    "VGIT",
     "IEI",
     "SPTI",
+    "VGIT",
     "SCHR"
    ],
    "history_start": "2007-01-11",
@@ -5539,8 +5539,8 @@
     "SPTS"
    ],
    "history_chain": [
-    "VGSH",
     "SHY",
+    "VGSH",
     "SCHO",
     "SPTS"
    ],
@@ -5581,9 +5581,9 @@
     "VCEB"
    ],
    "history_chain": [
-    "VCIT",
     "IGIB",
     "USIG",
+    "VCIT",
     "CORP",
     "SPBO",
     "QLTA",
@@ -5622,8 +5622,8 @@
     "SCHJ"
    ],
    "history_chain": [
-    "VCSH",
     "IGSB",
+    "VCSH",
     "SCHJ"
    ],
    "history_start": "2007-01-11",
@@ -5663,8 +5663,8 @@
     "SPLB"
    ],
    "history_chain": [
-    "VCLT",
     "SPLB",
+    "VCLT",
     "IGLB"
    ],
    "history_start": "2009-03-11",
@@ -5709,9 +5709,9 @@
     "SPMB"
    ],
    "history_chain": [
-    "VMBS",
     "MBB",
     "SPMB",
+    "VMBS",
     "JMBS"
    ],
    "history_start": "2007-03-16",
@@ -5776,8 +5776,8 @@
     "VBK"
    ],
    "history_chain": [
-    "VXF",
     "IWO",
+    "VXF",
     "VBK"
    ],
    "history_start": "2000-07-28",
@@ -5813,8 +5813,8 @@
     "JHMM"
    ],
    "history_chain": [
-    "SCHM",
     "IWR",
+    "SCHM",
     "JHMM"
    ],
    "history_start": "2001-08-27",
@@ -5849,8 +5849,8 @@
     "STIP"
    ],
    "history_chain": [
-    "VTIP",
-    "STIP"
+    "STIP",
+    "VTIP"
    ],
    "history_start": "2010-12-03",
    "net_assets": 91594471100.0,
@@ -5882,9 +5882,9 @@
     "PXF"
    ],
    "history_chain": [
-    "VYMI",
     "PXF",
     "FNDF",
+    "VYMI",
     "JIVE"
    ],
    "history_start": "2007-06-25",
@@ -6259,10 +6259,10 @@
     "CWI"
    ],
    "history_chain": [
-    "VEA",
     "CWI",
     "VEU",
     "SPDW",
+    "VEA",
     "ACWX",
     "SCHF",
     "VXUS",
@@ -6343,8 +6343,8 @@
     "IWS"
    ],
    "history_chain": [
-    "RSP",
-    "IWS"
+    "IWS",
+    "RSP"
    ],
    "history_start": "2001-08-02",
    "net_assets": 115605856400.0,
@@ -6488,8 +6488,8 @@
     "FSMD"
    ],
    "history_chain": [
-    "IJH",
     "MDY",
+    "IJH",
     "IVOO",
     "SPMD",
     "FSMD",
@@ -6529,8 +6529,8 @@
     "SPGM"
    ],
    "history_chain": [
-    "VT",
     "ACWI",
+    "VT",
     "URTH",
     "SPGM"
    ],
@@ -6652,10 +6652,10 @@
     "AVSC"
    ],
    "history_chain": [
-    "SPSM",
     "IJR",
     "IWN",
     "VIOO",
+    "SPSM",
     "FNDA",
     "DFAS",
     "AVSC"
@@ -6781,9 +6781,9 @@
     "FELV"
    ],
    "history_chain": [
-    "VONV",
     "IWD",
     "IWX",
+    "VONV",
     "JAVA",
     "FELV"
    ],
@@ -6874,8 +6874,8 @@
     "IEO"
    ],
    "history_chain": [
-    "XOP",
-    "IEO"
+    "IEO",
+    "XOP"
    ],
    "history_start": "2006-05-05",
    "net_assets": 5559724140.0,
@@ -7044,9 +7044,9 @@
     "VOOV"
    ],
    "history_chain": [
-    "SPYV",
     "IVE",
     "IUSV",
+    "SPYV",
     "VOOV"
    ],
    "history_start": "2000-05-26",
@@ -7261,9 +7261,9 @@
     "AVIV"
    ],
    "history_chain": [
-    "DFIV",
     "EFV",
     "IVLU",
+    "DFIV",
     "AVIV"
    ],
    "history_start": "2005-08-05",
@@ -7361,8 +7361,8 @@
     "IEV"
    ],
    "history_chain": [
-    "VGK",
     "IEV",
+    "VGK",
     "IEUR",
     "BBEU"
    ],
@@ -7470,8 +7470,8 @@
     "XCEM"
    ],
    "history_chain": [
-    "EMXC",
-    "XCEM"
+    "XCEM",
+    "EMXC"
    ],
    "history_start": "2015-09-02",
    "net_assets": 27405880590.0,
@@ -7857,8 +7857,8 @@
     "FLQL"
    ],
    "history_chain": [
-    "DYNF",
     "FLQL",
+    "DYNF",
     "THRO"
    ],
    "history_start": "2017-04-28",
@@ -7985,10 +7985,10 @@
     "FNDB"
    ],
    "history_chain": [
-    "FNDX",
     "PRF",
     "RWL",
-    "FNDB"
+    "FNDB",
+    "FNDX"
    ],
    "history_start": "2005-12-20",
    "net_assets": 50422022760.0,
@@ -8130,9 +8130,9 @@
     "HYS"
    ],
    "history_chain": [
-    "SHYG",
     "HYS",
-    "SJNK"
+    "SJNK",
+    "SHYG"
    ],
    "history_start": "2011-06-17",
    "net_assets": 13694494200.0,
@@ -8285,8 +8285,8 @@
     "FEZ"
    ],
    "history_chain": [
-    "FEZ",
-    "EZU"
+    "EZU",
+    "FEZ"
    ],
    "history_start": "2000-07-31",
    "net_assets": 13236422610.0,
@@ -8507,8 +8507,8 @@
     "XNTK"
    ],
    "history_chain": [
-    "AIQ",
-    "XNTK"
+    "XNTK",
+    "AIQ"
    ],
    "history_start": "2000-10-02",
    "net_assets": 11517213460.0,
@@ -8560,8 +8560,8 @@
     "DON"
    ],
    "history_chain": [
-    "VBR",
     "IJJ",
+    "VBR",
     "MDYV",
     "DON"
    ],
@@ -8658,8 +8658,8 @@
     "SDY"
    ],
    "history_chain": [
-    "NOBL",
-    "SDY"
+    "SDY",
+    "NOBL"
    ],
    "history_start": "2005-11-15",
    "net_assets": 35771344900.0,
@@ -8964,8 +8964,8 @@
     "DUHP"
    ],
    "history_chain": [
-    "DUHP",
-    "DGRW"
+    "DGRW",
+    "DUHP"
    ],
    "history_start": "2013-05-22",
    "net_assets": 36298998800.0,
@@ -9126,8 +9126,8 @@
     "IMCG"
    ],
    "history_chain": [
-    "VOT",
-    "IMCG"
+    "IMCG",
+    "VOT"
    ],
    "history_start": "2004-07-13",
    "net_assets": 36417705940.0,
@@ -9169,8 +9169,8 @@
     "PXH"
    ],
    "history_chain": [
-    "FNDE",
-    "PXH"
+    "PXH",
+    "FNDE"
    ],
    "history_start": "2007-09-28",
    "net_assets": 11904633770.0,
@@ -9375,8 +9375,8 @@
     "RWR"
    ],
    "history_chain": [
-    "USRT",
-    "RWR"
+    "RWR",
+    "USRT"
    ],
    "history_start": "2001-08-27",
    "net_assets": 6113386240.0,
@@ -9978,8 +9978,8 @@
     "DFUV"
    ],
    "history_chain": [
-    "DFLV",
-    "DFUV"
+    "DFUV",
+    "DFLV"
    ],
    "history_start": "2022-05-09",
    "net_assets": 22976577500.0,
@@ -10210,8 +10210,8 @@
     "PSC"
    ],
    "history_chain": [
-    "SLYG",
     "IJT",
+    "SLYG",
     "PSC"
    ],
    "history_start": "2000-07-28",
@@ -11342,8 +11342,8 @@
     "DSI"
    ],
    "history_chain": [
-    "SNPE",
-    "DSI"
+    "DSI",
+    "SNPE"
    ],
    "history_start": "2006-11-17",
    "net_assets": 8210070020.0,
@@ -11652,8 +11652,8 @@
     "QQEW"
    ],
    "history_chain": [
-    "QQQE",
-    "QQEW"
+    "QQEW",
+    "QQQE"
    ],
    "history_start": "2006-05-02",
    "net_assets": 3203073020.0,
@@ -11969,8 +11969,8 @@
     "EPP"
    ],
    "history_chain": [
-    "BBAX",
-    "EPP"
+    "EPP",
+    "BBAX"
    ],
    "history_start": "2001-10-26",
    "net_assets": 8999413500.0,
@@ -12593,8 +12593,8 @@
     "DGCB"
    ],
    "history_chain": [
-    "DGCB",
-    "DFGP"
+    "DFGP",
+    "DGCB"
    ],
    "history_start": "2023-11-08",
    "net_assets": 4954053760.0,

@@ -125,7 +125,7 @@ def main(argv: list[str] | None = None) -> None:
     b = sub.add_parser("build", help="build one list")
     b.add_argument("--as-of", default=None)
     h = sub.add_parser("history", help="point-in-time lists at year-ends")
-    h.add_argument("--start", type=int, default=2008)
+    h.add_argument("--start", type=int, default=2007)
     h.add_argument("--end", type=int, default=2025)
     h.add_argument("--write-each", action="store_true", help="also write each year's report")
     a = p.parse_args(argv)

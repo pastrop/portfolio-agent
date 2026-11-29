@@ -4,6 +4,7 @@ Each row is built only from prices up to that date (size and cost filters apply 
 
 | As of | Eligible | Clusters | Core | Extended | Granular | Core funds |
 |---|--:|--:|--:|--:|--:|---|
+| 2007-12-31 | 96 | 64 | 9 | 2 | 26 | IVV EFA EEM AGG TLT TIP LQD ICF GLD |
 | 2008-12-31 | 125 | 62 | 10 | 2 | 15 | IVV EFA VWO AGG TLT SHY TIP LQD VNQ IAU |
 | 2009-12-31 | 128 | 77 | 11 | 4 | 30 | IVV EFA VWO AGG TLT SHY TIP LQD VNQ DBC IAU |
 | 2010-12-31 | 149 | 99 | 13 | 8 | 36 | BIL IVV VEA VWO BND IEI TLT TIP LQD JNK VNQ DBC IAU |

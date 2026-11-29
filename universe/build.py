@@ -138,7 +138,9 @@ def build_universe(as_of, cfg: Config = Config(), inputs: Inputs | None = None) 
             "asset_class": scr.at[dominant, "asset_class"],
             "category": scr.at[dominant, "category"],
             "members": sorted(members, key=lambda s: -traded[s]),
-            "history_chain": [rep] + [s for s in by_age if s != rep],
+            # oldest first: a younger fund may have tracked something else before it
+            # became a copy (SPYM, formerly SPLG, followed another index until 2017)
+            "history_chain": by_age,
             "history_start": str(scr.at[by_age[0], "first_date"].date()),
             "net_assets": float(aum.sum()),
             "dollar_volume_total": float(scr.loc[members, "dollar_volume"].fillna(0.0).sum()),

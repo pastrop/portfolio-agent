@@ -1,5 +1,213 @@
 [
  {
+  "as_of": "2007-12-31",
+  "cash": null,
+  "eligible": 96,
+  "clusters": 64,
+  "core": [
+   "IVV",
+   "EFA",
+   "EEM",
+   "AGG",
+   "TLT",
+   "TIP",
+   "LQD",
+   "ICF",
+   "GLD"
+  ],
+  "core_classes": [
+   "us_equity",
+   "intl_equity",
+   "em_equity",
+   "us_bond_core",
+   "us_treasury_long",
+   "tips",
+   "ig_credit",
+   "real_estate",
+   "gold"
+  ],
+  "extended": 2,
+  "granular": 26,
+  "lists": {
+   "core": [
+    "IVV",
+    "EFA",
+    "EEM",
+    "AGG",
+    "TLT",
+    "TIP",
+    "LQD",
+    "ICF",
+    "GLD"
+   ],
+   "extended": [
+    "IJR",
+    "QQQ"
+   ],
+   "granular": [
+    "XLF",
+    "XLE",
+    "EWZ",
+    "FXI",
+    "RTH",
+    "SMH",
+    "XLB",
+    "EWJ",
+    "XLU",
+    "EWW",
+    "EWY",
+    "EWT",
+    "EWH",
+    "IBB",
+    "XLV",
+    "XLP",
+    "IYT",
+    "EWA",
+    "EWS",
+    "BBH",
+    "EWM",
+    "EWC",
+    "EZA",
+    "EWP",
+    "IYZ",
+    "EWD"
+   ]
+  },
+  "chains": {
+   "IVV": [
+    "SPY",
+    "IVV",
+    "IWB",
+    "IVW",
+    "IWV",
+    "VTI",
+    "VV"
+   ],
+   "EFA": [
+    "EFA"
+   ],
+   "EEM": [
+    "EEM"
+   ],
+   "AGG": [
+    "AGG"
+   ],
+   "TLT": [
+    "TLT"
+   ],
+   "TIP": [
+    "TIP"
+   ],
+   "LQD": [
+    "LQD"
+   ],
+   "ICF": [
+    "IYR",
+    "ICF",
+    "RWR",
+    "VNQ"
+   ],
+   "GLD": [
+    "GLD"
+   ],
+   "IJR": [
+    "IJR",
+    "IWM",
+    "IJS",
+    "IJT",
+    "IWO",
+    "VB"
+   ],
+   "QQQ": [
+    "QQQ"
+   ],
+   "XLF": [
+    "XLF",
+    "IYF",
+    "IYG"
+   ],
+   "XLE": [
+    "XLE",
+    "IYE",
+    "IGE"
+   ],
+   "EWZ": [
+    "EWZ"
+   ],
+   "FXI": [
+    "FXI"
+   ],
+   "RTH": [
+    "RTH"
+   ],
+   "SMH": [
+    "SMH"
+   ],
+   "XLB": [
+    "XLB",
+    "IYM"
+   ],
+   "EWJ": [
+    "EWJ"
+   ],
+   "XLU": [
+    "XLU",
+    "IDU"
+   ],
+   "EWW": [
+    "EWW"
+   ],
+   "EWY": [
+    "EWY"
+   ],
+   "EWT": [
+    "EWT"
+   ],
+   "EWH": [
+    "EWH"
+   ],
+   "IBB": [
+    "IBB"
+   ],
+   "XLV": [
+    "XLV"
+   ],
+   "XLP": [
+    "XLP"
+   ],
+   "IYT": [
+    "IYT"
+   ],
+   "EWA": [
+    "EWA"
+   ],
+   "EWS": [
+    "EWS"
+   ],
+   "BBH": [
+    "BBH"
+   ],
+   "EWM": [
+    "EWM"
+   ],
+   "EWC": [
+    "EWC"
+   ],
+   "EZA": [
+    "EZA"
+   ],
+   "EWP": [
+    "EWP"
+   ],
+   "IYZ": [
+    "IYZ"
+   ],
+   "EWD": [
+    "EWD"
+   ]
+  }
+ },
+ {
   "as_of": "2008-12-31",
   "cash": null,
   "eligible": 125,
@@ -67,8 +275,8 @@
   },
   "chains": {
    "IVV": [
-    "IVV",
     "SPY",
+    "IVV",
     "IWB",
     "IVE",
     "IWD",
@@ -81,16 +289,16 @@
     "PRF"
    ],
    "EFA": [
-    "EFA",
     "IEV",
     "EZU",
+    "EFA",
     "FEZ",
     "VGK",
     "EFV"
    ],
    "VWO": [
-    "VWO",
-    "EEM"
+    "EEM",
+    "VWO"
    ],
    "AGG": [
     "AGG"
@@ -108,14 +316,14 @@
     "LQD"
    ],
    "VNQ": [
-    "VNQ",
     "IYR",
     "ICF",
-    "RWR"
+    "RWR",
+    "VNQ"
    ],
    "IAU": [
-    "IAU",
-    "GLD"
+    "GLD",
+    "IAU"
    ],
    "QQQ": [
     "QQQ",
@@ -270,8 +478,8 @@
   },
   "chains": {
    "IVV": [
-    "IVV",
     "SPY",
+    "IVV",
     "IWB",
     "IWV",
     "OEF",
@@ -281,15 +489,15 @@
     "VIG"
    ],
    "EFA": [
-    "EFA",
     "IEV",
     "EZU",
+    "EFA",
     "VGK",
     "EFV"
    ],
    "VWO": [
-    "VWO",
-    "EEM"
+    "EEM",
+    "VWO"
    ],
    "AGG": [
     "AGG"
@@ -307,17 +515,17 @@
     "LQD"
    ],
    "VNQ": [
-    "VNQ",
     "IYR",
     "ICF",
-    "RWR"
+    "RWR",
+    "VNQ"
    ],
    "DBC": [
     "DBC"
    ],
    "IAU": [
-    "IAU",
-    "GLD"
+    "GLD",
+    "IAU"
    ],
    "QQQ": [
     "QQQ"
@@ -535,8 +743,8 @@
     "BIL"
    ],
    "IVV": [
-    "IVV",
     "SPY",
+    "IVV",
     "IWB",
     "IVE",
     "IWD",
@@ -547,13 +755,13 @@
     "VV"
    ],
    "VEA": [
-    "VEA",
     "EFA",
-    "VEU"
+    "VEU",
+    "VEA"
    ],
    "VWO": [
-    "VWO",
     "EEM",
+    "VWO",
     "BKF"
    ],
    "BND": [
@@ -575,17 +783,17 @@
     "JNK"
    ],
    "VNQ": [
-    "VNQ",
     "IYR",
     "ICF",
-    "RWR"
+    "RWR",
+    "VNQ"
    ],
    "DBC": [
     "DBC"
    ],
    "IAU": [
-    "IAU",
-    "GLD"
+    "GLD",
+    "IAU"
    ],
    "XLK": [
     "XLK",
@@ -845,9 +1053,9 @@
     "BIL"
    ],
    "IVV": [
-    "IVV",
     "SPY",
     "DIA",
+    "IVV",
     "IWB",
     "IWV",
     "OEF",
@@ -856,15 +1064,15 @@
     "VIG"
    ],
    "VEA": [
-    "VEA",
     "EFA",
     "EFG",
     "VEU",
+    "VEA",
     "ACWX"
    ],
    "VWO": [
-    "VWO",
     "EEM",
+    "VWO",
     "BKF"
    ],
    "BND": [
@@ -886,17 +1094,17 @@
     "HYG"
    ],
    "VNQ": [
-    "VNQ",
     "IYR",
     "ICF",
-    "RWR"
+    "RWR",
+    "VNQ"
    ],
    "DBC": [
     "DBC"
    ],
    "IAU": [
-    "IAU",
-    "GLD"
+    "GLD",
+    "IAU"
    ],
    "IJR": [
     "IJR",
@@ -916,8 +1124,8 @@
     "FXE"
    ],
    "SDY": [
-    "SDY",
     "DVY",
+    "SDY",
     "AIVL"
    ],
    "IGSB": [
@@ -1174,8 +1382,8 @@
     "BIL"
    ],
    "IVV": [
-    "IVV",
     "SPY",
+    "IVV",
     "IWB",
     "IVE",
     "IWD",
@@ -1188,16 +1396,16 @@
     "SCHX"
    ],
    "VEA": [
-    "VEA",
     "EFA",
     "VEU",
+    "VEA",
     "ACWI",
     "ACWX",
     "VT"
    ],
    "VWO": [
-    "VWO",
     "EEM",
+    "VWO",
     "AAXJ"
    ],
    "BND": [
@@ -1219,17 +1427,17 @@
     "JNK"
    ],
    "VNQ": [
-    "VNQ",
     "IYR",
     "ICF",
-    "RWR"
+    "RWR",
+    "VNQ"
    ],
    "DBC": [
     "DBC"
    ],
    "IAU": [
-    "IAU",
     "GLD",
+    "IAU",
     "SGOL"
    ],
    "IJR": [
@@ -1283,8 +1491,8 @@
     "DBO"
    ],
    "XOP": [
-    "XOP",
-    "IEO"
+    "IEO",
+    "XOP"
    ],
    "XLV": [
     "XLV",
@@ -1476,8 +1684,8 @@
     "SHV"
    ],
    "IVV": [
-    "IVV",
     "SPY",
+    "IVV",
     "IWB",
     "IVE",
     "IWD",
@@ -1493,17 +1701,17 @@
     "VOO"
    ],
    "VEA": [
-    "VEA",
     "EFA",
     "VEU",
+    "VEA",
     "ACWI",
     "ACWX",
     "VT",
     "SCHF"
    ],
    "VWO": [
-    "VWO",
     "EEM",
+    "VWO",
     "SCHE"
    ],
    "BND": [
@@ -1519,21 +1727,21 @@
     "VCIT"
    ],
    "JNK": [
-    "JNK",
-    "HYG"
+    "HYG",
+    "JNK"
    ],
    "VNQ": [
-    "VNQ",
     "IYR",
     "ICF",
-    "RWR"
+    "RWR",
+    "VNQ"
    ],
    "DBC": [
     "DBC"
    ],
    "IAU": [
-    "IAU",
-    "GLD"
+    "GLD",
+    "IAU"
    ],
    "IJR": [
     "IJR",
@@ -1597,8 +1805,8 @@
     "VDC"
    ],
    "XOP": [
-    "XOP",
-    "IEO"
+    "IEO",
+    "XOP"
    ],
    "DXJ": [
     "DXJ"
@@ -1839,8 +2047,8 @@
     "BIL"
    ],
    "IVV": [
-    "IVV",
     "SPY",
+    "IVV",
     "IWB",
     "IWV",
     "VTI",
@@ -1851,17 +2059,17 @@
     "VOO"
    ],
    "VEA": [
-    "VEA",
     "EFA",
     "EFV",
     "VEU",
+    "VEA",
     "ACWX",
     "SCHF",
     "VXUS"
    ],
    "VWO": [
-    "VWO",
     "EEM",
+    "VWO",
     "SCHE"
    ],
    "AGG": [
@@ -1877,21 +2085,21 @@
     "VCIT"
    ],
    "JNK": [
-    "JNK",
-    "HYG"
+    "HYG",
+    "JNK"
    ],
    "VNQ": [
-    "VNQ",
     "IYR",
     "ICF",
-    "RWR"
+    "RWR",
+    "VNQ"
    ],
    "DBC": [
     "DBC"
    ],
    "IAU": [
-    "IAU",
-    "GLD"
+    "GLD",
+    "IAU"
    ],
    "IJR": [
     "IJR",
@@ -2248,8 +2456,8 @@
     "BIL"
    ],
    "IVV": [
-    "IVV",
     "SPY",
+    "IVV",
     "IWB",
     "IWV",
     "OEF",
@@ -2261,15 +2469,15 @@
     "VOO"
    ],
    "VEA": [
-    "VEA",
     "EFA",
     "EFV",
+    "VEA",
     "SCHF",
     "IEFA"
    ],
    "VWO": [
-    "VWO",
     "EEM",
+    "VWO",
     "SCHE",
     "IEMG"
    ],
@@ -2284,27 +2492,27 @@
     "TIP"
    ],
    "JNK": [
-    "JNK",
-    "HYG"
+    "HYG",
+    "JNK"
    ],
    "VNQ": [
-    "VNQ",
     "IYR",
     "ICF",
     "RWR",
+    "VNQ",
     "SCHH"
    ],
    "DBC": [
     "DBC"
    ],
    "IAU": [
-    "IAU",
-    "GLD"
+    "GLD",
+    "IAU"
    ],
    "VB": [
-    "VB",
     "IWM",
     "VXF",
+    "VB",
     "VBK",
     "SCHA"
    ],
@@ -2359,15 +2567,15 @@
     "VHT"
    ],
    "MCHI": [
-    "MCHI",
-    "FXI"
+    "FXI",
+    "MCHI"
    ],
    "GDX": [
     "GDX"
    ],
    "IBB": [
-    "IBB",
-    "BBH"
+    "BBH",
+    "IBB"
    ],
    "XLU": [
     "XLU",
@@ -2391,9 +2599,9 @@
     "USO"
    ],
    "FEZ": [
-    "FEZ",
     "EWQ",
-    "EZU"
+    "EZU",
+    "FEZ"
    ],
    "XBI": [
     "XBI"
@@ -2407,12 +2615,12 @@
     "HEDJ"
    ],
    "KRE": [
-    "KRE",
-    "KBE"
+    "KBE",
+    "KRE"
    ],
    "SOXX": [
-    "SOXX",
-    "SMH"
+    "SMH",
+    "SOXX"
    ],
    "XRT": [
     "XRT"
@@ -2664,8 +2872,8 @@
     "BIL"
    ],
    "IVV": [
-    "IVV",
     "SPY",
+    "IVV",
     "IWB",
     "IWV",
     "OEF",
@@ -2678,15 +2886,15 @@
     "QUAL"
    ],
    "VEA": [
-    "VEA",
     "EFA",
     "EFV",
+    "VEA",
     "SCHF",
     "IEFA"
    ],
    "VWO": [
-    "VWO",
     "EEM",
+    "VWO",
     "SCHE",
     "IEMG"
    ],
@@ -2707,22 +2915,22 @@
     "VCIT"
    ],
    "JNK": [
-    "JNK",
-    "HYG"
+    "HYG",
+    "JNK"
    ],
    "VNQ": [
-    "VNQ",
     "IYR",
     "ICF",
     "RWR",
+    "VNQ",
     "SCHH"
    ],
    "DBC": [
     "DBC"
    ],
    "IAU": [
-    "IAU",
-    "GLD"
+    "GLD",
+    "IAU"
    ],
    "IJR": [
     "IJR",
@@ -2789,8 +2997,8 @@
     "VPU"
    ],
    "MCHI": [
-    "MCHI",
-    "FXI"
+    "FXI",
+    "MCHI"
    ],
    "XLP": [
     "XLP",
@@ -2808,16 +3016,16 @@
     "XOP"
    ],
    "IBB": [
-    "IBB",
-    "BBH"
+    "BBH",
+    "IBB"
    ],
    "USO": [
     "USO"
    ],
    "KRE": [
-    "KRE",
     "KBE",
-    "IAT"
+    "IAT",
+    "KRE"
    ],
    "XBI": [
     "XBI"
@@ -2835,8 +3043,8 @@
     "VAW"
    ],
    "SOXX": [
-    "SOXX",
-    "SMH"
+    "SMH",
+    "SOXX"
    ],
    "EWW": [
     "EWW"
@@ -2848,9 +3056,9 @@
     "SLV"
    ],
    "INDA": [
-    "INDA",
     "EPI",
-    "IMVP"
+    "IMVP",
+    "INDA"
    ],
    "XME": [
     "XME"
@@ -3116,8 +3324,8 @@
     "SHV"
    ],
    "IVV": [
-    "IVV",
     "SPY",
+    "IVV",
     "IWB",
     "IWV",
     "OEF",
@@ -3129,9 +3337,9 @@
     "VOO"
    ],
    "VEA": [
-    "VEA",
     "EFA",
     "VEU",
+    "VEA",
     "ACWX",
     "SCHF",
     "VXUS",
@@ -3139,8 +3347,8 @@
     "IXUS"
    ],
    "VWO": [
-    "VWO",
     "EEM",
+    "VWO",
     "SCHE",
     "IEMG"
    ],
@@ -3159,22 +3367,22 @@
     "VCIT"
    ],
    "JNK": [
-    "JNK",
-    "HYG"
+    "HYG",
+    "JNK"
    ],
    "VNQ": [
-    "VNQ",
     "IYR",
     "ICF",
     "RWR",
+    "VNQ",
     "SCHH"
    ],
    "DBC": [
     "DBC"
    ],
    "IAU": [
-    "IAU",
-    "GLD"
+    "GLD",
+    "IAU"
    ],
    "QQQ": [
     "QQQ",
@@ -3240,9 +3448,9 @@
     "EWZ"
    ],
    "MCHI": [
-    "MCHI",
     "FXI",
-    "GXC"
+    "GXC",
+    "MCHI"
    ],
    "XLU": [
     "XLU",
@@ -3265,12 +3473,12 @@
     "XOP"
    ],
    "KRE": [
-    "KRE",
-    "KBE"
+    "KBE",
+    "KRE"
    ],
    "SOXX": [
-    "SOXX",
-    "SMH"
+    "SMH",
+    "SOXX"
    ],
    "EWJ": [
     "EWJ"
@@ -3301,8 +3509,8 @@
     "OIH"
    ],
    "INDA": [
-    "INDA",
-    "EPI"
+    "EPI",
+    "INDA"
    ],
    "AMLP": [
     "AMLP"
@@ -3575,8 +3783,8 @@
     "BIL"
    ],
    "IVV": [
-    "IVV",
     "SPY",
+    "IVV",
     "IWB",
     "IWV",
     "SPTM",
@@ -3594,11 +3802,11 @@
     "GSLC"
    ],
    "VEA": [
-    "VEA",
     "EFA",
     "CWI",
     "VEU",
     "SPDW",
+    "VEA",
     "ACWX",
     "SCHF",
     "VXUS",
@@ -3606,8 +3814,8 @@
     "IXUS"
    ],
    "VWO": [
-    "VWO",
     "EEM",
+    "VWO",
     "SPEM",
     "SCHE",
     "IEMG"
@@ -3628,16 +3836,16 @@
     "SCHP"
    ],
    "JNK": [
-    "JNK",
-    "HYG"
+    "HYG",
+    "JNK"
    ],
    "SCHH": [
-    "SCHH",
     "IYR",
     "ICF",
     "RWR",
     "VNQ",
     "USRT",
+    "SCHH",
     "XLRE"
    ],
    "DBC": [
@@ -3646,8 +3854,8 @@
     "PDBC"
    ],
    "IAU": [
-    "IAU",
-    "GLD"
+    "GLD",
+    "IAU"
    ],
    "QQQ": [
     "QQQ",
@@ -3655,17 +3863,17 @@
     "ONEQ"
    ],
    "VB": [
-    "VB",
     "IWM",
     "VXF",
+    "VB",
     "PRFZ",
     "SCHA",
     "VTWO",
     "SPSM"
    ],
    "EMB": [
-    "EMB",
-    "PCY"
+    "PCY",
+    "EMB"
    ],
    "PFF": [
     "PFF"
@@ -3728,12 +3936,12 @@
     "FHLC"
    ],
    "SOXX": [
-    "SOXX",
-    "SMH"
+    "SMH",
+    "SOXX"
    ],
    "XOP": [
-    "XOP",
-    "IEO"
+    "IEO",
+    "XOP"
    ],
    "EWJ": [
     "EWJ"
@@ -3754,8 +3962,8 @@
     "XRT"
    ],
    "INDA": [
-    "INDA",
-    "EPI"
+    "EPI",
+    "INDA"
    ],
    "EWY": [
     "EWY"
@@ -4052,8 +4260,8 @@
     "BIL"
    ],
    "IVV": [
-    "IVV",
     "SPY",
+    "IVV",
     "IWB",
     "IWV",
     "SPTM",
@@ -4070,17 +4278,17 @@
     "GSLC"
    ],
    "VEA": [
-    "VEA",
     "EFA",
     "SPDW",
+    "VEA",
     "SCHF",
     "IEFA",
     "GSIE",
     "ESGD"
    ],
    "VWO": [
-    "VWO",
     "EEM",
+    "VWO",
     "SPEM",
     "SCHE",
     "IEMG"
@@ -4101,37 +4309,37 @@
     "SCHP"
    ],
    "JNK": [
-    "JNK",
     "HYG",
+    "JNK",
     "HYLB"
    ],
    "XLRE": [
-    "XLRE",
     "IYR",
     "ICF",
     "VNQ",
-    "FREL"
+    "FREL",
+    "XLRE"
    ],
    "PDBC": [
-    "PDBC",
-    "DBC"
+    "DBC",
+    "PDBC"
    ],
    "IAU": [
-    "IAU",
     "GLD",
+    "IAU",
     "SGOL"
    ],
    "VB": [
-    "VB",
     "IWM",
     "VXF",
+    "VB",
     "SCHA",
     "VTWO",
     "SPSM"
    ],
    "EMB": [
-    "EMB",
-    "PCY"
+    "PCY",
+    "EMB"
    ],
    "PFF": [
     "PFF"
@@ -4140,8 +4348,8 @@
     "BNDX"
    ],
    "VCLT": [
-    "VCLT",
     "SPLB",
+    "VCLT",
     "IGLB"
    ],
    "EMLC": [
@@ -4201,17 +4409,17 @@
     "XOP"
    ],
    "SOXX": [
-    "SOXX",
-    "SMH"
+    "SMH",
+    "SOXX"
    ],
    "XLY": [
     "XLY",
     "VCR"
    ],
    "KRE": [
-    "KRE",
     "KBE",
-    "IAT"
+    "IAT",
+    "KRE"
    ],
    "XBI": [
     "XBI"
@@ -4237,8 +4445,8 @@
     "MLPA"
    ],
    "INDA": [
-    "INDA",
-    "EPI"
+    "EPI",
+    "INDA"
    ],
    "EWT": [
     "EWT"
@@ -4291,8 +4499,8 @@
     "EWL"
    ],
    "HEZU": [
-    "HEZU",
-    "HEDJ"
+    "HEDJ",
+    "HEZU"
    ],
    "EWP": [
     "EWP"
@@ -4516,7 +4724,6 @@
     "GBIL"
    ],
    "SPYM": [
-    "SPYM",
     "SPY",
     "IVV",
     "IWB",
@@ -4526,6 +4733,7 @@
     "ITOT",
     "VV",
     "SUSA",
+    "SPYM",
     "SPHQ",
     "VIG",
     "FTCS",
@@ -4542,12 +4750,12 @@
     "SCHK"
    ],
    "VEA": [
-    "VEA",
     "IEV",
     "EFA",
     "VGK",
     "VEU",
     "SPDW",
+    "VEA",
     "ACWX",
     "SCHF",
     "VXUS",
@@ -4559,8 +4767,8 @@
     "ESGD"
    ],
    "VWO": [
-    "VWO",
     "EEM",
+    "VWO",
     "SPEM",
     "SCHE",
     "IEMG",
@@ -4572,51 +4780,51 @@
     "BND"
    ],
    "VGIT": [
-    "VGIT",
     "IEI",
     "SPTI",
+    "VGIT",
     "SCHR"
    ],
    "SPTL": [
-    "SPTL",
     "TLT",
+    "SPTL",
     "VGLT"
    ],
    "SCHP": [
-    "SCHP",
     "TIP",
-    "SPIP"
+    "SPIP",
+    "SCHP"
    ],
    "VCIT": [
-    "VCIT",
     "IGIB",
-    "SPIB"
+    "SPIB",
+    "VCIT"
    ],
    "HYLB": [
-    "HYLB",
     "HYG",
     "IFLN",
     "JNK",
     "HYS",
     "SJNK",
     "SHYG",
+    "HYLB",
     "USHY"
    ],
    "XLRE": [
-    "XLRE",
     "IYR",
     "ICF",
     "VNQ",
-    "FREL"
+    "FREL",
+    "XLRE"
    ],
    "PDBC": [
-    "PDBC",
-    "DBC"
+    "DBC",
+    "PDBC"
    ],
    "SGOL": [
-    "SGOL",
     "GLD",
     "IAU",
+    "SGOL",
     "OUNZ",
     "BAR"
    ],
@@ -4627,22 +4835,22 @@
     "ONEQ"
    ],
    "SCHA": [
-    "SCHA",
     "IJR",
     "IWM",
     "IJT",
     "SLYG",
+    "SCHA",
     "VTWO",
     "SPSM"
    ],
    "EMB": [
-    "EMB",
     "PCY",
+    "EMB",
     "VWOB"
    ],
    "PFF": [
-    "PFF",
     "PGF",
+    "PFF",
     "PGX",
     "PSK",
     "PFFD"
@@ -4651,16 +4859,16 @@
     "BNDX"
    ],
    "VCLT": [
-    "VCLT",
     "SPLB",
+    "VCLT",
     "IGLB"
    ],
    "EMLC": [
     "EMLC"
    ],
    "VNQI": [
-    "VNQI",
-    "RWX"
+    "RWX",
+    "VNQI"
    ],
    "FXE": [
     "FXE"
@@ -4697,8 +4905,8 @@
     "SIVR"
    ],
    "SOXX": [
-    "SOXX",
-    "SMH"
+    "SMH",
+    "SOXX"
    ],
    "XLP": [
     "XLP",
@@ -4708,8 +4916,8 @@
     "XBI"
    ],
    "KRE": [
-    "KRE",
     "KBE",
+    "KRE",
     "KBWB"
    ],
    "XLB": [
@@ -4731,8 +4939,8 @@
     "USO"
    ],
    "INDA": [
-    "INDA",
-    "EPI"
+    "EPI",
+    "INDA"
    ],
    "KWEB": [
     "KWEB"
@@ -4742,8 +4950,8 @@
     "KBA"
    ],
    "MINT": [
-    "MINT",
-    "GSY"
+    "GSY",
+    "MINT"
    ],
    "EWH": [
     "EWH"
@@ -4755,8 +4963,8 @@
     "JETS"
    ],
    "SCHZ": [
-    "SCHZ",
-    "SPAB"
+    "SPAB",
+    "SCHZ"
    ],
    "ARKG": [
     "ARKG"
@@ -4789,8 +4997,8 @@
     "LMBS"
    ],
    "CIBR": [
-    "CIBR",
-    "HACK"
+    "HACK",
+    "CIBR"
    ],
    "IBUY": [
     "IBUY"
@@ -4991,7 +5199,6 @@
     "BIL"
    ],
    "SPYM": [
-    "SPYM",
     "SPY",
     "IVV",
     "IWB",
@@ -5001,6 +5208,7 @@
     "ITOT",
     "VV",
     "SUSA",
+    "SPYM",
     "DSI",
     "MGC",
     "ACWI",
@@ -5017,11 +5225,11 @@
     "ESGV"
    ],
    "VEA": [
-    "VEA",
     "IEV",
     "EFA",
     "VGK",
     "SPDW",
+    "VEA",
     "SCHF",
     "IEFA",
     "IEUR",
@@ -5031,8 +5239,8 @@
     "BBEU"
    ],
    "VWO": [
-    "VWO",
     "EEM",
+    "VWO",
     "SPEM",
     "SCHE",
     "IEMG",
@@ -5044,51 +5252,51 @@
     "BND"
    ],
    "VGIT": [
-    "VGIT",
     "IEI",
     "SPTI",
+    "VGIT",
     "SCHR"
    ],
    "VGLT": [
-    "VGLT",
     "TLT",
-    "SPTL"
+    "SPTL",
+    "VGLT"
    ],
    "SCHP": [
-    "SCHP",
     "TIP",
-    "SPIP"
+    "SPIP",
+    "SCHP"
    ],
    "VCIT": [
-    "VCIT",
     "IGIB",
-    "SPIB"
+    "SPIB",
+    "VCIT"
    ],
    "HYLB": [
-    "HYLB",
     "HYG",
     "JNK",
     "HYS",
     "SJNK",
     "SHYG",
+    "HYLB",
     "USHY"
    ],
    "XLRE": [
-    "XLRE",
     "IYR",
     "ICF",
     "VNQ",
-    "FREL"
+    "FREL",
+    "XLRE"
    ],
    "PDBC": [
-    "PDBC",
-    "DBC"
+    "DBC",
+    "PDBC"
    ],
    "GLDM": [
-    "GLDM",
     "GLD",
     "IAU",
-    "SGOL"
+    "SGOL",
+    "GLDM"
    ],
    "QQQ": [
     "QQQ",
@@ -5097,10 +5305,10 @@
     "ONEQ"
    ],
    "SCHA": [
-    "SCHA",
     "IWM",
     "IJT",
     "SLYG",
+    "SCHA",
     "VTWO"
    ],
    "EMB": [
@@ -5108,23 +5316,23 @@
     "VWOB"
    ],
    "PFF": [
-    "PFF",
     "PGF",
+    "PFF",
     "PGX",
     "PSK",
     "PFFD"
    ],
    "VCLT": [
-    "VCLT",
     "SPLB",
+    "VCLT",
     "IGLB"
    ],
    "BNDX": [
     "BNDX"
    ],
    "SDY": [
-    "SDY",
     "FVD",
+    "SDY",
     "NOBL"
    ],
    "CWB": [
@@ -5135,8 +5343,8 @@
     "EMLC"
    ],
    "VNQI": [
-    "VNQI",
-    "RWX"
+    "RWX",
+    "VNQI"
    ],
    "IGHG": [
     "IGHG"
@@ -5156,8 +5364,8 @@
     "FHLC"
    ],
    "SOXX": [
-    "SOXX",
-    "SMH"
+    "SMH",
+    "SOXX"
    ],
    "FXI": [
     "FXI"
@@ -5170,9 +5378,9 @@
     "EWZ"
    ],
    "KRE": [
-    "KRE",
     "KBE",
     "IAT",
+    "KRE",
     "KBWB"
    ],
    "XLP": [
@@ -5201,8 +5409,8 @@
     "ITB"
    ],
    "XLC": [
-    "XLC",
-    "VOX"
+    "VOX",
+    "XLC"
    ],
    "EWY": [
     "EWY"
@@ -5223,8 +5431,8 @@
     "XME"
    ],
    "INDA": [
-    "INDA",
-    "EPI"
+    "EPI",
+    "INDA"
    ],
    "JETS": [
     "JETS"
@@ -5239,8 +5447,8 @@
     "UNG"
    ],
    "MINT": [
-    "MINT",
-    "GSY"
+    "GSY",
+    "MINT"
    ],
    "EWW": [
     "EWW"
@@ -5260,8 +5468,8 @@
     "VMBS"
    ],
    "CIBR": [
-    "CIBR",
-    "HACK"
+    "HACK",
+    "CIBR"
    ],
    "FLOT": [
     "FLOT",
@@ -5490,7 +5698,6 @@
     "GBIL"
    ],
    "SPYM": [
-    "SPYM",
     "SPY",
     "IVV",
     "IWB",
@@ -5500,6 +5707,7 @@
     "ITOT",
     "VV",
     "SUSA",
+    "SPYM",
     "DSI",
     "MGC",
     "IWL",
@@ -5516,9 +5724,9 @@
     "SNPE"
    ],
    "VEA": [
-    "VEA",
     "EFA",
     "SPDW",
+    "VEA",
     "SCHF",
     "IEFA",
     "RODM",
@@ -5528,8 +5736,8 @@
     "AVDE"
    ],
    "VWO": [
-    "VWO",
     "EEM",
+    "VWO",
     "SPEM",
     "SCHE",
     "IEMG",
@@ -5544,73 +5752,73 @@
     "EAGG"
    ],
    "VGIT": [
-    "VGIT",
     "IEI",
     "SPTI",
+    "VGIT",
     "SCHR"
    ],
    "SPTL": [
-    "SPTL",
     "TLT",
+    "SPTL",
     "VGLT"
    ],
    "SCHP": [
-    "SCHP",
     "TIP",
-    "SPIP"
+    "SPIP",
+    "SCHP"
    ],
    "VCIT": [
-    "VCIT",
     "IGIB",
     "USIG",
+    "VCIT",
     "CORP"
    ],
    "HYLB": [
-    "HYLB",
     "HYG",
     "JNK",
     "SPHY",
+    "HYLB",
     "USHY",
     "HYGV"
    ],
    "XLRE": [
-    "XLRE",
     "IYR",
     "ICF",
     "VNQ",
-    "FREL"
+    "FREL",
+    "XLRE"
    ],
    "PDBC": [
-    "PDBC",
-    "DBC"
+    "DBC",
+    "PDBC"
    ],
    "GLDM": [
-    "GLDM",
     "GLD",
     "IAU",
     "SGOL",
     "OUNZ",
     "BAR",
+    "GLDM",
     "AAAU"
    ],
    "DBMF": [
     "DBMF"
    ],
    "SCHA": [
-    "SCHA",
     "IJR",
     "IWM",
     "IJT",
     "SLYG",
     "PRFZ",
+    "SCHA",
     "VIOO",
     "VTWO",
     "SPSM",
     "FNDA"
    ],
    "VCSH": [
-    "VCSH",
     "IGSB",
+    "VCSH",
     "SPSB",
     "SLQD"
    ],
@@ -5627,8 +5835,8 @@
     "AVUV"
    ],
    "PFF": [
-    "PFF",
     "PGF",
+    "PFF",
     "PGX",
     "PSK",
     "PFFD"
@@ -5641,14 +5849,14 @@
     "SPMB"
    ],
    "VCLT": [
-    "VCLT",
     "SPLB",
+    "VCLT",
     "IGLB"
    ],
    "VOT": [
-    "VOT",
     "IWP",
-    "IMCG"
+    "IMCG",
+    "VOT"
    ],
    "BNDX": [
     "BNDX"
@@ -5684,8 +5892,8 @@
     "FENY"
    ],
    "SOXX": [
-    "SOXX",
-    "SMH"
+    "SMH",
+    "SOXX"
    ],
    "XLV": [
     "XLV",
@@ -5731,8 +5939,8 @@
     "ITB"
    ],
    "XLC": [
-    "XLC",
-    "VOX"
+    "VOX",
+    "XLC"
    ],
    "XRT": [
     "XRT"
@@ -5768,12 +5976,12 @@
     "ASHR"
    ],
    "INDA": [
-    "INDA",
-    "EPI"
+    "EPI",
+    "INDA"
    ],
    "MINT": [
-    "MINT",
-    "GSY"
+    "GSY",
+    "MINT"
    ],
    "SPAB": [
     "SPAB",
@@ -5805,8 +6013,8 @@
     "DXJ"
    ],
    "KBWB": [
-    "KBWB",
-    "IAT"
+    "IAT",
+    "KBWB"
    ],
    "DBA": [
     "DBA"
@@ -6023,7 +6231,6 @@
     "SGOV"
    ],
    "SPYM": [
-    "SPYM",
     "SPY",
     "IVV",
     "IWB",
@@ -6033,6 +6240,7 @@
     "ITOT",
     "VV",
     "SUSA",
+    "SPYM",
     "DSI",
     "SCHB",
     "SCHX",
@@ -6048,9 +6256,9 @@
     "DFAU"
    ],
    "VEA": [
-    "VEA",
     "EFA",
     "SPDW",
+    "VEA",
     "SCHF",
     "IEFA",
     "GSIE",
@@ -6060,8 +6268,8 @@
     "DFAI"
    ],
    "VWO": [
-    "VWO",
     "EEM",
+    "VWO",
     "SPEM",
     "SCHE",
     "IEMG",
@@ -6082,62 +6290,62 @@
     "BBAG"
    ],
    "VGIT": [
-    "VGIT",
     "IEI",
     "SPTI",
+    "VGIT",
     "SCHR"
    ],
    "SPTL": [
-    "SPTL",
     "TLT",
     "TLH",
+    "SPTL",
     "VGLT"
    ],
    "SCHP": [
-    "SCHP",
     "TIP",
-    "SPIP"
+    "SPIP",
+    "SCHP"
    ],
    "HYLB": [
-    "HYLB",
     "HYG",
     "JNK",
     "SPHY",
+    "HYLB",
     "USHY",
     "HYGV"
    ],
    "SCHH": [
-    "SCHH",
     "IYR",
     "ICF",
     "VNQ",
+    "SCHH",
     "XLRE"
    ],
    "PDBC": [
-    "PDBC",
     "DBC",
-    "GSG"
+    "GSG",
+    "PDBC"
    ],
    "GLDM": [
-    "GLDM",
     "GLD",
     "IAU",
     "SGOL",
     "OUNZ",
     "BAR",
+    "GLDM",
     "AAAU"
    ],
    "DBMF": [
     "DBMF"
    ],
    "VUG": [
-    "VUG",
     "QQQ",
     "IVW",
     "IWF",
     "IUSG",
     "SPYG",
     "ONEQ",
+    "VUG",
     "MGK",
     "IWY",
     "SCHG",
@@ -6146,15 +6354,15 @@
     "QQQM"
    ],
    "SCHA": [
-    "SCHA",
     "IWM",
     "IJT",
     "SLYG",
+    "SCHA",
     "VTWO"
    ],
    "VTV": [
-    "VTV",
     "IWD",
+    "VTV",
     "VYM",
     "MGV",
     "IWX",
@@ -6166,15 +6374,15 @@
     "VWOB"
    ],
    "VMBS": [
-    "VMBS",
     "MBB",
     "SPMB",
+    "VMBS",
     "JMBS"
    ],
    "VCLT": [
-    "VCLT",
     "BLV",
     "SPLB",
+    "VCLT",
     "IGLB"
    ],
    "PFF": [
@@ -6193,8 +6401,8 @@
     "IAGG"
    ],
    "SPYD": [
-    "SPYD",
-    "DVY"
+    "DVY",
+    "SPYD"
    ],
    "CWB": [
     "CWB",
@@ -6223,8 +6431,8 @@
     "FENY"
    ],
    "SOXX": [
-    "SOXX",
-    "SMH"
+    "SMH",
+    "SOXX"
    ],
    "XLV": [
     "XLV",
@@ -6234,8 +6442,8 @@
     "FHLC"
    ],
    "MCHI": [
-    "MCHI",
-    "FXI"
+    "FXI",
+    "MCHI"
    ],
    "XLU": [
     "XLU",
@@ -6247,8 +6455,8 @@
     "VDC"
    ],
    "KRE": [
-    "KRE",
-    "KBE"
+    "KBE",
+    "KRE"
    ],
    "EWZ": [
     "EWZ"
@@ -6266,13 +6474,13 @@
     "KWEB"
    ],
    "XLC": [
-    "XLC",
-    "VOX"
+    "VOX",
+    "XLC"
    ],
    "BBJP": [
-    "BBJP",
     "EWJ",
-    "FLJP"
+    "FLJP",
+    "BBJP"
    ],
    "XRT": [
     "XRT"
@@ -6567,7 +6775,6 @@
     "SGOV"
    ],
    "SPYM": [
-    "SPYM",
     "SPY",
     "IVV",
     "IWB",
@@ -6577,6 +6784,7 @@
     "ITOT",
     "VV",
     "SUSA",
+    "SPYM",
     "SCHB",
     "SCHX",
     "VOO",
@@ -6591,9 +6799,9 @@
     "DFUS"
    ],
    "VEA": [
-    "VEA",
     "EFA",
     "SPDW",
+    "VEA",
     "SCHF",
     "IEFA",
     "GSIE",
@@ -6603,8 +6811,8 @@
     "DFAI"
    ],
    "VWO": [
-    "VWO",
     "EEM",
+    "VWO",
     "SPEM",
     "SCHE",
     "IEMG",
@@ -6623,58 +6831,58 @@
     "DFCF"
    ],
    "VGLT": [
-    "VGLT",
     "TLT",
     "TLH",
     "SPTL",
+    "VGLT",
     "SCHQ"
    ],
    "SCHP": [
-    "SCHP",
-    "TIP"
+    "TIP",
+    "SCHP"
    ],
    "SPHY": [
-    "SPHY",
     "HYG",
     "JNK",
+    "SPHY",
     "BBHY",
     "HYLB",
     "USHY",
     "HYGV"
    ],
    "SCHH": [
-    "SCHH",
     "IYR",
     "ICF",
     "VNQ",
+    "SCHH",
     "XLRE"
    ],
    "PDBC": [
-    "PDBC",
     "DBC",
-    "GSG"
+    "GSG",
+    "PDBC"
    ],
    "IAUM": [
-    "IAUM",
     "GLD",
     "IAU",
     "SGOL",
     "OUNZ",
     "BAR",
     "GLDM",
-    "AAAU"
+    "AAAU",
+    "IAUM"
    ],
    "DBMF": [
     "DBMF"
    ],
    "VUG": [
-    "VUG",
     "QQQ",
     "IVW",
     "IWF",
     "IUSG",
     "SPYG",
     "ONEQ",
+    "VUG",
     "MGK",
     "IWY",
     "SCHG",
@@ -6684,15 +6892,15 @@
     "QQQM"
    ],
    "SCHA": [
-    "SCHA",
     "IWM",
     "IJT",
     "SLYG",
+    "SCHA",
     "VTWO"
    ],
    "VTV": [
-    "VTV",
     "IWD",
+    "VTV",
     "VYM",
     "MGV",
     "IWX",
@@ -6720,8 +6928,8 @@
     "IAGG"
    ],
    "SPYD": [
-    "SPYD",
-    "DVY"
+    "DVY",
+    "SPYD"
    ],
    "CWB": [
     "CWB",
@@ -6755,8 +6963,8 @@
     "BTAL"
    ],
    "SOXX": [
-    "SOXX",
     "SMH",
+    "SOXX",
     "SOXQ"
    ],
    "XLE": [
@@ -6774,12 +6982,12 @@
     "FHLC"
    ],
    "MCHI": [
-    "MCHI",
-    "FXI"
+    "FXI",
+    "MCHI"
    ],
    "KRE": [
-    "KRE",
-    "KBE"
+    "KBE",
+    "KRE"
    ],
    "XLU": [
     "XLU",
@@ -6805,9 +7013,9 @@
     "EWZ"
    ],
    "BBJP": [
-    "BBJP",
     "EWJ",
-    "FLJP"
+    "FLJP",
+    "BBJP"
    ],
    "XHB": [
     "XHB",
@@ -6818,8 +7026,8 @@
     "VAW"
    ],
    "XLC": [
-    "XLC",
-    "VOX"
+    "VOX",
+    "XLC"
    ],
    "ARKK": [
     "ARKK"
@@ -7128,7 +7336,6 @@
     "SGOV"
    ],
    "SPYM": [
-    "SPYM",
     "SPY",
     "IVV",
     "IWB",
@@ -7138,6 +7345,7 @@
     "ITOT",
     "VV",
     "SUSA",
+    "SPYM",
     "SCHB",
     "SCHX",
     "VOO",
@@ -7155,9 +7363,9 @@
     "QDPL"
    ],
    "VEA": [
-    "VEA",
     "EFA",
     "SPDW",
+    "VEA",
     "SCHF",
     "IEFA",
     "INTF",
@@ -7171,8 +7379,8 @@
     "JIRE"
    ],
    "VWO": [
-    "VWO",
     "EEM",
+    "VWO",
     "SPEM",
     "AAXJ",
     "SCHE",
@@ -7200,31 +7408,31 @@
     "AVIG"
    ],
    "SPTL": [
-    "SPTL",
     "TLT",
     "TLH",
     "BLV",
+    "SPTL",
     "VGLT",
     "SCHQ"
    ],
    "SCHP": [
-    "SCHP",
-    "TIP"
+    "TIP",
+    "SCHP"
    ],
    "SPHY": [
-    "SPHY",
     "HYG",
     "JNK",
+    "SPHY",
     "HYLB",
     "HYDB",
     "USHY"
    ],
    "SCHH": [
-    "SCHH",
     "IYR",
     "RWR",
     "VNQ",
     "USRT",
+    "SCHH",
     "REET",
     "FREL",
     "XLRE",
@@ -7232,27 +7440,27 @@
     "DFGR"
    ],
    "PDBC": [
-    "PDBC",
-    "DBC"
+    "DBC",
+    "PDBC"
    ],
    "IAUM": [
-    "IAUM",
     "GLD",
     "IAU",
     "SGOL",
     "OUNZ",
     "BAR",
     "GLDM",
-    "AAAU"
+    "AAAU",
+    "IAUM"
    ],
    "DBMF": [
     "DBMF"
    ],
    "VUG": [
-    "VUG",
     "QQQ",
     "IWF",
     "ONEQ",
+    "VUG",
     "ILCG",
     "MGK",
     "IWY",
@@ -7265,11 +7473,11 @@
     "QGRW"
    ],
    "VB": [
-    "VB",
     "IJR",
     "IWM",
     "IJT",
     "SLYG",
+    "VB",
     "SCHA",
     "VIOO",
     "VTWO",
@@ -7280,16 +7488,16 @@
     "DFAS"
    ],
    "SCHV": [
-    "SCHV",
     "IWD",
+    "SCHV",
     "VONV",
     "JAVA",
     "DFUV",
     "DFLV"
    ],
    "VWOB": [
-    "VWOB",
-    "EMB"
+    "EMB",
+    "VWOB"
    ],
    "BNDX": [
     "BNDX",
@@ -7303,8 +7511,8 @@
     "SRLN"
    ],
    "ICVT": [
-    "ICVT",
-    "CWB"
+    "CWB",
+    "ICVT"
    ],
    "AVDV": [
     "AVDV",
@@ -7332,8 +7540,8 @@
     "FXF"
    ],
    "SOXX": [
-    "SOXX",
     "SMH",
+    "SOXX",
     "SOXQ"
    ],
    "XLV": [
@@ -7360,12 +7568,12 @@
     "FDIS"
    ],
    "MCHI": [
-    "MCHI",
-    "FXI"
+    "FXI",
+    "MCHI"
    ],
    "SIVR": [
-    "SIVR",
-    "SLV"
+    "SLV",
+    "SIVR"
    ],
    "XLP": [
     "XLP",
@@ -7373,9 +7581,9 @@
     "FSTA"
    ],
    "KRE": [
-    "KRE",
     "KBE",
-    "IAT"
+    "IAT",
+    "KRE"
    ],
    "XBI": [
     "XBI"
@@ -7393,18 +7601,18 @@
     "ARKK"
    ],
    "XLC": [
-    "XLC",
     "VOX",
-    "FCOM"
+    "FCOM",
+    "XLC"
    ],
    "XLB": [
     "XLB",
     "VAW"
    ],
    "BBJP": [
-    "BBJP",
     "EWJ",
-    "FLJP"
+    "FLJP",
+    "BBJP"
    ],
    "XHB": [
     "XHB",
@@ -7423,8 +7631,8 @@
     "USO"
    ],
    "INDA": [
-    "INDA",
     "EPI",
+    "INDA",
     "FLIN"
    ],
    "SPMO": [
@@ -7465,8 +7673,8 @@
     "ARKG"
    ],
    "CIBR": [
-    "CIBR",
-    "HACK"
+    "HACK",
+    "CIBR"
    ],
    "EWH": [
     "EWH"
@@ -7524,8 +7732,8 @@
     "IAI"
    ],
    "MORT": [
-    "MORT",
-    "REM"
+    "REM",
+    "MORT"
    ],
    "EWS": [
     "EWS"
@@ -7771,7 +7979,6 @@
     "SGOV"
    ],
    "SPYM": [
-    "SPYM",
     "SPY",
     "IVV",
     "IWB",
@@ -7781,6 +7988,7 @@
     "ITOT",
     "VV",
     "SUSA",
+    "SPYM",
     "SCHB",
     "SCHX",
     "VOO",
@@ -7803,13 +8011,13 @@
     "FELC"
    ],
    "IDEV": [
-    "IDEV",
     "EFA",
     "IEFA",
     "INTF",
     "GSIE",
     "DIVI",
     "ESGD",
+    "IDEV",
     "AVDE",
     "DFAI",
     "DFIC",
@@ -7818,10 +8026,10 @@
     "FENI"
    ],
    "IEMG": [
-    "IEMG",
     "EEM",
     "AAXJ",
     "EEMA",
+    "IEMG",
     "GEM",
     "EMGF",
     "ESGE",
@@ -7853,41 +8061,40 @@
     "FTCB"
    ],
    "SPTL": [
-    "SPTL",
     "TLT",
     "TLH",
     "BLV",
+    "SPTL",
     "VGLT",
     "SCHQ"
    ],
    "SCHP": [
-    "SCHP",
-    "TIP"
+    "TIP",
+    "SCHP"
    ],
    "SCYB": [
-    "SCYB",
     "HYG",
     "JNK",
     "SPHY",
     "HYLB",
     "HYDB",
-    "USHY"
+    "USHY",
+    "SCYB"
    ],
    "SCHH": [
-    "SCHH",
     "IYR",
     "ICF",
     "VNQ",
+    "SCHH",
     "FREL",
     "XLRE",
     "DFAR"
    ],
    "PDBC": [
-    "PDBC",
-    "DBC"
+    "DBC",
+    "PDBC"
    ],
    "IAUM": [
-    "IAUM",
     "GLD",
     "IAU",
     "SGOL",
@@ -7895,17 +8102,18 @@
     "BAR",
     "GLDM",
     "AAAU",
-    "IGLD"
+    "IGLD",
+    "IAUM"
    ],
    "KMLM": [
     "KMLM"
    ],
    "SPYG": [
-    "SPYG",
     "QQQ",
     "IVW",
     "IWF",
     "IUSG",
+    "SPYG",
     "ONEQ",
     "ILCG",
     "IWY",
@@ -7917,8 +8125,8 @@
     "FELG"
    ],
    "VB": [
-    "VB",
     "IWM",
+    "VB",
     "SCHA",
     "VTWO",
     "SMLF",
@@ -7932,16 +8140,16 @@
     "SCHV"
    ],
    "VWOB": [
-    "VWOB",
-    "EMB"
+    "EMB",
+    "VWOB"
    ],
    "BNDX": [
     "BNDX",
     "IAGG"
    ],
    "ICVT": [
-    "ICVT",
-    "CWB"
+    "CWB",
+    "ICVT"
    ],
    "PFF": [
     "PFF",
@@ -7979,19 +8187,19 @@
     "SYSB"
    ],
    "SOXQ": [
-    "SOXQ",
     "SMH",
     "SOXX",
-    "FTXL"
+    "FTXL",
+    "SOXQ"
    ],
    "FLKR": [
-    "FLKR",
-    "EWY"
+    "EWY",
+    "FLKR"
    ],
    "RING": [
-    "RING",
     "GDX",
-    "GDXJ"
+    "GDXJ",
+    "RING"
    ],
    "XLE": [
     "XLE",
@@ -8018,8 +8226,8 @@
     "XBI"
    ],
    "KRE": [
-    "KRE",
-    "KBE"
+    "KBE",
+    "KRE"
    ],
    "XLP": [
     "XLP",
@@ -8036,8 +8244,8 @@
     "FUTY"
    ],
    "SIVR": [
-    "SIVR",
-    "SLV"
+    "SLV",
+    "SIVR"
    ],
    "EWZ": [
     "EWZ"
@@ -8048,13 +8256,13 @@
     "FDIS"
    ],
    "MCHI": [
-    "MCHI",
-    "FXI"
+    "FXI",
+    "MCHI"
    ],
    "XLC": [
-    "XLC",
     "VOX",
-    "FCOM"
+    "FCOM",
+    "XLC"
    ],
    "USO": [
     "USO"
@@ -8064,9 +8272,9 @@
     "VAW"
    ],
    "FLJP": [
-    "FLJP",
     "EWJ",
     "IPAC",
+    "FLJP",
     "BBJP"
    ],
    "ARKK": [
@@ -8080,8 +8288,8 @@
     "XRT"
    ],
    "INDA": [
-    "INDA",
     "EPI",
+    "INDA",
     "FLIN"
    ],
    "XME": [
@@ -8103,8 +8311,8 @@
     "ASHR"
    ],
    "BBCA": [
-    "BBCA",
-    "EWC"
+    "EWC",
+    "BBCA"
    ],
    "OIH": [
     "OIH",
@@ -8190,8 +8398,8 @@
     "EWL"
    ],
    "MORT": [
-    "MORT",
-    "REM"
+    "REM",
+    "MORT"
    ],
    "CRAK": [
     "CRAK"

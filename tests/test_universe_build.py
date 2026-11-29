@@ -31,6 +31,7 @@ def inputs():
     }
     adj = pd.DataFrame({k: 100 * np.cumprod(1 + v) for k, v in rets.items()}, index=idx)
     adj.loc[:"2023-06-30", "SPX3"] = np.nan          # young clone: not eligible at end-2024
+    adj.loc[:"2020-06-30", "SPX2"] = np.nan          # cheapest clone launched after SPX1
     dv = pd.DataFrame(100e6, index=idx, columns=adj.columns)
     cats = {"TB1": "Ultrashort Bond", "TB2": "Ultrashort Bond", "SPX1": "Large Blend",
             "SPX2": "Large Blend", "SPX3": "Large Blend", "INTL": "Foreign Large Blend",
@@ -69,7 +70,8 @@ def test_core_list(result):
 def test_near_copies_collapse_to_cheapest_and_chain_history(result):
     spx = next(e for e in result["exposures"] if e["representative"] == "SPX2")
     assert set(spx["members"]) == {"SPX1", "SPX2"}          # SPX3 too young to be eligible
-    assert spx["history_chain"][0] == "SPX2"
+    assert spx["history_chain"] == ["SPX1", "SPX2"]          # history: oldest copy first
+    assert spx["history_start"] == "2020-01-01"
     assert spx["min_pair_corr"] > .99
 
 
