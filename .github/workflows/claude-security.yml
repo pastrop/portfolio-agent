@@ -1,0 +1,33 @@
+# Lives in the central repo:  <your-org>/claude-ci/.github/workflows/claude-security.yml
+# The org ruleset's "workflows" rule runs it on every PR in every targeted repo.
+name: claude-security
+
+on:
+  pull_request:
+  merge_group:        # needed only if you use a merge queue
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 2
+
+      - id: scan
+        # Pin to a full commit SHA instead of @main once you've tested it
+        uses: anthropics/claude-code-security-review@main
+        with:
+          comment-pr: true
+          claude-api-key: ${{ secrets.CLAUDE_API_KEY }}
+
+      - name: Fail on findings
+        if: steps.scan.outputs.findings-count != '0'
+        run: |
+          echo "Claude found ${{ steps.scan.outputs.findings-count }} security issue(s). See PR comments."
+          exit 1
