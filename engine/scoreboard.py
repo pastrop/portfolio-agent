@@ -30,7 +30,8 @@ from engine import walkforward
 from engine.books import books_for
 from engine.data import CASH, CASH_CHAIN, Data
 from engine.loss import CALENDAR, DEFINITIONS, ROLLING, check, max_drawdown
-from engine.methods import EqualWeight, Fixed, InverseVol, Method, NaiveOptimizer, StockBills
+from engine import rules
+from engine.methods import Dynamic, EqualWeight, Fixed, InverseVol, Method, NaiveOptimizer, StockBills
 from engine.spec import Spec
 from engine.view import NotReady
 
@@ -57,6 +58,10 @@ def methods_for(spec: Spec) -> list[Method]:
         NaiveOptimizer("Optimizer, core list, 10y, no managed futures",
                        exclude=("managed_futures",)),
         NaiveOptimizer("Optimizer, core + extended, 10y", levels=("core", "extended")),
+        Dynamic("Floor rule (CPPI), multiplier 5", rule=rules.FLOOR, param=5.0),
+        Dynamic("Floor rule (CPPI) at the limit", rule=rules.FLOOR),
+        Dynamic("Trend filter (10 months) at the limit", rule=rules.TREND),
+        Dynamic("Volatility target at the limit", rule=rules.VOL),
         *books_for(spec.loss_limit),
     ]
 

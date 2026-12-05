@@ -1,4 +1,4 @@
-# Engine, Phase A: the walk-forward scoreboard
+# Engine: the walk-forward scoreboard (Phase A), dynamic rules and the menu (Phase B)
 
 Re-runs portfolio methods at every past decision date, using only the data
 available on that date, and scores the stitched-together record against simple
@@ -10,13 +10,108 @@ to pass.
 ```bash
 python -m universe fetch && python -m universe history   # fund lists, year-ends since 2007 (once)
 python -m engine fetch                                    # 16 long-history stand-ins, one Yahoo request
-python -m engine board                                    # -> engine/output/board.{md,json}, ~15 s
+python -m engine board                                    # -> engine/output/board.{md,json}, ~30 s
+python -m engine menu                                     # -> engine/output/menu.{md,json}, ~6 s
 ```
 
 Run these from the repo root with the project venv. `board` appends every
 method configuration it scores to `engine/output/trials.jsonl`; use
-`--no-log` for scratch runs. Tests: `pytest tests/test_engine.py` (20 tests,
+`--no-log` for scratch runs. Tests: `pytest tests/test_engine.py` (32 tests,
 no network).
+
+## Phase B results: dynamic rules (data through October 2026)
+
+Phase B adds three rules that hold US stocks and T-bills and change the stock
+share every month-end (`rules.py`), and a menu that states each loss limit as
+a chance (`menu.py`). They are not combined with the optimizer yet.
+
+- **Floor rule (CPPI).** Stock share = multiplier × (value − floor) ÷ value,
+  between 0 and 100%. For a calendar-year limit the floor is (1 − limit) × the
+  value on 31 December, so it resets each January. For an any-12-months limit
+  it is (1 − limit) × the highest month-end value of the last 12 months. It
+  breaks only if stocks fall more than 1/multiplier within one month.
+- **Trend filter.** A set stock share while the stock index is above its
+  average of the last 10 month-ends, otherwise all T-bills.
+- **Volatility target.** Stock share = target ÷ volatility of the last 6
+  monthly stock returns, at most 100%.
+
+Each rule appears on the board *at the limit*: its setting (multiplier, share
+or target) is refitted each December like the matched baseline's, as the
+largest setting whose worst loss on all history up to then stayed within the
+limit. The floor rule also appears with a fixed multiplier of 5, the setting
+the review tested.
+
+### 6. The floor rule beats the matched baseline at every limit
+
+Calendar-year limit, out of sample:
+
+| Limit | Board | Matched baseline | Floor rule, multiplier 5 | Floor rule at the limit | Trend at the limit | Volatility target at the limit |
+|---|---|--:|--:|--:|--:|--:|
+| 5% | 1990–2026 | 5.4%, 4 of 36 (worst −11.9%) | **5.8%, 0 of 36** (−4.9%) | 6.6%, 1 of 36 (−5.6%) | 5.9%, 2 of 36 (−14.2%) | 6.4%, 3 of 36 (−15.0%) |
+| 5% | 2008–2026 | 2.5%, 1 of 18 (−10.1%) | **4.7%, 0 of 18** (−4.9%) | 4.5%, 1 of 18 (−5.6%) | 4.9%, 1 of 18 (−11.0%) | 3.3%, 1 of 18 (−7.5%) |
+| 10% | 1990–2026 | 6.2%, 3 of 36 (−19.2%) | **8.1%, 0 of 36** (−9.8%) | 9.4%, 1 of 36 (−10.5%) | 7.4%, 2 of 36 (−15.7%) | 6.8%, 3 of 36 (−20.9%) |
+| 10% | 2008–2026 | 3.5%, 1 of 18 (−18.9%) | **7.5%, 0 of 18** (−9.8%) | 8.0%, 1 of 18 (−10.5%) | 6.4%, 1 of 18 (−15.7%) | 4.4%, 1 of 18 (−13.6%) |
+| 15% | 1990–2026 | 7.0%, 2 of 36 (−26.6%) | **9.7%, 0 of 36** (−14.7%) | 10.1%, 1 of 36 (−15.5%) | 9.0%, 1 of 36 (−20.4%) | 7.6%, 2 of 36 (−21.6%) |
+| 15% | 2008–2026 | 4.5%, 1 of 18 (−26.6%) | **9.5%, 0 of 18** (−14.7%) | 9.6%, 1 of 18 (−15.5%) | 8.0%, 1 of 18 (−20.4%) | 5.5%, 1 of 18 (−19.4%) |
+
+Each cell: return a year, years past the limit, and (worst year).
+
+- **The floor rule with multiplier 5 never broke a limit**, on either board
+  or definition. Since 2008 it earned 2–5 points a year more than the
+  matched baseline. Its worst years were all 2008, just inside the limit
+  (−4.9%, −9.8%, −14.7%), because October 2008 (−16.5% for the S&P 500)
+  came close to the 20% one-month fall that breaks a multiplier of 5.
+- **Caveat: multiplier 5 was not chosen blind.** The review picked it in a
+  study of 1985–2025, the same history. The out-of-sample version is
+  *at the limit*. Going into 2008 it had fitted a multiplier of 10, the top
+  of the range it tries: in its history (1980–2007) the worst month, October
+  1987, came after a strong rise had built a large cushion, so even 10
+  passed. It lost 0.5–0.6 points more than the limit in 2008 (−5.6% against
+  5%). Today's fitted multipliers are 4.75–5.5, because 2008 is now in the
+  history. That single small breach makes it ineligible on the 18-year board,
+  where one breach is already more than 1 in 20.
+- **Breach counts hide size.** The fitted floor rule's one breach was 0.6
+  points past the limit. The matched baseline's breaches at 5% went to
+  −11.9%, and the trend rule's to −14.2%.
+- **Trend and volatility targeting did not hold up.** The trend rule fitted
+  its share on calm years and then met a fast fall: 1990 at 5%, 2022 at 10%
+  and 15%. Volatility targeting reacts to a fall only after it shows up in
+  the last 6 months of returns, too late for 2002 and 2008. On the
+  any-12-months boards several of them are eligible. That is because a
+  breach rate over 431 overlapping windows tolerates far more bad months
+  than 1 in 20 independent years.
+- **Cost: trading.** The rules trade 1–3 times the portfolio a year (60/40:
+  0.2). At 5 bp per unit traded that is already charged. In a taxable
+  account the realised gains would cost more.
+
+### 7. The menu: the limit as a chance
+
+`python -m engine menu` runs every rule at a range of settings over 20,000
+made-up years. Each is built from random 6-month stretches of 1987–2026
+history, using the what-if tool's method and settings (see `menu.py`). For
+each chance you accept of a year past the limit, it shows the option with
+the highest typical return. Calendar-year limit, summarised from
+[output/menu.md](output/menu.md):
+
+| Accepted chance of a year past 5% | Best option | Typical return/yr | Actual years past 5%, 1988–2025 |
+|--:|---|--:|--:|
+| up to 0.5% | Floor rule, multiplier 4.75 (the board's fitted setting today) | 5.8% | 0 of 38 |
+| up to 1% | Floor rule, multiplier 5 | 6.0% | 0 of 38 |
+| up to 3% | Floor rule, multiplier 6 | 6.5% | 1 of 38 |
+| up to 5% | 40/60 stocks/bonds | 7.7% | 2 of 38 |
+| up to 7.5% | 60/40 stocks/bonds | 8.9% | 3 of 38 |
+
+At 10% and 15% the floor rule is the best option up to a 3–5% chance. Read
+the menu with three cautions:
+- **The chances are too low for slow slides.** Joining random 6-month
+  stretches breaks up 2000–02 and 2008. That is why each row also shows the
+  rule's actual record over the real years. For 75% stocks + T-bills at 5%
+  the menu says 9.8% and history says 5 of 38 (13%).
+- **The trend rule is at a disadvantage in made-up years.** Its 10-month
+  signal is computed across stretches that were not next to each other in
+  history.
+- **1987–2026 was a good period for bonds** (falling rates until 2021), which
+  flatters the stock/bond mixes.
 
 ## Results (data through October 2026)
 
@@ -67,14 +162,12 @@ remembered history, so it inherits this failure mode.
   broke the limit 4 times since 1990 (2000, 2001, 2002, 2008). Each crisis
   was worse than any before it.
 
-### 3. At a 5% or 10% limit, nothing qualified since 2008
+### 3. At a 5% or 10% limit, no Phase A method qualified since 2008
 
 On the recent board, no method breached at most once in 20 years and also
 beat the matched baseline. The matched baseline itself earned 2.5% a year at
 5% and 3.5% at 10%, with one breach (2008). This is the gap Phase B's dynamic
-rules target. In the review's in-sample test they added 1–4 points a year at
-the same calendar-year limit, but they still have to show it here, out of
-sample.
+rules target; see result 6.
 
 ### 4. The old tool's saved outputs (picked with hindsight)
 
@@ -123,8 +216,10 @@ inside it in 2000 and 2001, yet fell 44.7% from peak to trough by 2002.
 | `data.py` | Monthly returns per *exposure key*. A core asset class uses the pipeline's near-copy chain at the decision date, oldest fund first, extended back with a stand-in. `cash` is SGOV, then BIL, then the 13-week T-bill yield. Extended/granular entries use their ETF chain only. `ref:TICKER` keys hold the saved outputs |
 | `view.py` | What a method sees at a decision date. Everything is cut off at that date. Asking for later data raises `LookAheadError`, so peeking crashes instead of quietly helping |
 | `loss.py` | Two explicit definitions: calendar year, and every 12-month window. A window with a missing month is counted as *unverifiable* and reported, never dropped |
-| `walkforward.py` | Calls `decide()` at each decision date (each December, or each month-end) and holds the weights. Rebalances monthly, charging 5 bp per unit traded. Missing data raises an error instead of counting as a zero return |
-| `methods.py` | Baselines (T-bills, 60/40, 40/60, inverse-volatility, equal weight, matched stocks + T-bills), the naive optimizer (4 variants), and the saved outputs as reference rows |
+| `walkforward.py` | Calls `decide()` at each decision date (each December, or each month-end) and holds the weights. Rebalances monthly, charging 5 bp per unit traded. Missing data raises an error instead of counting as a zero return. Methods also see their own past returns (the floor rule needs its value) |
+| `methods.py` | Baselines (T-bills, 60/40, 40/60, inverse-volatility, equal weight, matched stocks + T-bills), the naive optimizer (4 variants), the dynamic rules (`Dynamic`), and the saved outputs as reference rows |
+| `rules.py` | The floor, trend and volatility-target rules: one month-by-month simulator used by both the walk-forward methods and the menu (tested to give identical records), and the December refit |
+| `menu.py` | Block bootstrap over the engine's monthly data (6-month blocks, 20,000 paths, seed 7, as in the what-if tool's `risk.py`, which is unchanged) and the menu by accepted chance |
 | `scoreboard.py` | Scores every method on both boards for limits of 5/10/15% under both definitions. Assigns verdicts and appends to the trial log |
 
 **Verdict.** A method is *eligible* if two things hold. Its breach rate must
@@ -201,6 +296,9 @@ that leans on 2008-era managed futures with care.
   as cash, with no hedge credit.
 - **Untracked ETF switches.** Switching the ETF that represents a class
   between years isn't charged as turnover (a few bp).
-- **Long board is baselines only.** It has no candidate methods yet. Phase B
-  adds rules (annual-reset floor, trend, volatility targeting) that can run
-  from 1990.
+- **Monthly checks.** The rules act at month-ends. A fall of more than
+  1/multiplier inside one month breaks the floor (October 1987 was −21.7%).
+  Daily data would narrow this, at more trading.
+- **The rules hold only US stocks and T-bills.** Using the optimizer's mix
+  in place of US stocks is not built yet. The multiplier would then have to
+  match that mix's worst month.

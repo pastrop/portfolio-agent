@@ -254,3 +254,105 @@ def test_wilson_interval_is_wide_for_short_records():
     assert lo == 0 and 0.10 < hi < 0.16
     lo, hi = scoreboard.wilson(1, 36)
     assert lo < 0.01 and hi > 0.10
+
+
+# --- Phase B: dynamic rules and the menu -------------------------------------
+from engine import menu, rules                    # noqa: E402
+from engine.methods import Dynamic                # noqa: E402
+
+
+@pytest.mark.parametrize("rule,param,definition", [
+    (rules.FLOOR, 5.0, CALENDAR), (rules.FLOOR, 5.0, ROLLING),
+    (rules.TREND, 0.6, CALENDAR), (rules.VOL, 0.10, CALENDAR)])
+def test_walkforward_rule_matches_simulate(data, rule, param, definition):
+    """The month-by-month method and the vectorised simulator are the same rule."""
+    spec = Spec(0.05, definition)
+    rec = walkforward.run(Dynamic("d", rule=rule, param=param), spec, data, "2005-01-31")
+    s = data.series(data.resolve("us_equity", data.end))
+    c = data.series(CASH_CHAIN)
+    start = list(s.index).index(pd.Timestamp("2005-01-31"))
+    sim = rules.simulate(rule, param, s.to_numpy()[None, :], c.to_numpy()[None, :],
+                         np.asarray(s.index.month), limit=.05, definition=definition,
+                         cost_bps=spec.cost_bps, start=start)[0]
+    assert np.allclose(rec.returns.to_numpy(), sim, atol=1e-12)
+
+
+def _months(n, start_month=1):
+    return (np.arange(n) + start_month - 1) % 12 + 1
+
+
+def test_floor_holds_unless_one_month_falls_more_than_one_over_multiplier():
+    n = 24
+    S = np.zeros((1, n)); C = np.zeros((1, n))
+    S[0, 12:] = -0.15                                  # every month of the year -15%
+    r = rules.simulate(rules.FLOOR, 5.0, S, C, _months(n), limit=.05, definition=CALENDAR,
+                       cost_bps=0)
+    assert np.prod(1 + r[0]) - 1 >= -0.05
+    S[0, 12:] = 0.0
+    S[0, 12] = -0.25                                   # one month worse than 1/5
+    r = rules.simulate(rules.FLOOR, 5.0, S, C, _months(n), limit=.05, definition=CALENDAR,
+                       cost_bps=0)
+    assert np.prod(1 + r[0]) - 1 < -0.05
+
+
+def test_calendar_floor_resets_each_january():
+    V = np.array([[1.0, 1.2, 1.1]])                    # value now 1.1, year began at 1.2
+    S = np.zeros((1, 12))
+    e_mid = rules.exposure(rules.FLOOR, 5.0, S, V, 1, .05, CALENDAR)[0]
+    assert e_mid == pytest.approx(5 * (1.1 - .95 * 1.2) / 1.1 if 1.1 > .95 * 1.2 else 0.0)
+    e_jan = rules.exposure(rules.FLOOR, 5.0, S, V, 2, .05, CALENDAR)[0]   # reset at the value now
+    assert e_jan == pytest.approx(5 * .05)
+
+
+def test_rolling_floor_follows_the_12_month_high():
+    V = np.array([[1.0] + [1.3] + [1.0] * 11 + [1.05]])   # high 13 months ago drops out
+    S = np.zeros((1, 12))
+    e = rules.exposure(rules.FLOOR, 4.0, S, V, 0, .10, ROLLING)[0]
+    assert e == pytest.approx(4 * (1.05 - .9 * 1.05) / 1.05)
+    V[0, 5] = 1.2
+    e = rules.exposure(rules.FLOOR, 4.0, S, V, 0, .10, ROLLING)[0]
+    assert e == pytest.approx(max(0.0, 4 * (1.05 - .9 * 1.2) / 1.05))
+
+
+def test_trend_rule_steps_out_when_below_the_average():
+    up = np.full((1, 12), 0.01)
+    down = np.concatenate([np.full(6, 0.01), np.full(6, -0.03)])[None, :]
+    V = np.ones((1, 1))
+    assert rules.exposure(rules.TREND, .7, up, V, 0, .05, CALENDAR)[0] == pytest.approx(.7)
+    assert rules.exposure(rules.TREND, .7, down, V, 0, .05, CALENDAR)[0] == 0.0
+
+
+def test_fit_takes_largest_setting_within_limit(data):
+    s = data.series(data.resolve("us_equity", data.end))
+    c = data.series(CASH_CHAIN)
+    p, worst = rules.fit(rules.FIXED, s, c, limit=.05, definition=CALENDAR)
+    assert worst >= -.05
+    R = rules.simulate(rules.FIXED, p + .01, s.to_numpy()[None, :], c.to_numpy()[None, :],
+                       np.asarray(s.index.month), limit=.05, definition=CALENDAR)
+    assert worst_many(R, s.index[rules.WARMUP:], CALENDAR)[0] < -.05
+
+
+def test_fitted_setting_uses_history_to_last_december_only(data):
+    spec = Spec(.05)
+    dec = Dynamic("d", rule=rules.FLOOR).decide(spec, View(data, "2010-06-30"))
+    R = View(data, "2009-12-31").returns(["us_equity", CASH]).dropna()
+    p, _ = rules.fit(rules.FLOOR, R["us_equity"], R[CASH], limit=.05, definition=CALENDAR)
+    assert dec.note["setting"] == p and dec.note["fitted_to"] == "2009-12"
+
+
+def test_menu_is_reproducible_and_tbills_never_breach(data):
+    a = menu.build(data, limits=(.05,), definitions=(CALENDAR,))
+    b = menu.build(data, limits=(.05,), definitions=(CALENDAR,))
+    oa, ob = a["menus"]["5pct-cal"]["options"], b["menus"]["5pct-cal"]["options"]
+    assert [o["chance"] for o in oa] == [o["chance"] for o in ob]
+    low = next(o for o in oa if o["family"] == rules.FIXED and o["setting"] == .05)
+    full = next(o for o in oa if o["family"] == rules.FIXED and o["setting"] == 1.0)
+    assert low["chance"] <= full["chance"]
+    assert "Lose at most 5%" in menu.render(a)
+
+
+def test_menu_pick_takes_best_return_within_each_chance():
+    mk = lambda c, t: menu.Option("x", "x", 0, c, 0, t, 0, 0, "", 0, 0)
+    opts = [mk(.00, .03), mk(.009, .05), mk(.02, .045), mk(.04, .07)]
+    got = [(lv, o.typical) for lv, o in menu.pick(opts, levels=(.005, .01, .03, .05))]
+    assert got == [(.005, .03), (.01, .05), (.05, .07)]          # .03 level repeats .01's pick

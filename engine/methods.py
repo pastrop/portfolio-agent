@@ -8,8 +8,8 @@ estimated from the view at each decision, never tuned on the future.
 Families:
 - ``baseline``: simple rules every candidate must beat. ``StockBills`` is the
   *matched* baseline: the plainest rule calibrated to the same loss limit.
-- ``candidate``: methods that could go on the user's menu (Phase B adds the
-  dynamic ones; Phase A has the naive optimizer).
+- ``candidate``: methods that could go on the user's menu: the naive optimizer
+  (Phase A) and the dynamic stocks/T-bills rules (Phase B, ``Dynamic``).
 - ``reference``: the old tool's saved portfolios. Fixed weights chosen with
   hindsight; shown for comparison, never eligible.
 """
@@ -25,6 +25,7 @@ import pandas as pd
 
 from engine.data import CASH, REF
 from engine.loss import worst_many
+from engine import rules
 from engine.optimizer import optimize
 from engine.spec import Spec
 from engine.view import NotReady, View
@@ -159,6 +160,61 @@ class NaiveOptimizer(Method):
         return Decision({c: float(x) for c, x in zip(cols, w) if x > 1e-9},
                         {"promised_cagr": promised, "in_sample_worst": worst,
                          "candidates": len(cols) - 1, "skipped_short_history": len(keys) + 1 - len(cols)})
+
+
+_FITS: dict[tuple, tuple[float, float, str]] = {}
+
+
+@dataclass(frozen=True)
+class Dynamic(Method):
+    """A dynamic rule from ``rules.py`` on stocks and T-bills, re-decided every month.
+
+    ``param`` fixes the rule's setting (e.g. multiplier 5). ``None`` fits it each
+    December, like the matched baseline: the largest setting whose worst loss on
+    all history up to that December stayed within the limit."""
+    rule: str = rules.FLOOR
+    param: float | None = None
+    stock: str = "us_equity"
+    min_years: int = 5
+    schedule: str = "monthly"
+
+    def _setting(self, spec: Spec, view: View) -> tuple[float, float | None, str]:
+        if self.param is not None:
+            return float(self.param), None, ""
+        dec = view.as_of if view.as_of.month == 12 else \
+            pd.Timestamp(year=view.as_of.year - 1, month=12, day=31)
+        key = (view.snapshot, self.rule, self.stock, spec.loss_limit, spec.loss_definition,
+               spec.cost_bps, self.min_years, dec)
+        if key not in _FITS:
+            R = view.returns([self.stock, CASH], end=dec).dropna()
+            if len(R) < 12 * self.min_years + rules.WARMUP:
+                raise NotReady(f"{self.name}: under {self.min_years} years of history")
+            p, worst = rules.fit(self.rule, R[self.stock], R[CASH], limit=spec.loss_limit,
+                                 definition=spec.loss_definition, cost_bps=spec.cost_bps)
+            _FITS[key] = (p, worst, f"{dec:%Y-%m}")
+        return _FITS[key]
+
+    def decide(self, spec, view):
+        R = view.returns([self.stock, CASH]).dropna()
+        if len(R) < rules.WARMUP:
+            raise NotReady(f"{self.name}: under {rules.WARMUP} months of history")
+        p, fit_worst, fitted_to = self._setting(spec, view)
+        own = view.own_returns()
+        V = np.concatenate([[1.0], np.cumprod(1.0 + own.to_numpy())])
+        reset = 0
+        if len(own):
+            if own.index[-1].month == 12:
+                reset = len(own)
+            else:
+                dec = np.nonzero(np.asarray(own.index.month) == 12)[0]
+                reset = int(dec[-1]) + 1 if len(dec) else 0
+        e = float(rules.exposure(self.rule, p, R[self.stock].to_numpy()[None, :], V[None, :],
+                                 reset, spec.loss_limit, spec.loss_definition)[0])
+        w = {self.stock: e, CASH: 1.0 - e}
+        note = {"setting": p, "stock_share": e}
+        if fitted_to:
+            note |= {"fitted_to": fitted_to, "fit_worst": fit_worst}
+        return Decision({k: v for k, v in w.items() if v > 1e-9}, note)
 
 
 @dataclass(frozen=True)

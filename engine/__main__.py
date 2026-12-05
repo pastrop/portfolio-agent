@@ -3,6 +3,7 @@ Command line:
 
     python -m engine fetch      # download long-history stand-ins (one Yahoo request)
     python -m engine board      # run the scoreboard -> engine/output/board.{md,json}
+    python -m engine menu       # chance of breaking each limit -> engine/output/menu.{md,json}
 
 Needs the fund-universe cache and lists first:
 ``python -m universe fetch`` and ``python -m universe history``.
@@ -17,7 +18,7 @@ import sys
 import time
 from pathlib import Path
 
-from engine import report, scoreboard
+from engine import menu, report, scoreboard
 from engine.data import CACHE, Data, fetch_standins, spikes
 
 OUT = Path(__file__).resolve().parent / "output"
@@ -48,6 +49,17 @@ def cmd_board(a: argparse.Namespace) -> None:
           + ("" if a.no_log else f"; appended to {log}"))
 
 
+def cmd_menu(a: argparse.Namespace) -> None:
+    t0 = time.time()
+    data = Data.load()
+    res = menu.build(data, limits=tuple(a.limits), as_of=a.as_of, start=a.start)
+    a.out.mkdir(parents=True, exist_ok=True)
+    (a.out / "menu.json").write_text(json.dumps(scoreboard.jsonable(res), indent=1, default=str,
+                                                allow_nan=False))
+    (a.out / "menu.md").write_text(menu.render(res))
+    print(f"wrote {a.out}/menu.md and menu.json in {time.time() - t0:.0f}s")
+
+
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(prog="python -m engine", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -59,8 +71,13 @@ def main(argv: list[str] | None = None) -> None:
     b.add_argument("--out", type=Path, default=OUT)
     b.add_argument("--no-log", action="store_true", help="don't append to the trial log")
     b.add_argument("--verbose", action="store_true")
+    m = sub.add_parser("menu", help="chance of breaking each limit, per rule and setting")
+    m.add_argument("--limits", type=float, nargs="+", default=list(scoreboard.LIMITS))
+    m.add_argument("--as-of", default=None, help="month-end to use data up to (default: latest)")
+    m.add_argument("--start", default=None, help="first month of history to resample")
+    m.add_argument("--out", type=Path, default=OUT)
     a = p.parse_args(argv)
-    {"fetch": cmd_fetch, "board": cmd_board}[a.cmd](a)
+    {"fetch": cmd_fetch, "board": cmd_board, "menu": cmd_menu}[a.cmd](a)
 
 
 if __name__ == "__main__":

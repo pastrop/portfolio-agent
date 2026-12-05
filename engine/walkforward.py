@@ -63,7 +63,8 @@ def run(method: Method, spec: Spec, data: Data, start, end=None) -> Record:
         T = prev[m]
         first = not target
         if first or method.schedule == "monthly" or T.month == 12:
-            d = _clean(method.decide(spec, View(data, T)))
+            own = pd.Series(out, index=hold[:len(out)], dtype=float)
+            d = _clean(method.decide(spec, View(data, T, own)))
             target = d.weights
             chains = {k: data.resolve(k, T) for k in target}
             for k, ch in chains.items():

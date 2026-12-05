@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-11-28T22:38:46",
- "code": "6666d53+dirty",
+ "generated_at": "2026-12-04T12:24:43",
+ "code": "6beb027+dirty",
  "snapshot": "65f7cdb2228f",
  "data": {
   "etf_prices_through": "2026-11-27",
@@ -491,6 +491,331 @@
        },
        "within_tolerance": false,
        "verdict": "matched baseline"
+      },
+      {
+       "method": "Floor rule (CPPI), multiplier 5",
+       "family": "candidate",
+       "config_id": "522cd9f049",
+       "params": {
+        "schedule": "monthly",
+        "rule": "floor",
+        "param": 5.0,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "1990-01",
+       "end": "2026-10",
+       "months": 442,
+       "cagr": 0.05746468900118473,
+       "vol": 0.04833357038574142,
+       "sharpe": 0.6163457318068672,
+       "max_dd": -0.10343726735275816,
+       "turnover_per_year": 1.4581792775478284,
+       "avg_holdings": 1.995475113122172,
+       "avg_cash": 0.6550715743176871,
+       "decisions": 442,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.05,
+         "windows": 36,
+         "breaches": 0,
+         "unverifiable": 0,
+         "worst": -0.049211586333775426,
+         "worst_at": "2008",
+         "breached_at": [],
+         "in_progress": [
+          "2026 to Oct",
+          0.0487567312127859
+         ],
+         "breach_rate": 0.0
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.05,
+         "windows": 431,
+         "breaches": 8,
+         "unverifiable": 0,
+         "worst": -0.06926557029389699,
+         "worst_at": "12m to 2008-10",
+         "breached_at": [
+          "2001-08",
+          "2008-10",
+          "2008-11",
+          "2009-01",
+          "2009-02",
+          "2009-03",
+          "2009-04",
+          "2009-05"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.018561484918793503
+        }
+       },
+       "last_weights": {
+        "cash": 0.5176,
+        "us_equity": 0.4824
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Floor rule (CPPI) at the limit",
+       "family": "candidate",
+       "config_id": "40ed872f88",
+       "params": {
+        "schedule": "monthly",
+        "rule": "floor",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "1990-01",
+       "end": "2026-10",
+       "months": 442,
+       "cagr": 0.06642555108178616,
+       "vol": 0.06983496970677217,
+       "sharpe": 0.5667293239746533,
+       "max_dd": -0.15278536627290784,
+       "turnover_per_year": 2.172724217089249,
+       "avg_holdings": 1.8778280542986425,
+       "avg_cash": 0.5325010482900889,
+       "decisions": 442,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.05,
+         "windows": 36,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.05557804007090117,
+         "worst_at": "2008",
+         "breached_at": [
+          "2008"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.048334723012205094
+         ],
+         "breach_rate": 0.027777777777777776
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.05,
+         "windows": 431,
+         "breaches": 21,
+         "unverifiable": 0,
+         "worst": -0.09956597596921718,
+         "worst_at": "12m to 2008-10",
+         "breached_at": [
+          "2001-02",
+          "2001-03",
+          "2001-04",
+          "2001-05",
+          "2001-06",
+          "2001-07",
+          "2001-08",
+          "2001-09",
+          "2001-10",
+          "2002-01",
+          "2003-01",
+          "2003-02",
+          "2003-03",
+          "2008-05",
+          "2008-06",
+          "2008-09",
+          "2008-10",
+          "2008-11",
+          "2008-12",
+          "2009-02",
+          "2009-03"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.048723897911832945
+        }
+       },
+       "last_weights": {
+        "cash": 0.5449,
+        "us_equity": 0.4551
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Trend filter (10 months) at the limit",
+       "family": "candidate",
+       "config_id": "336f6b4bcc",
+       "params": {
+        "schedule": "monthly",
+        "rule": "trend",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "1990-01",
+       "end": "2026-10",
+       "months": 442,
+       "cagr": 0.059112787006968315,
+       "vol": 0.05901196740079097,
+       "sharpe": 0.5362303854683869,
+       "max_dd": -0.11437595872802608,
+       "turnover_per_year": 1.713944729726404,
+       "avg_holdings": 1.7828054298642535,
+       "avg_cash": 0.5897511312217195,
+       "decisions": 442,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.05,
+         "windows": 36,
+         "breaches": 2,
+         "unverifiable": 0,
+         "worst": -0.14157499890748848,
+         "worst_at": "1990",
+         "breached_at": [
+          "1990",
+          "2022"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.025949088298909517
+         ],
+         "breach_rate": 0.05555555555555555
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.05,
+         "windows": 431,
+         "breaches": 17,
+         "unverifiable": 0,
+         "worst": -0.1415749989074883,
+         "worst_at": "12m to 1990-12",
+         "breached_at": [
+          "1990-12",
+          "1991-01",
+          "2016-02",
+          "2016-03",
+          "2016-04",
+          "2016-05",
+          "2019-01",
+          "2019-07",
+          "2019-08",
+          "2019-09",
+          "2022-08",
+          "2022-10",
+          "2022-11",
+          "2022-12",
+          "2023-01",
+          "2023-02",
+          "2023-03"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.03944315545243619
+        }
+       },
+       "last_weights": {
+        "cash": 0.72,
+        "us_equity": 0.28
+       },
+       "within_tolerance": false,
+       "verdict": "not eligible: too many breaches"
+      },
+      {
+       "method": "Volatility target at the limit",
+       "family": "candidate",
+       "config_id": "8d4735dd83",
+       "params": {
+        "schedule": "monthly",
+        "rule": "vol_target",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "1990-01",
+       "end": "2026-10",
+       "months": 442,
+       "cagr": 0.06410353866173657,
+       "vol": 0.08642067984011047,
+       "sharpe": 0.44824979793050224,
+       "max_dd": -0.3096252795349457,
+       "turnover_per_year": 0.8527459403977339,
+       "avg_holdings": 1.6945701357466063,
+       "avg_cash": 0.495293600836674,
+       "decisions": 442,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.05,
+         "windows": 36,
+         "breaches": 3,
+         "unverifiable": 0,
+         "worst": -0.15016142705492785,
+         "worst_at": "2002",
+         "breached_at": [
+          "2000",
+          "2002",
+          "2008"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.04078461600791128
+         ],
+         "breach_rate": 0.08333333333333333
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.05,
+         "windows": 431,
+         "breaches": 30,
+         "unverifiable": 0,
+         "worst": -0.16497202949730116,
+         "worst_at": "12m to 2001-08",
+         "breached_at": [
+          "2000-12",
+          "2001-02",
+          "2001-03",
+          "2001-04",
+          "2001-05",
+          "2001-06",
+          "2001-07",
+          "2001-08",
+          "2001-09",
+          "2001-10",
+          "2002-06",
+          "2002-07",
+          "2002-08",
+          "2002-09",
+          "2002-10",
+          "2002-11",
+          "2002-12",
+          "2003-01",
+          "2003-02",
+          "2003-03",
+          "2003-04",
+          "2003-05",
+          "2008-10",
+          "2008-11",
+          "2008-12",
+          "2009-01",
+          "2009-02",
+          "2009-03",
+          "2009-04",
+          "2009-05"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.06960556844547564
+        }
+       },
+       "last_weights": {
+        "cash": 0.8366,
+        "us_equity": 0.1634
+       },
+       "within_tolerance": false,
+       "verdict": "not eligible: too many breaches"
       }
      ],
      "skipped": [
@@ -987,6 +1312,266 @@
        },
        "within_tolerance": true,
        "verdict": "matched baseline"
+      },
+      {
+       "method": "Floor rule (CPPI), multiplier 5",
+       "family": "candidate",
+       "config_id": "522cd9f049",
+       "params": {
+        "schedule": "monthly",
+        "rule": "floor",
+        "param": 5.0,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "1990-01",
+       "end": "2026-10",
+       "months": 442,
+       "cagr": 0.045309023263301995,
+       "vol": 0.02934091288838823,
+       "sharpe": 0.6004150014467802,
+       "max_dd": -0.055980846572345255,
+       "turnover_per_year": 0.3808221690857197,
+       "avg_holdings": 2.0,
+       "avg_cash": 0.7811251334100405,
+       "decisions": 442,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.05,
+         "windows": 36,
+         "breaches": 0,
+         "unverifiable": 0,
+         "worst": -0.044324915147013866,
+         "worst_at": "2008",
+         "breached_at": [],
+         "in_progress": [
+          "2026 to Oct",
+          0.04791567647430339
+         ],
+         "breach_rate": 0.0
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.05,
+         "windows": 431,
+         "breaches": 0,
+         "unverifiable": 0,
+         "worst": -0.04869110545531259,
+         "worst_at": "12m to 2008-10",
+         "breached_at": [],
+         "in_progress": null,
+         "breach_rate": 0.0
+        }
+       },
+       "last_weights": {
+        "cash": 0.75,
+        "us_equity": 0.25
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Floor rule (CPPI) at the limit",
+       "family": "candidate",
+       "config_id": "40ed872f88",
+       "params": {
+        "schedule": "monthly",
+        "rule": "floor",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "1990-01",
+       "end": "2026-10",
+       "months": 442,
+       "cagr": 0.048588775480023605,
+       "vol": 0.04131699538176858,
+       "sharpe": 0.5090471108437445,
+       "max_dd": -0.0924854066338946,
+       "turnover_per_year": 0.9606792942998843,
+       "avg_holdings": 1.9864253393665159,
+       "avg_cash": 0.6990009892513969,
+       "decisions": 442,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.05,
+         "windows": 36,
+         "breaches": 0,
+         "unverifiable": 0,
+         "worst": -0.04409392415605429,
+         "worst_at": "2008",
+         "breached_at": [],
+         "in_progress": [
+          "2026 to Oct",
+          0.04839904685722196
+         ],
+         "breach_rate": 0.0
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.05,
+         "windows": 431,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.055334205797010934,
+         "worst_at": "12m to 2008-10",
+         "breached_at": [
+          "2008-10"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.002320185614849188
+        }
+       },
+       "last_weights": {
+        "cash": 0.7375,
+        "us_equity": 0.2625
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Trend filter (10 months) at the limit",
+       "family": "candidate",
+       "config_id": "336f6b4bcc",
+       "params": {
+        "schedule": "monthly",
+        "rule": "trend",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "1990-01",
+       "end": "2026-10",
+       "months": 442,
+       "cagr": 0.051248443856349635,
+       "vol": 0.037916828457707566,
+       "sharpe": 0.6164808666460257,
+       "max_dd": -0.06946757461773256,
+       "turnover_per_year": 1.1079756424383025,
+       "avg_holdings": 1.7828054298642535,
+       "avg_cash": 0.7256108597285068,
+       "decisions": 442,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.05,
+         "windows": 36,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.06772937951554636,
+         "worst_at": "2022",
+         "breached_at": [
+          "2022"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.025949088298909517
+         ],
+         "breach_rate": 0.027777777777777776
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.05,
+         "windows": 431,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.06772937951554668,
+         "worst_at": "12m to 2022-12",
+         "breached_at": [
+          "2022-12"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.002320185614849188
+        }
+       },
+       "last_weights": {
+        "cash": 0.72,
+        "us_equity": 0.28
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Volatility target at the limit",
+       "family": "candidate",
+       "config_id": "8d4735dd83",
+       "params": {
+        "schedule": "monthly",
+        "rule": "vol_target",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "1990-01",
+       "end": "2026-10",
+       "months": 442,
+       "cagr": 0.04694071346777018,
+       "vol": 0.03811588573239689,
+       "sharpe": 0.5100431147914385,
+       "max_dd": -0.08804690452194552,
+       "turnover_per_year": 1.0453356265734481,
+       "avg_holdings": 1.98868778280543,
+       "avg_cash": 0.7239996134596735,
+       "decisions": 442,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.05,
+         "windows": 36,
+         "breaches": 2,
+         "unverifiable": 0,
+         "worst": -0.06205761182116187,
+         "worst_at": "2008",
+         "breached_at": [
+          "2002",
+          "2008"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.038867372969679126
+         ],
+         "breach_rate": 0.05555555555555555
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.05,
+         "windows": 431,
+         "breaches": 14,
+         "unverifiable": 0,
+         "worst": -0.06624866347434842,
+         "worst_at": "12m to 2003-03",
+         "breached_at": [
+          "2002-07",
+          "2002-09",
+          "2002-11",
+          "2002-12",
+          "2003-01",
+          "2003-02",
+          "2003-03",
+          "2008-10",
+          "2008-11",
+          "2008-12",
+          "2009-01",
+          "2009-02",
+          "2009-04",
+          "2009-05"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.03248259860788863
+        }
+       },
+       "last_weights": {
+        "cash": 0.8693,
+        "us_equity": 0.1307
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
       }
      ],
      "skipped": [
@@ -1466,6 +2051,321 @@
        },
        "within_tolerance": false,
        "verdict": "matched baseline"
+      },
+      {
+       "method": "Floor rule (CPPI), multiplier 5",
+       "family": "candidate",
+       "config_id": "522cd9f049",
+       "params": {
+        "schedule": "monthly",
+        "rule": "floor",
+        "param": 5.0,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "1990-01",
+       "end": "2026-10",
+       "months": 442,
+       "cagr": 0.08054613118786347,
+       "vol": 0.08185401552701908,
+       "sharpe": 0.6539465392566491,
+       "max_dd": -0.19484152695975687,
+       "turnover_per_year": 2.05390431542777,
+       "avg_holdings": 1.914027149321267,
+       "avg_cash": 0.396454456015981,
+       "decisions": 442,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.1,
+         "windows": 36,
+         "breaches": 0,
+         "unverifiable": 0,
+         "worst": -0.0978832039669012,
+         "worst_at": "2008",
+         "breached_at": [],
+         "in_progress": [
+          "2026 to Oct",
+          0.06361183876165155
+         ],
+         "breach_rate": 0.0
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.1,
+         "windows": 431,
+         "breaches": 8,
+         "unverifiable": 0,
+         "worst": -0.13149845928347223,
+         "worst_at": "12m to 2009-02",
+         "breached_at": [
+          "2001-08",
+          "2008-10",
+          "2008-11",
+          "2009-01",
+          "2009-02",
+          "2009-03",
+          "2009-04",
+          "2009-05"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.018561484918793503
+        }
+       },
+       "last_weights": {
+        "us_equity": 0.7967,
+        "cash": 0.2033
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Floor rule (CPPI) at the limit",
+       "family": "candidate",
+       "config_id": "40ed872f88",
+       "params": {
+        "schedule": "monthly",
+        "rule": "floor",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "1990-01",
+       "end": "2026-10",
+       "months": 442,
+       "cagr": 0.09407290491354448,
+       "vol": 0.09965888484592887,
+       "sharpe": 0.6796191047825364,
+       "max_dd": -0.2691598990263059,
+       "turnover_per_year": 1.9934747736462042,
+       "avg_holdings": 1.5769230769230769,
+       "avg_cash": 0.2482222880969805,
+       "decisions": 442,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.1,
+         "windows": 36,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.10532979537235643,
+         "worst_at": "2008",
+         "breached_at": [
+          "2008"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.06489736325635853
+         ],
+         "breach_rate": 0.027777777777777776
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.1,
+         "windows": 431,
+         "breaches": 19,
+         "unverifiable": 0,
+         "worst": -0.15506586215445456,
+         "worst_at": "12m to 2001-08",
+         "breached_at": [
+          "2001-03",
+          "2001-06",
+          "2001-07",
+          "2001-08",
+          "2001-09",
+          "2001-10",
+          "2002-01",
+          "2002-06",
+          "2002-07",
+          "2003-01",
+          "2003-02",
+          "2003-03",
+          "2008-06",
+          "2008-09",
+          "2008-10",
+          "2008-11",
+          "2008-12",
+          "2009-02",
+          "2009-03"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.04408352668213457
+        }
+       },
+       "last_weights": {
+        "us_equity": 0.8873,
+        "cash": 0.1127
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Trend filter (10 months) at the limit",
+       "family": "candidate",
+       "config_id": "336f6b4bcc",
+       "params": {
+        "schedule": "monthly",
+        "rule": "trend",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "1990-01",
+       "end": "2026-10",
+       "months": 442,
+       "cagr": 0.07426896311017472,
+       "vol": 0.08097059540917605,
+       "sharpe": 0.5862173384483851,
+       "max_dd": -0.16416866066756353,
+       "turnover_per_year": 2.2859743753320982,
+       "avg_holdings": 1.7714932126696832,
+       "avg_cash": 0.41968325791855216,
+       "decisions": 442,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.1,
+         "windows": 36,
+         "breaches": 2,
+         "unverifiable": 0,
+         "worst": -0.15671137376475164,
+         "worst_at": "2022",
+         "breached_at": [
+          "1990",
+          "2022"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.021947258625732546
+         ],
+         "breach_rate": 0.05555555555555555
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.1,
+         "windows": 431,
+         "breaches": 6,
+         "unverifiable": 0,
+         "worst": -0.1567113737647526,
+         "worst_at": "12m to 2022-12",
+         "breached_at": [
+          "1990-12",
+          "2019-08",
+          "2019-09",
+          "2022-12",
+          "2023-01",
+          "2023-02"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.013921113689095127
+        }
+       },
+       "last_weights": {
+        "us_equity": 0.5,
+        "cash": 0.5
+       },
+       "within_tolerance": false,
+       "verdict": "not eligible: too many breaches"
+      },
+      {
+       "method": "Volatility target at the limit",
+       "family": "candidate",
+       "config_id": "8d4735dd83",
+       "params": {
+        "schedule": "monthly",
+        "rule": "vol_target",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "1990-01",
+       "end": "2026-10",
+       "months": 442,
+       "cagr": 0.06812929722851302,
+       "vol": 0.10178774270281275,
+       "sharpe": 0.4311691873965088,
+       "max_dd": -0.44592249376447035,
+       "turnover_per_year": 1.0742564899633757,
+       "avg_holdings": 1.6289592760180995,
+       "avg_cash": 0.3448030312429289,
+       "decisions": 442,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.1,
+         "windows": 36,
+         "breaches": 3,
+         "unverifiable": 0,
+         "worst": -0.20944669646113157,
+         "worst_at": "2002",
+         "breached_at": [
+          "2001",
+          "2002",
+          "2008"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.04786943646623265
+         ],
+         "breach_rate": 0.08333333333333333
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.1,
+         "windows": 431,
+         "breaches": 33,
+         "unverifiable": 0,
+         "worst": -0.2638019006677348,
+         "worst_at": "12m to 2001-09",
+         "breached_at": [
+          "2001-03",
+          "2001-04",
+          "2001-05",
+          "2001-06",
+          "2001-07",
+          "2001-08",
+          "2001-09",
+          "2001-10",
+          "2001-11",
+          "2001-12",
+          "2002-01",
+          "2002-04",
+          "2002-05",
+          "2002-06",
+          "2002-07",
+          "2002-08",
+          "2002-09",
+          "2002-10",
+          "2002-11",
+          "2002-12",
+          "2003-01",
+          "2003-02",
+          "2003-03",
+          "2003-04",
+          "2003-05",
+          "2008-10",
+          "2008-11",
+          "2008-12",
+          "2009-01",
+          "2009-02",
+          "2009-03",
+          "2009-04",
+          "2009-05"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.0765661252900232
+        }
+       },
+       "last_weights": {
+        "cash": 0.7059,
+        "us_equity": 0.2941
+       },
+       "within_tolerance": false,
+       "verdict": "not eligible: too many breaches"
       }
      ],
      "skipped": [
@@ -1896,6 +2796,259 @@
        },
        "within_tolerance": true,
        "verdict": "matched baseline"
+      },
+      {
+       "method": "Floor rule (CPPI), multiplier 5",
+       "family": "candidate",
+       "config_id": "522cd9f049",
+       "params": {
+        "schedule": "monthly",
+        "rule": "floor",
+        "param": 5.0,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "1990-01",
+       "end": "2026-10",
+       "months": 442,
+       "cagr": 0.061583351095786165,
+       "vol": 0.055564812678058614,
+       "sharpe": 0.6116044161498565,
+       "max_dd": -0.13712781604420898,
+       "turnover_per_year": 0.8444304950104736,
+       "avg_holdings": 2.0,
+       "avg_cash": 0.5725600016803432,
+       "decisions": 442,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.1,
+         "windows": 36,
+         "breaches": 0,
+         "unverifiable": 0,
+         "worst": -0.0840998141986562,
+         "worst_at": "2008",
+         "breached_at": [],
+         "in_progress": [
+          "2026 to Oct",
+          0.06315754542424834
+         ],
+         "breach_rate": 0.0
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.1,
+         "windows": 431,
+         "breaches": 0,
+         "unverifiable": 0,
+         "worst": -0.09723967835288949,
+         "worst_at": "12m to 2008-10",
+         "breached_at": [],
+         "in_progress": null,
+         "breach_rate": 0.0
+        }
+       },
+       "last_weights": {
+        "cash": 0.5008,
+        "us_equity": 0.4992
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Floor rule (CPPI) at the limit",
+       "family": "candidate",
+       "config_id": "40ed872f88",
+       "params": {
+        "schedule": "monthly",
+        "rule": "floor",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "1990-01",
+       "end": "2026-10",
+       "months": 442,
+       "cagr": 0.06426207916217486,
+       "vol": 0.06574392528562228,
+       "sharpe": 0.5641398273821889,
+       "max_dd": -0.1646934834732282,
+       "turnover_per_year": 1.335440776280474,
+       "avg_holdings": 2.0,
+       "avg_cash": 0.4928518656450242,
+       "decisions": 442,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.1,
+         "windows": 36,
+         "breaches": 0,
+         "unverifiable": 0,
+         "worst": -0.08585843773705659,
+         "worst_at": "2002",
+         "breached_at": [],
+         "in_progress": [
+          "2026 to Oct",
+          0.06473991189980821
+         ],
+         "breach_rate": 0.0
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.1,
+         "windows": 431,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.10393473403194912,
+         "worst_at": "12m to 2008-10",
+         "breached_at": [
+          "2008-10"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.002320185614849188
+        }
+       },
+       "last_weights": {
+        "us_equity": 0.5476,
+        "cash": 0.4524
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Trend filter (10 months) at the limit",
+       "family": "candidate",
+       "config_id": "336f6b4bcc",
+       "params": {
+        "schedule": "monthly",
+        "rule": "trend",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "1990-01",
+       "end": "2026-10",
+       "months": 442,
+       "cagr": 0.0620676415067869,
+       "vol": 0.05534816265059967,
+       "sharpe": 0.6210806526777036,
+       "max_dd": -0.11092303264200054,
+       "turnover_per_year": 1.6075265018123484,
+       "avg_holdings": 1.7828054298642535,
+       "avg_cash": 0.594796380090498,
+       "decisions": 442,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.1,
+         "windows": 36,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.10321827760347413,
+         "worst_at": "2022",
+         "breached_at": [
+          "2022"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.021947258625732546
+         ],
+         "breach_rate": 0.027777777777777776
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.1,
+         "windows": 431,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.1032182776034742,
+         "worst_at": "12m to 2022-12",
+         "breached_at": [
+          "2022-12"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.002320185614849188
+        }
+       },
+       "last_weights": {
+        "us_equity": 0.5,
+        "cash": 0.5
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Volatility target at the limit",
+       "family": "candidate",
+       "config_id": "8d4735dd83",
+       "params": {
+        "schedule": "monthly",
+        "rule": "vol_target",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "1990-01",
+       "end": "2026-10",
+       "months": 442,
+       "cagr": 0.060132552466759526,
+       "vol": 0.060831175811634275,
+       "sharpe": 0.5420777452671058,
+       "max_dd": -0.1719236381267406,
+       "turnover_per_year": 1.4966489593014243,
+       "avg_holdings": 1.9592760180995474,
+       "avg_cash": 0.5399538344911899,
+       "decisions": 442,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.1,
+         "windows": 36,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.1238834977147073,
+         "worst_at": "2008",
+         "breached_at": [
+          "2008"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.046186246509870355
+         ],
+         "breach_rate": 0.027777777777777776
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.1,
+         "windows": 431,
+         "breaches": 8,
+         "unverifiable": 0,
+         "worst": -0.13517107717675186,
+         "worst_at": "12m to 2008-10",
+         "breached_at": [
+          "2003-03",
+          "2008-10",
+          "2008-11",
+          "2008-12",
+          "2009-01",
+          "2009-02",
+          "2009-04",
+          "2009-05"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.018561484918793503
+        }
+       },
+       "last_weights": {
+        "cash": 0.7386,
+        "us_equity": 0.2614
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
       }
      ],
      "skipped": [
@@ -2302,6 +3455,309 @@
        },
        "within_tolerance": false,
        "verdict": "matched baseline"
+      },
+      {
+       "method": "Floor rule (CPPI), multiplier 5",
+       "family": "candidate",
+       "config_id": "522cd9f049",
+       "params": {
+        "schedule": "monthly",
+        "rule": "floor",
+        "param": 5.0,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "1990-01",
+       "end": "2026-10",
+       "months": 442,
+       "cagr": 0.09740054452404268,
+       "vol": 0.10612093477560158,
+       "sharpe": 0.6724000519508595,
+       "max_dd": -0.28795936207724426,
+       "turnover_per_year": 1.9004047697715867,
+       "avg_holdings": 1.6900452488687783,
+       "avg_cash": 0.19885838379579102,
+       "decisions": 442,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.15,
+         "windows": 36,
+         "breaches": 0,
+         "unverifiable": 0,
+         "worst": -0.14655623464013068,
+         "worst_at": "2008",
+         "breached_at": [],
+         "in_progress": [
+          "2026 to Oct",
+          0.08186195820730457
+         ],
+         "breach_rate": 0.0
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.15,
+         "windows": 431,
+         "breaches": 10,
+         "unverifiable": 0,
+         "worst": -0.1934791856717501,
+         "worst_at": "12m to 2009-02",
+         "breached_at": [
+          "2001-03",
+          "2001-08",
+          "2001-09",
+          "2008-10",
+          "2008-11",
+          "2009-01",
+          "2009-02",
+          "2009-03",
+          "2009-04",
+          "2009-05"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.02320185614849188
+        }
+       },
+       "last_weights": {
+        "us_equity": 1.0
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Floor rule (CPPI) at the limit",
+       "family": "candidate",
+       "config_id": "40ed872f88",
+       "params": {
+        "schedule": "monthly",
+        "rule": "floor",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "1990-01",
+       "end": "2026-10",
+       "months": 442,
+       "cagr": 0.10105260391171011,
+       "vol": 0.11745884924339113,
+       "sharpe": 0.64685238637956,
+       "max_dd": -0.3818861958123928,
+       "turnover_per_year": 1.3272302087313972,
+       "avg_holdings": 1.3190045248868778,
+       "avg_cash": 0.11423768220302953,
+       "decisions": 442,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.15,
+         "windows": 36,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.15527422785243794,
+         "worst_at": "2008",
+         "breached_at": [
+          "2008"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.085842171798584
+         ],
+         "breach_rate": 0.027777777777777776
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.15,
+         "windows": 431,
+         "breaches": 22,
+         "unverifiable": 0,
+         "worst": -0.24162144258702956,
+         "worst_at": "12m to 2001-08",
+         "breached_at": [
+          "2001-03",
+          "2001-04",
+          "2001-06",
+          "2001-07",
+          "2001-08",
+          "2001-09",
+          "2001-10",
+          "2002-01",
+          "2002-06",
+          "2002-07",
+          "2003-01",
+          "2003-02",
+          "2003-03",
+          "2008-09",
+          "2008-10",
+          "2008-11",
+          "2008-12",
+          "2009-01",
+          "2009-02",
+          "2009-03",
+          "2009-04",
+          "2009-05"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.05104408352668213
+        }
+       },
+       "last_weights": {
+        "us_equity": 1.0
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Trend filter (10 months) at the limit",
+       "family": "candidate",
+       "config_id": "336f6b4bcc",
+       "params": {
+        "schedule": "monthly",
+        "rule": "trend",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "1990-01",
+       "end": "2026-10",
+       "months": 442,
+       "cagr": 0.08995978525463766,
+       "vol": 0.10426013117700661,
+       "sharpe": 0.6160536099030435,
+       "max_dd": -0.21656157268939957,
+       "turnover_per_year": 2.8377166566891048,
+       "avg_holdings": 1.092760180995475,
+       "avg_cash": 0.24223981900452488,
+       "decisions": 442,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.15,
+         "windows": 36,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.20386630123941252,
+         "worst_at": "2022",
+         "breached_at": [
+          "2022"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.017454456134810448
+         ],
+         "breach_rate": 0.027777777777777776
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.15,
+         "windows": 431,
+         "breaches": 3,
+         "unverifiable": 0,
+         "worst": -0.20386630123941246,
+         "worst_at": "12m to 2022-12",
+         "breached_at": [
+          "2019-08",
+          "2022-12",
+          "2023-01"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.0069605568445475635
+        }
+       },
+       "last_weights": {
+        "us_equity": 0.73,
+        "cash": 0.27
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Volatility target at the limit",
+       "family": "candidate",
+       "config_id": "8d4735dd83",
+       "params": {
+        "schedule": "monthly",
+        "rule": "vol_target",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "1990-01",
+       "end": "2026-10",
+       "months": 442,
+       "cagr": 0.07578169488729802,
+       "vol": 0.1110191744899442,
+       "sharpe": 0.4683620930598575,
+       "max_dd": -0.44726567031518216,
+       "turnover_per_year": 1.0821680344009124,
+       "avg_holdings": 1.5226244343891402,
+       "avg_cash": 0.23904639434919828,
+       "decisions": 442,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.15,
+         "windows": 36,
+         "breaches": 2,
+         "unverifiable": 0,
+         "worst": -0.21584607170466863,
+         "worst_at": "2002",
+         "breached_at": [
+          "2002",
+          "2008"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.06314902692607749
+         ],
+         "breach_rate": 0.05555555555555555
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.15,
+         "windows": 431,
+         "breaches": 23,
+         "unverifiable": 0,
+         "worst": -0.2638019006677348,
+         "worst_at": "12m to 2001-09",
+         "breached_at": [
+          "2001-03",
+          "2001-08",
+          "2001-09",
+          "2001-10",
+          "2002-01",
+          "2002-06",
+          "2002-07",
+          "2002-08",
+          "2002-09",
+          "2002-10",
+          "2002-11",
+          "2002-12",
+          "2003-01",
+          "2003-02",
+          "2003-03",
+          "2008-10",
+          "2008-11",
+          "2008-12",
+          "2009-01",
+          "2009-02",
+          "2009-03",
+          "2009-04",
+          "2009-05"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.05336426914153132
+        }
+       },
+       "last_weights": {
+        "cash": 0.5752,
+        "us_equity": 0.4248
+       },
+       "within_tolerance": false,
+       "verdict": "not eligible: too many breaches"
       }
      ],
      "skipped": [
@@ -2704,6 +4160,254 @@
        },
        "within_tolerance": true,
        "verdict": "matched baseline"
+      },
+      {
+       "method": "Floor rule (CPPI), multiplier 5",
+       "family": "candidate",
+       "config_id": "522cd9f049",
+       "params": {
+        "schedule": "monthly",
+        "rule": "floor",
+        "param": 5.0,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "1990-01",
+       "end": "2026-10",
+       "months": 442,
+       "cagr": 0.07719872716189546,
+       "vol": 0.08222669353627023,
+       "sharpe": 0.6130231545419756,
+       "max_dd": -0.21652300701907568,
+       "turnover_per_year": 1.3091602415140713,
+       "avg_holdings": 2.0,
+       "avg_cash": 0.36356874552922186,
+       "decisions": 442,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.15,
+         "windows": 36,
+         "breaches": 0,
+         "unverifiable": 0,
+         "worst": -0.12465295965346124,
+         "worst_at": "2008",
+         "breached_at": [],
+         "in_progress": [
+          "2026 to Oct",
+          0.07822541187103771
+         ],
+         "breach_rate": 0.0
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.15,
+         "windows": 431,
+         "breaches": 0,
+         "unverifiable": 0,
+         "worst": -0.1457892456990608,
+         "worst_at": "12m to 2008-10",
+         "breached_at": [],
+         "in_progress": null,
+         "breach_rate": 0.0
+        }
+       },
+       "last_weights": {
+        "us_equity": 0.7425,
+        "cash": 0.2575
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Floor rule (CPPI) at the limit",
+       "family": "candidate",
+       "config_id": "40ed872f88",
+       "params": {
+        "schedule": "monthly",
+        "rule": "floor",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "1990-01",
+       "end": "2026-10",
+       "months": 442,
+       "cagr": 0.08018398719708264,
+       "vol": 0.09115417564958482,
+       "sharpe": 0.5919326545838084,
+       "max_dd": -0.2366570086703237,
+       "turnover_per_year": 1.7473273588966949,
+       "avg_holdings": 2.0,
+       "avg_cash": 0.2896898363532794,
+       "decisions": 442,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.15,
+         "windows": 36,
+         "breaches": 0,
+         "unverifiable": 0,
+         "worst": -0.12608528802158026,
+         "worst_at": "2002",
+         "breached_at": [],
+         "in_progress": [
+          "2026 to Oct",
+          0.08047059311861937
+         ],
+         "breach_rate": 0.0
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.15,
+         "windows": 431,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.15162169125027963,
+         "worst_at": "12m to 2008-10",
+         "breached_at": [
+          "2008-10"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.002320185614849188
+        }
+       },
+       "last_weights": {
+        "us_equity": 0.8146,
+        "cash": 0.1854
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Trend filter (10 months) at the limit",
+       "family": "candidate",
+       "config_id": "336f6b4bcc",
+       "params": {
+        "schedule": "monthly",
+        "rule": "trend",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "1990-01",
+       "end": "2026-10",
+       "months": 442,
+       "cagr": 0.07298717304787061,
+       "vol": 0.07359573337069356,
+       "sharpe": 0.6220232798638881,
+       "max_dd": -0.15226572766365631,
+       "turnover_per_year": 2.100082699742152,
+       "avg_holdings": 1.7828054298642535,
+       "avg_cash": 0.45986425339366527,
+       "decisions": 442,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.15,
+         "windows": 36,
+         "breaches": 0,
+         "unverifiable": 0,
+         "worst": -0.13985019362668905,
+         "worst_at": "2022",
+         "breached_at": [],
+         "in_progress": [
+          "2026 to Oct",
+          0.018258382825393715
+         ],
+         "breach_rate": 0.0
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.15,
+         "windows": 431,
+         "breaches": 0,
+         "unverifiable": 0,
+         "worst": -0.13985019362668924,
+         "worst_at": "12m to 2022-12",
+         "breached_at": [],
+         "in_progress": null,
+         "breach_rate": 0.0
+        }
+       },
+       "last_weights": {
+        "us_equity": 0.69,
+        "cash": 0.31
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Volatility target at the limit",
+       "family": "candidate",
+       "config_id": "8d4735dd83",
+       "params": {
+        "schedule": "monthly",
+        "rule": "vol_target",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "1990-01",
+       "end": "2026-10",
+       "months": 442,
+       "cagr": 0.06975663937147414,
+       "vol": 0.08164947822088557,
+       "sharpe": 0.5323112319890453,
+       "max_dd": -0.25150240554117453,
+       "turnover_per_year": 1.6241937587870878,
+       "avg_holdings": 1.830316742081448,
+       "avg_cash": 0.38322426595080433,
+       "decisions": 442,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.15,
+         "windows": 36,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.18292994790279826,
+         "worst_at": "2008",
+         "breached_at": [
+          "2008"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.056400968164653564
+         ],
+         "breach_rate": 0.027777777777777776
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.15,
+         "windows": 431,
+         "breaches": 7,
+         "unverifiable": 0,
+         "worst": -0.20068679823365637,
+         "worst_at": "12m to 2008-10",
+         "breached_at": [
+          "2008-10",
+          "2008-11",
+          "2008-12",
+          "2009-01",
+          "2009-02",
+          "2009-04",
+          "2009-05"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.016241299303944315
+        }
+       },
+       "last_weights": {
+        "cash": 0.6078,
+        "us_equity": 0.3922
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
       }
      ],
      "skipped": [
@@ -3785,6 +5489,281 @@
        },
        "within_tolerance": false,
        "verdict": "not eligible: too many breaches; more breaches than matched baseline"
+      },
+      {
+       "method": "Floor rule (CPPI), multiplier 5",
+       "family": "candidate",
+       "config_id": "522cd9f049",
+       "params": {
+        "schedule": "monthly",
+        "rule": "floor",
+        "param": 5.0,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "2008-01",
+       "end": "2026-10",
+       "months": 226,
+       "cagr": 0.04713183734757154,
+       "vol": 0.04311388383298833,
+       "sharpe": 0.7827882062225288,
+       "max_dd": -0.07982631766874904,
+       "turnover_per_year": 1.3480573968153033,
+       "avg_holdings": 1.9955752212389382,
+       "avg_cash": 0.6754847815559665,
+       "decisions": 226,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.05,
+         "windows": 18,
+         "breaches": 0,
+         "unverifiable": 0,
+         "worst": -0.049204512047227644,
+         "worst_at": "2008",
+         "breached_at": [],
+         "in_progress": [
+          "2026 to Oct",
+          0.0487567312127859
+         ],
+         "breach_rate": 0.0
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.05,
+         "windows": 215,
+         "breaches": 5,
+         "unverifiable": 0,
+         "worst": -0.06863338430309748,
+         "worst_at": "12m to 2009-02",
+         "breached_at": [
+          "2009-01",
+          "2009-02",
+          "2009-03",
+          "2009-04",
+          "2009-05"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.023255813953488372
+        }
+       },
+       "last_weights": {
+        "cash": 0.5176,
+        "us_equity": 0.4824
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Floor rule (CPPI) at the limit",
+       "family": "candidate",
+       "config_id": "40ed872f88",
+       "params": {
+        "schedule": "monthly",
+        "rule": "floor",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "2008-01",
+       "end": "2026-10",
+       "months": 226,
+       "cagr": 0.04503497076276575,
+       "vol": 0.04125055190631294,
+       "sharpe": 0.7660836990636245,
+       "max_dd": -0.06920544557602892,
+       "turnover_per_year": 1.2648602963038305,
+       "avg_holdings": 1.991150442477876,
+       "avg_cash": 0.6927074293876342,
+       "decisions": 226,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.05,
+         "windows": 18,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.05557870315644109,
+         "worst_at": "2008",
+         "breached_at": [
+          "2008"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.048334723012205316
+         ],
+         "breach_rate": 0.05555555555555555
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.05,
+         "windows": 215,
+         "breaches": 3,
+         "unverifiable": 0,
+         "worst": -0.0571932960941919,
+         "worst_at": "12m to 2009-02",
+         "breached_at": [
+          "2008-12",
+          "2009-02",
+          "2009-03"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.013953488372093023
+        }
+       },
+       "last_weights": {
+        "cash": 0.5449,
+        "us_equity": 0.4551
+       },
+       "within_tolerance": false,
+       "verdict": "not eligible: too many breaches"
+      },
+      {
+       "method": "Trend filter (10 months) at the limit",
+       "family": "candidate",
+       "config_id": "336f6b4bcc",
+       "params": {
+        "schedule": "monthly",
+        "rule": "trend",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "2008-01",
+       "end": "2026-10",
+       "months": 226,
+       "cagr": 0.04912241166003306,
+       "vol": 0.055126899627414926,
+       "sharpe": 0.6505661695143843,
+       "max_dd": -0.11158970438924887,
+       "turnover_per_year": 1.6930789379228974,
+       "avg_holdings": 1.7831858407079646,
+       "avg_cash": 0.6182300884955754,
+       "decisions": 226,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.05,
+         "windows": 18,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.10976264257493751,
+         "worst_at": "2022",
+         "breached_at": [
+          "2022"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.025949088298909517
+         ],
+         "breach_rate": 0.05555555555555555
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.05,
+         "windows": 215,
+         "breaches": 15,
+         "unverifiable": 0,
+         "worst": -0.10976264257493738,
+         "worst_at": "12m to 2022-12",
+         "breached_at": [
+          "2016-02",
+          "2016-03",
+          "2016-04",
+          "2016-05",
+          "2019-01",
+          "2019-07",
+          "2019-08",
+          "2019-09",
+          "2022-08",
+          "2022-10",
+          "2022-11",
+          "2022-12",
+          "2023-01",
+          "2023-02",
+          "2023-03"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.06976744186046512
+        }
+       },
+       "last_weights": {
+        "cash": 0.72,
+        "us_equity": 0.28
+       },
+       "within_tolerance": false,
+       "verdict": "not eligible: too many breaches"
+      },
+      {
+       "method": "Volatility target at the limit",
+       "family": "candidate",
+       "config_id": "8d4735dd83",
+       "params": {
+        "schedule": "monthly",
+        "rule": "vol_target",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "2008-01",
+       "end": "2026-10",
+       "months": 226,
+       "cagr": 0.032551170612199254,
+       "vol": 0.03480350296274374,
+       "sharpe": 0.5509209053159333,
+       "max_dd": -0.0892658003236998,
+       "turnover_per_year": 0.9713600556442293,
+       "avg_holdings": 1.9955752212389382,
+       "avg_cash": 0.7660810947783552,
+       "decisions": 226,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.05,
+         "windows": 18,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.07464178804411958,
+         "worst_at": "2008",
+         "breached_at": [
+          "2008"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.04078461600791128
+         ],
+         "breach_rate": 0.05555555555555555
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.05,
+         "windows": 215,
+         "breaches": 6,
+         "unverifiable": 0,
+         "worst": -0.07464178804411968,
+         "worst_at": "12m to 2008-12",
+         "breached_at": [
+          "2008-12",
+          "2009-01",
+          "2009-02",
+          "2009-03",
+          "2009-04",
+          "2009-05"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.027906976744186046
+        }
+       },
+       "last_weights": {
+        "cash": 0.8366,
+        "us_equity": 0.1634
+       },
+       "within_tolerance": false,
+       "verdict": "not eligible: too many breaches"
       },
       {
        "method": "Saved output Jun 3",
@@ -5482,6 +7461,258 @@
        "verdict": "not eligible: too many breaches; more breaches than matched baseline"
       },
       {
+       "method": "Floor rule (CPPI), multiplier 5",
+       "family": "candidate",
+       "config_id": "522cd9f049",
+       "params": {
+        "schedule": "monthly",
+        "rule": "floor",
+        "param": 5.0,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "2008-01",
+       "end": "2026-10",
+       "months": 226,
+       "cagr": 0.03323466180805856,
+       "vol": 0.0284697683198641,
+       "sharpe": 0.6975570133335909,
+       "max_dd": -0.04799155558077839,
+       "turnover_per_year": 0.4339107836047113,
+       "avg_holdings": 1.9955752212389382,
+       "avg_cash": 0.7890314592844047,
+       "decisions": 226,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.05,
+         "windows": 18,
+         "breaches": 0,
+         "unverifiable": 0,
+         "worst": -0.049204512047227644,
+         "worst_at": "2008",
+         "breached_at": [],
+         "in_progress": [
+          "2026 to Oct",
+          0.04791567647430339
+         ],
+         "breach_rate": 0.0
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.05,
+         "windows": 215,
+         "breaches": 0,
+         "unverifiable": 0,
+         "worst": -0.04920451204722785,
+         "worst_at": "12m to 2008-12",
+         "breached_at": [],
+         "in_progress": null,
+         "breach_rate": 0.0
+        }
+       },
+       "last_weights": {
+        "cash": 0.75,
+        "us_equity": 0.25
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Floor rule (CPPI) at the limit",
+       "family": "candidate",
+       "config_id": "40ed872f88",
+       "params": {
+        "schedule": "monthly",
+        "rule": "floor",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "2008-01",
+       "end": "2026-10",
+       "months": 226,
+       "cagr": 0.03389333340596856,
+       "vol": 0.0300671154695923,
+       "sharpe": 0.6800155859587748,
+       "max_dd": -0.04582807446013781,
+       "turnover_per_year": 0.5263922978435177,
+       "avg_holdings": 1.991150442477876,
+       "avg_cash": 0.7784918768814864,
+       "decisions": 226,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.05,
+         "windows": 18,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.05557870315644109,
+         "worst_at": "2008",
+         "breached_at": [
+          "2008"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.04839904685722196
+         ],
+         "breach_rate": 0.05555555555555555
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.05,
+         "windows": 215,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.055578703156441235,
+         "worst_at": "12m to 2008-12",
+         "breached_at": [
+          "2008-12"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.004651162790697674
+        }
+       },
+       "last_weights": {
+        "cash": 0.7375,
+        "us_equity": 0.2625
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Trend filter (10 months) at the limit",
+       "family": "candidate",
+       "config_id": "336f6b4bcc",
+       "params": {
+        "schedule": "monthly",
+        "rule": "trend",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "2008-01",
+       "end": "2026-10",
+       "months": 226,
+       "cagr": 0.03852127203080835,
+       "vol": 0.03744808901508709,
+       "sharpe": 0.6684829974801685,
+       "max_dd": -0.06946757461773267,
+       "turnover_per_year": 1.2048367987905282,
+       "avg_holdings": 1.7831858407079646,
+       "avg_cash": 0.7325663716814159,
+       "decisions": 226,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.05,
+         "windows": 18,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.06772937951554636,
+         "worst_at": "2022",
+         "breached_at": [
+          "2022"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.025949088298909517
+         ],
+         "breach_rate": 0.05555555555555555
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.05,
+         "windows": 215,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.06772937951554632,
+         "worst_at": "12m to 2022-12",
+         "breached_at": [
+          "2022-12"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.004651162790697674
+        }
+       },
+       "last_weights": {
+        "cash": 0.72,
+        "us_equity": 0.28
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Volatility target at the limit",
+       "family": "candidate",
+       "config_id": "8d4735dd83",
+       "params": {
+        "schedule": "monthly",
+        "rule": "vol_target",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "2008-01",
+       "end": "2026-10",
+       "months": 226,
+       "cagr": 0.02852703132672274,
+       "vol": 0.028202228588348595,
+       "sharpe": 0.5356066419585902,
+       "max_dd": -0.07458550170852163,
+       "turnover_per_year": 0.7805824985151006,
+       "avg_holdings": 2.0,
+       "avg_cash": 0.8121121552650836,
+       "decisions": 226,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.05,
+         "windows": 18,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.06205285788298587,
+         "worst_at": "2008",
+         "breached_at": [
+          "2008"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.038867372969679126
+         ],
+         "breach_rate": 0.05555555555555555
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.05,
+         "windows": 215,
+         "breaches": 5,
+         "unverifiable": 0,
+         "worst": -0.06205285788298616,
+         "worst_at": "12m to 2008-12",
+         "breached_at": [
+          "2008-12",
+          "2009-01",
+          "2009-02",
+          "2009-04",
+          "2009-05"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.023255813953488372
+        }
+       },
+       "last_weights": {
+        "cash": 0.8693,
+        "us_equity": 0.1307
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
        "method": "Saved output Jun 3",
        "family": "reference",
        "config_id": "e96026da96",
@@ -7101,6 +9332,271 @@
        },
        "within_tolerance": false,
        "verdict": "not eligible: too many breaches; more breaches than matched baseline"
+      },
+      {
+       "method": "Floor rule (CPPI), multiplier 5",
+       "family": "candidate",
+       "config_id": "522cd9f049",
+       "params": {
+        "schedule": "monthly",
+        "rule": "floor",
+        "param": 5.0,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "2008-01",
+       "end": "2026-10",
+       "months": 226,
+       "cagr": 0.07541350498390109,
+       "vol": 0.07812040573155216,
+       "sharpe": 0.7995928858786786,
+       "max_dd": -0.1486622925571538,
+       "turnover_per_year": 2.1047402988352233,
+       "avg_holdings": 1.924778761061947,
+       "avg_cash": 0.40291982327389997,
+       "decisions": 226,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.1,
+         "windows": 18,
+         "breaches": 0,
+         "unverifiable": 0,
+         "worst": -0.09787645486346874,
+         "worst_at": "2008",
+         "breached_at": [],
+         "in_progress": [
+          "2026 to Oct",
+          0.06361183876165155
+         ],
+         "breach_rate": 0.0
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.1,
+         "windows": 215,
+         "breaches": 5,
+         "unverifiable": 0,
+         "worst": -0.13162946871611614,
+         "worst_at": "12m to 2009-02",
+         "breached_at": [
+          "2009-01",
+          "2009-02",
+          "2009-03",
+          "2009-04",
+          "2009-05"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.023255813953488372
+        }
+       },
+       "last_weights": {
+        "us_equity": 0.7967,
+        "cash": 0.2033
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Floor rule (CPPI) at the limit",
+       "family": "candidate",
+       "config_id": "40ed872f88",
+       "params": {
+        "schedule": "monthly",
+        "rule": "floor",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "2008-01",
+       "end": "2026-10",
+       "months": 226,
+       "cagr": 0.07997674374646868,
+       "vol": 0.08450679005160118,
+       "sharpe": 0.7954455327207521,
+       "max_dd": -0.12970767701672914,
+       "turnover_per_year": 2.243411024977037,
+       "avg_holdings": 1.831858407079646,
+       "avg_cash": 0.3544928573526699,
+       "decisions": 226,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.1,
+         "windows": 18,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.10532979537235654,
+         "worst_at": "2008",
+         "breached_at": [
+          "2008"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.06489736325635853
+         ],
+         "breach_rate": 0.05555555555555555
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.1,
+         "windows": 215,
+         "breaches": 3,
+         "unverifiable": 0,
+         "worst": -0.11238375756894776,
+         "worst_at": "12m to 2009-02",
+         "breached_at": [
+          "2008-12",
+          "2009-02",
+          "2009-03"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.013953488372093023
+        }
+       },
+       "last_weights": {
+        "us_equity": 0.8873,
+        "cash": 0.1127
+       },
+       "within_tolerance": false,
+       "verdict": "not eligible: too many breaches"
+      },
+      {
+       "method": "Trend filter (10 months) at the limit",
+       "family": "candidate",
+       "config_id": "336f6b4bcc",
+       "params": {
+        "schedule": "monthly",
+        "rule": "trend",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "2008-01",
+       "end": "2026-10",
+       "months": 226,
+       "cagr": 0.06442232885660393,
+       "vol": 0.07853766043555979,
+       "sharpe": 0.6616391562256198,
+       "max_dd": -0.16416866066756375,
+       "turnover_per_year": 2.401739264141004,
+       "avg_holdings": 1.7831858407079646,
+       "avg_cash": 0.44592920353982307,
+       "decisions": 226,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.1,
+         "windows": 18,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.15671137376475164,
+         "worst_at": "2022",
+         "breached_at": [
+          "2022"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.021947258625732546
+         ],
+         "breach_rate": 0.05555555555555555
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.1,
+         "windows": 215,
+         "breaches": 5,
+         "unverifiable": 0,
+         "worst": -0.15671137376475186,
+         "worst_at": "12m to 2022-12",
+         "breached_at": [
+          "2019-08",
+          "2019-09",
+          "2022-12",
+          "2023-01",
+          "2023-02"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.023255813953488372
+        }
+       },
+       "last_weights": {
+        "us_equity": 0.5,
+        "cash": 0.5
+       },
+       "within_tolerance": false,
+       "verdict": "not eligible: too many breaches"
+      },
+      {
+       "method": "Volatility target at the limit",
+       "family": "candidate",
+       "config_id": "8d4735dd83",
+       "params": {
+        "schedule": "monthly",
+        "rule": "vol_target",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "2008-01",
+       "end": "2026-10",
+       "months": 226,
+       "cagr": 0.04380283138704688,
+       "vol": 0.05978887101539249,
+       "sharpe": 0.5207849283945235,
+       "max_dd": -0.1565001778570675,
+       "turnover_per_year": 1.5534491949452178,
+       "avg_holdings": 1.9734513274336283,
+       "avg_cash": 0.5921553304000026,
+       "decisions": 226,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.1,
+         "windows": 18,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.13590692294841922,
+         "worst_at": "2008",
+         "breached_at": [
+          "2008"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.04786943646623265
+         ],
+         "breach_rate": 0.05555555555555555
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.1,
+         "windows": 215,
+         "breaches": 6,
+         "unverifiable": 0,
+         "worst": -0.13590692294841916,
+         "worst_at": "12m to 2008-12",
+         "breached_at": [
+          "2008-12",
+          "2009-01",
+          "2009-02",
+          "2009-03",
+          "2009-04",
+          "2009-05"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.027906976744186046
+        }
+       },
+       "last_weights": {
+        "cash": 0.7059,
+        "us_equity": 0.2941
+       },
+       "within_tolerance": false,
+       "verdict": "not eligible: too many breaches"
       }
      ],
      "skipped": []
@@ -8050,6 +10546,258 @@
        },
        "within_tolerance": false,
        "verdict": "not eligible: too many breaches; more breaches than matched baseline"
+      },
+      {
+       "method": "Floor rule (CPPI), multiplier 5",
+       "family": "candidate",
+       "config_id": "522cd9f049",
+       "params": {
+        "schedule": "monthly",
+        "rule": "floor",
+        "param": 5.0,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "2008-01",
+       "end": "2026-10",
+       "months": 226,
+       "cagr": 0.05247136874734126,
+       "vol": 0.055066890920449946,
+       "sharpe": 0.71302258295748,
+       "max_dd": -0.09441544737885965,
+       "turnover_per_year": 0.9073897953146062,
+       "avg_holdings": 2.0,
+       "avg_cash": 0.5824897896860978,
+       "decisions": 226,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.1,
+         "windows": 18,
+         "breaches": 0,
+         "unverifiable": 0,
+         "worst": -0.09787645486346874,
+         "worst_at": "2008",
+         "breached_at": [],
+         "in_progress": [
+          "2026 to Oct",
+          0.06315754542424834
+         ],
+         "breach_rate": 0.0
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.1,
+         "windows": 215,
+         "breaches": 0,
+         "unverifiable": 0,
+         "worst": -0.09787645486346859,
+         "worst_at": "12m to 2008-12",
+         "breached_at": [],
+         "in_progress": null,
+         "breach_rate": 0.0
+        }
+       },
+       "last_weights": {
+        "cash": 0.5008,
+        "us_equity": 0.4992
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Floor rule (CPPI) at the limit",
+       "family": "candidate",
+       "config_id": "40ed872f88",
+       "params": {
+        "schedule": "monthly",
+        "rule": "floor",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "2008-01",
+       "end": "2026-10",
+       "months": 226,
+       "cagr": 0.05469410868392721,
+       "vol": 0.059107507541600664,
+       "sharpe": 0.703418721393758,
+       "max_dd": -0.09419684771785852,
+       "turnover_per_year": 1.1163800294540325,
+       "avg_holdings": 1.991150442477876,
+       "avg_cash": 0.5486847715796513,
+       "decisions": 226,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.1,
+         "windows": 18,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.10456185288516762,
+         "worst_at": "2008",
+         "breached_at": [
+          "2008"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.06473991189980821
+         ],
+         "breach_rate": 0.05555555555555555
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.1,
+         "windows": 215,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.10456185288516749,
+         "worst_at": "12m to 2008-12",
+         "breached_at": [
+          "2008-12"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.004651162790697674
+        }
+       },
+       "last_weights": {
+        "us_equity": 0.5476,
+        "cash": 0.4524
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Trend filter (10 months) at the limit",
+       "family": "candidate",
+       "config_id": "336f6b4bcc",
+       "params": {
+        "schedule": "monthly",
+        "rule": "trend",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "2008-01",
+       "end": "2026-10",
+       "months": 226,
+       "cagr": 0.05077439283668439,
+       "vol": 0.05568385962091086,
+       "sharpe": 0.6757116280048191,
+       "max_dd": -0.11092303264200043,
+       "turnover_per_year": 1.7846850228389208,
+       "avg_holdings": 1.7831858407079646,
+       "avg_cash": 0.5963716814159293,
+       "decisions": 226,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.1,
+         "windows": 18,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.10321827760347413,
+         "worst_at": "2022",
+         "breached_at": [
+          "2022"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.021947258625732546
+         ],
+         "breach_rate": 0.05555555555555555
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.1,
+         "windows": 215,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.1032182776034738,
+         "worst_at": "12m to 2022-12",
+         "breached_at": [
+          "2022-12"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.004651162790697674
+        }
+       },
+       "last_weights": {
+        "us_equity": 0.5,
+        "cash": 0.5
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Volatility target at the limit",
+       "family": "candidate",
+       "config_id": "8d4735dd83",
+       "params": {
+        "schedule": "monthly",
+        "rule": "vol_target",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "2008-01",
+       "end": "2026-10",
+       "months": 226,
+       "cagr": 0.04114610053043721,
+       "vol": 0.05385016324225479,
+       "sharpe": 0.5246743879566246,
+       "max_dd": -0.1426870194416141,
+       "turnover_per_year": 1.4081791488486186,
+       "avg_holdings": 1.9778761061946903,
+       "avg_cash": 0.6343165380626472,
+       "decisions": 226,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.1,
+         "windows": 18,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.12387679204016688,
+         "worst_at": "2008",
+         "breached_at": [
+          "2008"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.046186246509870355
+         ],
+         "breach_rate": 0.05555555555555555
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.1,
+         "windows": 215,
+         "breaches": 5,
+         "unverifiable": 0,
+         "worst": -0.12387679204016694,
+         "worst_at": "12m to 2008-12",
+         "breached_at": [
+          "2008-12",
+          "2009-01",
+          "2009-02",
+          "2009-04",
+          "2009-05"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.023255813953488372
+        }
+       },
+       "last_weights": {
+        "cash": 0.7386,
+        "us_equity": 0.2614
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
       }
      ],
      "skipped": []
@@ -8905,6 +11653,270 @@
        },
        "within_tolerance": false,
        "verdict": "not eligible: too many breaches; more breaches than matched baseline"
+      },
+      {
+       "method": "Floor rule (CPPI), multiplier 5",
+       "family": "candidate",
+       "config_id": "522cd9f049",
+       "params": {
+        "schedule": "monthly",
+        "rule": "floor",
+        "param": 5.0,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "2008-01",
+       "end": "2026-10",
+       "months": 226,
+       "cagr": 0.0954700496721812,
+       "vol": 0.10483935297780124,
+       "sharpe": 0.7961244793284054,
+       "max_dd": -0.21572238344165018,
+       "turnover_per_year": 1.8911349317996613,
+       "avg_holdings": 1.6592920353982301,
+       "avg_cash": 0.20359621834740055,
+       "decisions": 226,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.15,
+         "windows": 18,
+         "breaches": 0,
+         "unverifiable": 0,
+         "worst": -0.14654892024331745,
+         "worst_at": "2008",
+         "breached_at": [],
+         "in_progress": [
+          "2026 to Oct",
+          0.08186195820730457
+         ],
+         "breach_rate": 0.0
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.15,
+         "windows": 215,
+         "breaches": 5,
+         "unverifiable": 0,
+         "worst": -0.19361372218024797,
+         "worst_at": "12m to 2009-02",
+         "breached_at": [
+          "2009-01",
+          "2009-02",
+          "2009-03",
+          "2009-04",
+          "2009-05"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.023255813953488372
+        }
+       },
+       "last_weights": {
+        "us_equity": 1.0
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Floor rule (CPPI) at the limit",
+       "family": "candidate",
+       "config_id": "40ed872f88",
+       "params": {
+        "schedule": "monthly",
+        "rule": "floor",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "2008-01",
+       "end": "2026-10",
+       "months": 226,
+       "cagr": 0.09641544798721124,
+       "vol": 0.11061494728018675,
+       "sharpe": 0.7677376292194197,
+       "max_dd": -0.21718591612781069,
+       "turnover_per_year": 1.8705272839826728,
+       "avg_holdings": 1.5221238938053097,
+       "avg_cash": 0.16753494231919203,
+       "decisions": 226,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.15,
+         "windows": 18,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.15527422785243794,
+         "worst_at": "2008",
+         "breached_at": [
+          "2008"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.08584217179858378
+         ],
+         "breach_rate": 0.05555555555555555
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.15,
+         "windows": 215,
+         "breaches": 6,
+         "unverifiable": 0,
+         "worst": -0.1859757403703027,
+         "worst_at": "12m to 2009-02",
+         "breached_at": [
+          "2008-12",
+          "2009-01",
+          "2009-02",
+          "2009-03",
+          "2009-04",
+          "2009-05"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.027906976744186046
+        }
+       },
+       "last_weights": {
+        "us_equity": 1.0
+       },
+       "within_tolerance": false,
+       "verdict": "not eligible: too many breaches"
+      },
+      {
+       "method": "Trend filter (10 months) at the limit",
+       "family": "candidate",
+       "config_id": "336f6b4bcc",
+       "params": {
+        "schedule": "monthly",
+        "rule": "trend",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "2008-01",
+       "end": "2026-10",
+       "months": 226,
+       "cagr": 0.08000318058315803,
+       "vol": 0.10318759757639819,
+       "sharpe": 0.6669156185279207,
+       "max_dd": -0.21656157268939957,
+       "turnover_per_year": 3.107392753347719,
+       "avg_holdings": 1.1814159292035398,
+       "avg_cash": 0.2657964601769911,
+       "decisions": 226,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.15,
+         "windows": 18,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.20386630123941252,
+         "worst_at": "2022",
+         "breached_at": [
+          "2022"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.017454456134810448
+         ],
+         "breach_rate": 0.05555555555555555
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.15,
+         "windows": 215,
+         "breaches": 3,
+         "unverifiable": 0,
+         "worst": -0.20386630123941263,
+         "worst_at": "12m to 2022-12",
+         "breached_at": [
+          "2019-08",
+          "2022-12",
+          "2023-01"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.013953488372093023
+        }
+       },
+       "last_weights": {
+        "us_equity": 0.73,
+        "cash": 0.27
+       },
+       "within_tolerance": false,
+       "verdict": "not eligible: too many breaches"
+      },
+      {
+       "method": "Volatility target at the limit",
+       "family": "candidate",
+       "config_id": "8d4735dd83",
+       "params": {
+        "schedule": "monthly",
+        "rule": "vol_target",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "2008-01",
+       "end": "2026-10",
+       "months": 226,
+       "cagr": 0.054465693010581795,
+       "vol": 0.08230673801921787,
+       "sharpe": 0.5214250909801904,
+       "max_dd": -0.2197523606128574,
+       "turnover_per_year": 1.8219999518301617,
+       "avg_holdings": 1.8893805309734513,
+       "avg_cash": 0.4389966702155125,
+       "decisions": 226,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.15,
+         "windows": 18,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.19440246439177722,
+         "worst_at": "2008",
+         "breached_at": [
+          "2008"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.06314902692607749
+         ],
+         "breach_rate": 0.05555555555555555
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.15,
+         "windows": 215,
+         "breaches": 6,
+         "unverifiable": 0,
+         "worst": -0.19440246439177739,
+         "worst_at": "12m to 2008-12",
+         "breached_at": [
+          "2008-12",
+          "2009-01",
+          "2009-02",
+          "2009-03",
+          "2009-04",
+          "2009-05"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.027906976744186046
+        }
+       },
+       "last_weights": {
+        "cash": 0.5752,
+        "us_equity": 0.4248
+       },
+       "within_tolerance": false,
+       "verdict": "not eligible: too many breaches"
       },
       {
        "method": "Saved output Aug 14 final",
@@ -10046,6 +13058,254 @@
        },
        "within_tolerance": false,
        "verdict": "not eligible: too many breaches; more breaches than matched baseline"
+      },
+      {
+       "method": "Floor rule (CPPI), multiplier 5",
+       "family": "candidate",
+       "config_id": "522cd9f049",
+       "params": {
+        "schedule": "monthly",
+        "rule": "floor",
+        "param": 5.0,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "2008-01",
+       "end": "2026-10",
+       "months": 226,
+       "cagr": 0.0714072787031057,
+       "vol": 0.08225212261851453,
+       "sharpe": 0.7169736556047002,
+       "max_dd": -0.14111090220237443,
+       "turnover_per_year": 1.3830032666289074,
+       "avg_holdings": 2.0,
+       "avg_cash": 0.3747438252504177,
+       "decisions": 226,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.15,
+         "windows": 18,
+         "breaches": 0,
+         "unverifiable": 0,
+         "worst": -0.14654892024331745,
+         "worst_at": "2008",
+         "breached_at": [],
+         "in_progress": [
+          "2026 to Oct",
+          0.07822541187103771
+         ],
+         "breach_rate": 0.0
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.15,
+         "windows": 215,
+         "breaches": 0,
+         "unverifiable": 0,
+         "worst": -0.14654892024331706,
+         "worst_at": "12m to 2008-12",
+         "breached_at": [],
+         "in_progress": null,
+         "breach_rate": 0.0
+        }
+       },
+       "last_weights": {
+        "us_equity": 0.7425,
+        "cash": 0.2575
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Floor rule (CPPI) at the limit",
+       "family": "candidate",
+       "config_id": "40ed872f88",
+       "params": {
+        "schedule": "monthly",
+        "rule": "floor",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "2008-01",
+       "end": "2026-10",
+       "months": 226,
+       "cagr": 0.07461596225881806,
+       "vol": 0.08789542315225568,
+       "sharpe": 0.7105406260793836,
+       "max_dd": -0.14196174214317725,
+       "turnover_per_year": 1.674301918925493,
+       "avg_holdings": 1.991150442477876,
+       "avg_cash": 0.32582350210405536,
+       "decisions": 226,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.15,
+         "windows": 18,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.1518555287684259,
+         "worst_at": "2008",
+         "breached_at": [
+          "2008"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.08047059311861937
+         ],
+         "breach_rate": 0.05555555555555555
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.15,
+         "windows": 215,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.15185552876842603,
+         "worst_at": "12m to 2008-12",
+         "breached_at": [
+          "2008-12"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.004651162790697674
+        }
+       },
+       "last_weights": {
+        "us_equity": 0.8146,
+        "cash": 0.1854
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Trend filter (10 months) at the limit",
+       "family": "candidate",
+       "config_id": "336f6b4bcc",
+       "params": {
+        "schedule": "monthly",
+        "rule": "trend",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "2008-01",
+       "end": "2026-10",
+       "months": 226,
+       "cagr": 0.06291386595294379,
+       "vol": 0.07437091621353464,
+       "sharpe": 0.6769422121003176,
+       "max_dd": -0.15226572766365631,
+       "turnover_per_year": 2.3460296848349516,
+       "avg_holdings": 1.7831858407079646,
+       "avg_cash": 0.4596017699115046,
+       "decisions": 226,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.15,
+         "windows": 18,
+         "breaches": 0,
+         "unverifiable": 0,
+         "worst": -0.13985019362668905,
+         "worst_at": "2022",
+         "breached_at": [],
+         "in_progress": [
+          "2026 to Oct",
+          0.018258382825393715
+         ],
+         "breach_rate": 0.0
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.15,
+         "windows": 215,
+         "breaches": 0,
+         "unverifiable": 0,
+         "worst": -0.13985019362668905,
+         "worst_at": "12m to 2022-12",
+         "breached_at": [],
+         "in_progress": null,
+         "breach_rate": 0.0
+        }
+       },
+       "last_weights": {
+        "us_equity": 0.69,
+        "cash": 0.31
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
+      },
+      {
+       "method": "Volatility target at the limit",
+       "family": "candidate",
+       "config_id": "8d4735dd83",
+       "params": {
+        "schedule": "monthly",
+        "rule": "vol_target",
+        "param": null,
+        "stock": "us_equity",
+        "min_years": 5
+       },
+       "start": "2008-01",
+       "end": "2026-10",
+       "months": 226,
+       "cagr": 0.05140429203675567,
+       "vol": 0.07722661300219368,
+       "sharpe": 0.5127219408936622,
+       "max_dd": -0.206767508154441,
+       "turnover_per_year": 1.8095305668311052,
+       "avg_holdings": 1.9115044247787611,
+       "avg_cash": 0.4741464256109769,
+       "decisions": 226,
+       "promised_cagr": null,
+       "loss": {
+        "calendar_year": {
+         "definition": "calendar_year",
+         "limit": 0.15,
+         "windows": 18,
+         "breaches": 1,
+         "unverifiable": 0,
+         "worst": -0.18292287686783792,
+         "worst_at": "2008",
+         "breached_at": [
+          "2008"
+         ],
+         "in_progress": [
+          "2026 to Oct",
+          0.056400968164653564
+         ],
+         "breach_rate": 0.05555555555555555
+        },
+        "rolling_12m": {
+         "definition": "rolling_12m",
+         "limit": 0.15,
+         "windows": 215,
+         "breaches": 5,
+         "unverifiable": 0,
+         "worst": -0.18292287686783795,
+         "worst_at": "12m to 2008-12",
+         "breached_at": [
+          "2008-12",
+          "2009-01",
+          "2009-02",
+          "2009-04",
+          "2009-05"
+         ],
+         "in_progress": null,
+         "breach_rate": 0.023255813953488372
+        }
+       },
+       "last_weights": {
+        "cash": 0.6078,
+        "us_equity": 0.3922
+       },
+       "within_tolerance": true,
+       "verdict": "eligible"
       },
       {
        "method": "Saved output Aug 14 final",
