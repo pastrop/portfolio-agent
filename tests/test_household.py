@@ -1,0 +1,597 @@
+"""Household check (H1) on fixed data: no network.
+
+The fixed calendar-year returns, yields and fund weights are the Yahoo figures
+used for the made-up example in review/HOUSEHOLD_PLAN.md section 3, so the
+example's numbers must come out exactly: mix 80.0/15.0/5.0 and 80.3/13.9/5.8,
+AAPL 16.5% of your money, 2008 -32.2%, yearly tax $1,571.
+"""
+import datetime as dt
+import json
+import os
+
+import pandas as pd
+import pytest
+
+from household import check, classify, importer, render, schema, tax
+from household.market import StaticMarket
+
+TODAY = dt.date(2026, 12, 5)
+EXAMPLE = os.path.join(os.path.dirname(__file__), "..", "household", "examples",
+                       "example_household.json")
+
+# Calendar-year total returns (Yahoo, adjusted closes).
+RETURNS = {
+    2008: dict(AAPL=-.5691, MSFT=-.4439, SPY=-.368, QQQ=-.4173, BND=.0686, SHV=.0284,
+               VFIAX=-.3697, VBTLX=.0519, XLK=-.4187, VOX=-.4377, EFA=-.4108, AGG=.0794,
+               VFORX=-.3410, VTI=-.3698),
+    2020: dict(AAPL=.8231, MSFT=.4253, VOO=.1832, SPY=.1837, QQQ=.4841, BND=.0772, SHV=.0081,
+               VFIAX=.1832, VBTLX=.0773, META=.3309, XLK=.4361, VOX=.2367, EFA=.0786,
+               AGG=.0748, VFORX=.1662, VTI=.2095),
+    2022: dict(AAPL=-.264, MSFT=-.2802, VOO=-.1817, SPY=-.1818, QQQ=-.3258, BND=-.1311,
+               SHV=.0094, VFIAX=-.1816, VBTLX=-.1316, META=-.6422, XLK=-.2780, VOX=-.3913,
+               EFA=-.1431, AGG=-.1302, VFORX=-.1697, VTI=-.1951),
+}
+FIRST = {"VOO": "2010-09-09", "META": "2012-05-18", "VUSXX": "2023-04-03"}
+
+TOP_SP500 = {"NVDA": .075, "AAPL": .077, "MSFT": .0593, "AMZN": .039, "META": .028,
+             "AVGO": .025, "GOOGL": .022, "GOOG": .018, "TSLA": .02, "BRK-B": .016}
+TOP_NDX = {"NVDA": .09, "AAPL": .088, "MSFT": .0616, "AMZN": .055, "AVGO": .05,
+           "META": .035, "GOOGL": .03, "GOOG": .028, "TSLA": .03, "NFLX": .02}
+
+META = {
+    "AAPL": dict(quote_type="EQUITY", name="Apple Inc.", sector="Technology",
+                 country="United States", exchange="NMS", market_cap=3.8e12, **{"yield": .0031}),
+    "MSFT": dict(quote_type="EQUITY", name="Microsoft Corporation", sector="Technology",
+                 country="United States", exchange="NMS", market_cap=3.6e12, **{"yield": .0087}),
+    "META": dict(quote_type="EQUITY", name="Meta Platforms, Inc.", sector="Communication Services",
+                 country="United States", exchange="NMS", market_cap=1.6e12, **{"yield": .003}),
+    "ORCL": dict(quote_type="EQUITY", name="Oracle Corporation", sector="Technology",
+                 country="United States", exchange="NYQ", market_cap=6.0e11, **{"yield": .009}),
+    "ASML": dict(quote_type="EQUITY", name="ASML Holding N.V.", sector="Technology",
+                 country="Netherlands", exchange="NMS", market_cap=3.0e11, **{"yield": .009}),
+    "BRK-B": dict(quote_type="EQUITY", name="Berkshire Hathaway Inc.", sector="Financial Services",
+                  country="United States", exchange="NYQ", market_cap=1.0e12, **{"yield": 0.0}),
+    "VOO": dict(quote_type="ETF", name="Vanguard S&P 500 ETF", category="Large Blend",
+                top_holdings=TOP_SP500, **{"yield": .011}),
+    "QQQ": dict(quote_type="ETF", name="Invesco QQQ Trust, Series 1", category="Large Growth",
+                top_holdings=TOP_NDX, **{"yield": .0047}),
+    "BND": dict(quote_type="ETF", name="Vanguard Total Bond Market Index Fund",
+                category="Intermediate Core Bond", **{"yield": .0414}),
+    "SHV": dict(quote_type="ETF", name="iShares Short Treasury Bond ETF",
+                category="Ultrashort Bond", **{"yield": .042}),
+    "VGIT": dict(quote_type="ETF", name="Vanguard Intermediate-Term Treasury Index Fund ETF Shares",
+                 category="Intermediate Government", **{"yield": .039}),
+    "VTEB": dict(quote_type="ETF", name="Vanguard Tax-Exempt Bond Index Fund ETF Shares",
+                 category="Muni National Interm", **{"yield": .031}),
+    "VUSXX": dict(quote_type="MONEYMARKET", name="Vanguard Treasury Money Market Fund",
+                  category=None, **{"yield": .041}),
+    "VMFXX": dict(quote_type="MONEYMARKET", name="Vanguard Federal Money Market Fund",
+                  category=None, **{"yield": .040}),
+    "VFIAX": dict(quote_type="MUTUALFUND", name="Vanguard 500 Index Fund Admiral Shares",
+                  category="Large Blend", top_holdings=TOP_SP500, **{"yield": .0109}),
+    "VBTLX": dict(quote_type="MUTUALFUND", name="Vanguard Total Bond Market Index Fund Admiral Shares",
+                  category="Intermediate Core Bond", **{"yield": .0419}),
+    "FCNTX": dict(quote_type="MUTUALFUND", name="Fidelity Contrafund", category="Large Growth",
+                  **{"yield": .0}),
+    "NOCAT": dict(quote_type="MUTUALFUND", name="Some Active Stock Fund", category=None,
+                  asset_classes={"stockPosition": .96, "cashPosition": .02, "otherPosition": .02},
+                  **{"yield": .0}),
+    "NOCATI": dict(quote_type="MUTUALFUND", name="Some International Growth Fund", category=None,
+                   asset_classes={"stockPosition": 1.0}, **{"yield": .0}),
+    "VFORX": dict(quote_type="MUTUALFUND", name="Vanguard Target Retirement 2040 Fund",
+                  category="Target-Date 2040",
+                  asset_classes={"stockPosition": .727, "bondPosition": .249, "cashPosition": .024},
+                  **{"yield": .022}),
+    "VTTSX": dict(quote_type="MUTUALFUND", name="Vanguard Target Retirement 2060 Fund",
+                  category="Target-Date 2060",
+                  asset_classes={"stockPosition": .9, "bondPosition": .09, "cashPosition": .01},
+                  **{"yield": .02}),
+}
+CHAINS = {"VOO": ("SPY", "IVV", "VOO"), "BND": ("AGG", "BND"), "QQQ": ("QQQ",)}
+
+
+def make_prices() -> pd.DataFrame:
+    """Year-end closes that reproduce RETURNS, plus a last close on 2026-12-04."""
+    tickers = sorted({t for y in RETURNS.values() for t in y} | set(FIRST))
+    rows: dict[pd.Timestamp, dict[str, float]] = {}
+    for t in tickers:
+        start = pd.Timestamp(FIRST.get(t, "2007-01-01"))
+        pts = {pd.Timestamp("2007-12-31"): 100.0}
+        for y in (2008, 2020, 2022):
+            r = RETURNS[y].get(t)
+            if r is None:
+                continue
+            pts[pd.Timestamp(f"{y - 1}-12-31")] = 100.0
+            pts[pd.Timestamp(f"{y}-12-31")] = 100.0 * (1 + r)
+        pts[start] = 100.0
+        pts[pd.Timestamp("2026-12-04")] = 123.0
+        for d, v in pts.items():
+            if d >= start:
+                rows.setdefault(d, {})[t] = v
+    return pd.DataFrame.from_dict(rows, orient="index").sort_index()
+
+
+@pytest.fixture(scope="module")
+def market():
+    return StaticMarket(META, make_prices())
+
+
+@pytest.fixture(scope="module")
+def example(market):
+    hh = schema.load(EXAMPLE, today=TODAY)
+    return check.run_check(hh, market, today=TODAY, with_whatif=False, chains=CHAINS)
+
+
+def holding(symbol, **kw):
+    return schema.Holding(symbol=symbol, **kw)
+
+
+# --------------------------------------------------------------------------
+# the plan's worked example
+# --------------------------------------------------------------------------
+def test_example_values_and_your_money(example):
+    t = example["totals"]
+    assert t["broker"] == pytest.approx(1_000_000)
+    assert t["your_money"] == pytest.approx(869_500)
+    k = {a["account"]: a for a in t["by_account"]}
+    assert k["401(k)"]["factor"] == pytest.approx(0.71)
+    assert k["401(k)"]["your_money"] == pytest.approx(319_500)
+
+
+def test_example_mix(example):
+    rows = {r["group"]: r for r in example["mix"]["rows"]}
+    assert set(rows) == {"us_stocks", "bonds", "cash"}
+    assert [round(rows[g]["broker_share"] * 100, 1) for g in ("us_stocks", "bonds", "cash")] \
+        == [80.0, 15.0, 5.0]
+    assert [round(rows[g]["your_share"] * 100, 1) for g in ("us_stocks", "bonds", "cash")] \
+        == [80.3, 13.9, 5.8]
+
+
+def test_example_companies(example):
+    rows = {r["company"]: r for r in example["companies"]["rows"]}
+    aapl, msft = rows["AAPL"], rows["MSFT"]
+    # $100k direct + 7.7% of VOO $150k + 7.7% of VFIAX $248.5k + 8.8% of QQQ $150k
+    assert aapl["total"] == pytest.approx(100_000 + .077 * 150_000 + .077 * 248_500 + .088 * 150_000)
+    assert round(aapl["share"] * 100, 1) == 16.5
+    assert round(msft["share"] * 100, 1) == 9.5
+    assert round(aapl["direct_share_of_broker"] * 100, 1) == 10.0
+    assert example["companies"]["rows"][0]["company"] == "AAPL"
+    assert aapl["over_warning"] and not msft["over_warning"]
+    # Alphabet's two share classes are one company
+    assert rows["GOOG/GOOGL"]["total"] == pytest.approx(
+        (.022 + .018) * (150_000 + 248_500) + (.03 + .028) * 150_000)
+
+
+def test_example_stress_years(example):
+    years = {y["year"]: y for y in example["stress"]["years"]}
+    assert round(years[2008]["your_money"] * 100, 1) == -32.2
+    assert round(years[2020]["your_money"] * 100, 1) == 29.8
+    assert round(years[2022]["your_money"] * 100, 1) == -20.4
+    assert all(y["coverage"] == pytest.approx(1.0) for y in years.values())
+    assert example["stress"]["breaches"] == [2008, 2022]
+    acct = {a["account"]: a for a in example["stress"]["by_account"]}
+    assert round(acct["Brokerage"]["2008"] * 100, 1) == -14.9
+
+
+def test_example_stand_ins(example):
+    st = {s["symbol"]: s for s in example["stand_ins"]}
+    assert st["VOO"]["tickers"] == {"SPY": 1.0} and st["VOO"]["years"] == [2008]
+    assert st["VUSXX"]["tickers"] == {"SHV": 1.0} and st["VUSXX"]["always"]
+    assert set(st) == {"VOO", "VUSXX"}
+    h = {r["symbol"]: r for r in example["stress"]["holdings"]}
+    assert h["VOO"]["2008"]["source"] == "SPY" and h["VOO"]["2020"]["source"] == "VOO"
+    assert h["VUSXX"]["2022"]["source"] == "SHV"
+
+
+def test_example_tax(example):
+    tx = example["tax"]
+    rows = {r["symbol"]: r for r in tx["rows"]}
+    assert round(tx["total"]) == 1571
+    assert round(rows["BND"]["total"]) == 600
+    assert round(rows["VUSXX"]["total"]) == 492
+    assert round(sum(rows[s]["total"] for s in ("AAPL", "MSFT", "VOO"))) == 479
+    assert rows["VUSXX"]["rate"] == pytest.approx(0.24)       # Treasury: no state tax
+    assert rows["BND"]["rate"] == pytest.approx(0.29)
+    assert rows["AAPL"]["rate"] == pytest.approx(0.20)
+    assert round(tx["interest_value_share"], 2) == 0.25
+    assert round(tx["interest_tax_share"], 2) == 0.70
+
+
+def test_example_after_tax(example):
+    a = {r["symbol"]: r for r in example["after_tax"]}
+    assert round(a["VUSXX"]["taxable_after_tax"] * 100, 2) == 3.12
+    assert round(a["VUSXX"]["taxable_real"] * 100, 2) == 0.62
+    assert round(a["VUSXX"]["tax_free_real"] * 100, 2) == 1.60
+    assert round(a["BND"]["taxable_after_tax"] * 100, 2) == 2.94
+    assert round(a["BND"]["taxable_real"] * 100, 2) == 0.44
+    assert round(a["BND"]["tax_free_real"] * 100, 2) == 1.64
+    # stocks earn the ballpark 7% less the tax on dividends
+    assert a["VOO"]["taxable_after_tax"] == pytest.approx(0.07 - 0.011 * 0.20)
+
+
+def test_example_lots_and_gains(example):
+    p = {(r["account"], r["symbol"]): r for r in example["positions"]}
+    assert p[("Brokerage", "AAPL")]["gain"] == pytest.approx(85_000)
+    assert p[("Brokerage", "BND")]["gain"] == pytest.approx(-6_000)
+    assert p[("Brokerage", "VUSXX")]["value"] == pytest.approx(50_000)
+    assert p[("Brokerage", "VUSXX")]["lots"] == []
+
+
+def test_example_report_renders(example):
+    md = render.markdown(example)
+    for s in ("-32.2%", "+29.8%", "-20.4%", "16.5%", "$1,571", "$869,500", "VOO", "(SPY)"):
+        assert s in md
+    json.dumps(example, default=str)
+
+
+# --------------------------------------------------------------------------
+# recognising each kind of holding
+# --------------------------------------------------------------------------
+@pytest.mark.parametrize("symbol, kind, split, income", [
+    ("AAPL", "stock", {"us_stocks": 1.0}, {"qualified": 1.0}),
+    ("BND", "etf", {"bonds": 1.0}, {"ordinary": 1.0}),
+    ("VGIT", "etf", {"bonds": 1.0}, {"treasury": 1.0}),
+    ("VTEB", "etf", {"bonds": 1.0}, {"muni": 1.0}),
+    ("VFIAX", "mutual_fund", {"us_stocks": 1.0}, {"qualified": 1.0}),
+    ("VUSXX", "money_market", {"cash": 1.0}, {"treasury": 1.0}),
+    ("VMFXX", "money_market", {"cash": 1.0}, {"ordinary": 1.0}),
+    ("SHV", "etf", {"cash": 1.0}, {"treasury": 1.0}),
+])
+def test_recognise_kinds(market, symbol, kind, split, income):
+    r = classify.recognise(holding(symbol, shares=1), market)
+    assert r.kind == kind and r.recognised
+    assert r.split == pytest.approx(split)
+    assert r.income == pytest.approx(income)
+    assert r.yield_source == "Yahoo"
+
+
+def test_recognise_international_stock(market):
+    r = classify.recognise(holding("ASML", shares=1), market)
+    assert r.split == {"intl_stocks": 1.0}
+    assert r.income == pytest.approx({"qualified": 0.7, "ordinary": 0.3})
+
+
+def test_recognise_target_date_fund(market):
+    r = classify.recognise(holding("VFORX", shares=1), market)
+    assert r.kind == "mix_fund"
+    assert r.split["us_stocks"] == pytest.approx(.727 * .6)
+    assert r.split["intl_stocks"] == pytest.approx(.727 * .4)
+    assert r.split["bonds"] == pytest.approx(.249)
+    assert r.split["cash"] == pytest.approx(.024)
+    assert r.stock_share == pytest.approx(.727)
+    assert r.cap_gain_payout == pytest.approx(.727 * .003)
+
+
+def test_capital_gain_payouts(market):
+    assert classify.recognise(holding("VFIAX", shares=1), market).cap_gain_payout == pytest.approx(.003)
+    assert classify.recognise(holding("FCNTX", shares=1), market).cap_gain_payout == pytest.approx(.03)
+    assert classify.recognise(holding("VOO", shares=1), market).cap_gain_payout == 0
+    assert classify.recognise(holding("VBTLX", shares=1), market).cap_gain_payout == 0
+
+
+def test_recognise_fund_without_ticker_uses_proxy(market):
+    r = classify.recognise(holding("STABLE VALUE", value=25_000, proxy="SHV"), market)
+    assert r.meta_symbol == "SHV" and r.split == {"cash": 1.0} and r.recognised
+    c = classify.candidates(holding("STABLE VALUE", value=1, proxy="SHV"), r, CHAINS)
+    assert c[0].tickers == {"SHV": 1.0} and c[0].always
+
+
+def test_fund_without_category_uses_yahoo_percentages(market):
+    r = classify.recognise(holding("NOCAT", shares=1), market)
+    assert r.recognised and r.kind == "mutual_fund"
+    assert r.split == pytest.approx({"us_stocks": .96, "cash": .02, "other": .02})
+    assert r.cap_gain_payout == pytest.approx(.96 * .03)          # active fund
+    assert "no category" in r.notes[0]
+    assert classify.recognise(holding("NOCATI", shares=1), market).split == {"intl_stocks": 1.0}
+    assert classify.split_text({"us_stocks": .54, "intl_stocks": .36, "bonds": .0999,
+                                "other": .0001}) == "54% US stocks, 36% international stocks, 10% bonds"
+
+
+def test_recognise_cash_and_unknown(market):
+    cash = classify.recognise(holding("CASH", value=1000), market)
+    assert cash.kind == "cash" and cash.split == {"cash": 1.0} and cash.yield_source == "ballpark"
+    assert cash.yield_ == classify.SWEEP_YIELD
+    unk = classify.recognise(holding("ZZZZ", shares=1), market)
+    assert unk.kind == "unknown" and not unk.recognised and "proxy" in unk.notes[0]
+
+
+def test_yield_override(market):
+    r = classify.recognise(holding("BND", shares=1, yield_=0.05), market)
+    assert r.yield_ == 0.05 and r.yield_source == "your file"
+
+
+# --------------------------------------------------------------------------
+# stand-ins: every holding without 2008 data gets one
+# --------------------------------------------------------------------------
+def young_household():
+    return schema.parse({"settings": {"limit": 0.2}, "accounts": [
+        {"name": "Taxable", "type": "taxable", "holdings": [
+            {"symbol": "META", "lots": [{"date": "2015-01-02", "shares": 10, "cost": 800}],
+             "price": 600},
+            {"symbol": "VOO", "lots": [{"date": "2016-01-04", "shares": 10, "cost": 1900}],
+             "price": 600}]},
+        {"name": "IRA", "type": "traditional", "holdings": [
+            {"symbol": "VTTSX", "value": 6000},
+            {"symbol": "VUSXX", "shares": 6000},
+            {"symbol": "STABLE VALUE", "value": 6000, "proxy": "SHV"},
+            {"symbol": "CASH", "value": 600}]},
+    ]}, today=TODAY)
+
+
+def test_stand_in_for_every_young_holding(market):
+    res = check.run_check(young_household(), market, today=TODAY, with_whatif=False,
+                          chains=CHAINS)
+    st = {s["symbol"]: s for s in res["stand_ins"]}
+    assert st["META"]["tickers"] == {"VOX": 1.0} and st["META"]["source"] == "sector fund"
+    assert st["VOO"]["tickers"] == {"SPY": 1.0}
+    assert st["VUSXX"]["tickers"] == {"SHV": 1.0}
+    assert st["CASH"]["tickers"] == {"SHV": 1.0}
+    assert st["STABLE VALUE"]["tickers"] == {"SHV": 1.0}
+    blend = st["VTTSX"]["tickers"]               # young target-date fund: index-fund blend
+    assert set(blend) == {"SPY", "EFA", "AGG", "SHV"}
+    assert blend["SPY"] == pytest.approx(.9 * .6) and blend["AGG"] == pytest.approx(.09)
+    years = {y["year"]: y for y in res["stress"]["years"]}
+    assert all(y["coverage"] == pytest.approx(1.0) for y in years.values())
+    assert any("sector fund fell less than a single stock" in w for w in res["warnings"])
+    # META keeps its own 2022 return; only 2008 uses the sector fund
+    h = {r["symbol"]: r for r in res["stress"]["holdings"]}
+    assert h["META"]["2022"]["return"] == pytest.approx(-.6422)
+    assert h["META"]["2008"]["source"] == "VOX"
+
+
+def test_whatif_inputs_replace_every_young_holding(market):
+    hh = young_household()
+    res_positions = _positions(hh, market)
+    inp = check.whatif_inputs(res_positions)
+    assert set(inp["alloc"]) == {"META", "VOO", "VTTSX", "VUSXX", "SHV"}
+    young = {"META", "VOO", "VTTSX", "VUSXX"}
+    assert not young & set(inp["model_alloc"])
+    assert sum(inp["alloc"].values()) == pytest.approx(1.0)
+    assert sum(inp["model_alloc"].values()) == pytest.approx(1.0)
+    originals = {r["original"] for r in inp["resolutions"]}
+    assert young <= originals
+    assert any("no public ticker" in n for n in inp["notes"])
+    rows = {r["symbol"]: r for r in map(check._position_row, res_positions)}
+    assert rows["STABLE VALUE"]["kind_label"] == "no public ticker, described by SHV"
+    assert rows["VTTSX"]["class"] == "54% US stocks, 36% international stocks, 9% bonds, 1% cash"
+
+
+def _positions(hh, market):
+    """run_check's positions, for the what-if bridge."""
+    captured = {}
+    orig = check.run_whatif
+
+    def spy(positions, s, total):
+        captured["positions"] = positions
+        return {"performed": False, "skipped_reason": "test"}
+    check.run_whatif = spy
+    try:
+        check.run_check(hh, market, today=TODAY, with_whatif=True, chains=CHAINS)
+    finally:
+        check.run_whatif = orig
+    return captured["positions"]
+
+
+def test_whatif_module_imports():
+    wi = check._whatif_module()
+    assert callable(wi.evaluate) and callable(wi._schema_result)
+
+
+# --------------------------------------------------------------------------
+# tax by kind of income
+# --------------------------------------------------------------------------
+def test_rates_defaults_and_surtax():
+    r = tax.rates(schema.Settings())
+    assert r["qualified"] == pytest.approx(.20) and r["ordinary"] == pytest.approx(.29)
+    assert r["treasury"] == pytest.approx(.24) and r["muni"] == pytest.approx(.05)
+    r = tax.rates(schema.Settings(surtax=True))
+    assert r["qualified"] == pytest.approx(.238) and r["muni"] == pytest.approx(.05)
+    assert schema.Settings().withdrawal_tax == pytest.approx(.29)
+    assert schema.Settings(federal_income=.32).withdrawal_tax == pytest.approx(.37)
+
+
+@pytest.mark.parametrize("symbol, rate", [
+    ("AAPL", .20), ("BND", .29), ("VGIT", .24), ("VTEB", .05), ("VUSXX", .24),
+    ("ASML", .7 * .20 + .3 * .29),
+])
+def test_income_rate_by_kind(market, symbol, rate):
+    r = classify.recognise(holding(symbol, shares=1), market)
+    assert tax.income_rate(r, schema.Settings()) == pytest.approx(rate)
+
+
+def test_yearly_tax_includes_capital_gain_payouts(market):
+    r = classify.recognise(holding("FCNTX", shares=1), market)
+    t = tax.yearly_tax(r, 100_000, schema.Settings())
+    assert t["on_payouts"] == pytest.approx(100_000 * .03 * .20)
+    assert t["total"] == pytest.approx(t["on_income"] + t["on_payouts"])
+
+
+def test_lot_gain_long_and_short_term():
+    s = schema.Settings()
+    lot = schema.Lot(date=dt.date(2026, 3, 1), shares=10, cost=1000)
+    g = tax.lot_gain(lot, 120, TODAY, s)
+    assert g["gain"] == pytest.approx(200) and not g["long_term"]
+    assert g["rate"] == pytest.approx(.29) and g["long_term_from"] == "2027-03-02"
+    g = tax.lot_gain(schema.Lot(date=dt.date(2025, 12, 4), shares=10, cost=1000), 120, TODAY, s)
+    assert g["long_term"] and g["rate"] == pytest.approx(.20)
+
+
+# --------------------------------------------------------------------------
+# input validation
+# --------------------------------------------------------------------------
+def _one(holdings, type_="taxable", settings=None):
+    return {"settings": settings or {}, "accounts": [
+        {"name": "A", "type": type_, "holdings": holdings}]}
+
+
+def test_lots_must_add_up():
+    with pytest.raises(schema.InputError) as e:
+        schema.parse(_one([{"symbol": "AAPL", "shares": 50,
+                            "lots": [{"date": "2020-01-02", "shares": 40, "cost": 3000}]}]),
+                     today=TODAY)
+    assert "add up to 40" in str(e.value)
+
+
+def test_future_dates_and_bad_values_are_rejected():
+    with pytest.raises(schema.InputError) as e:
+        schema.parse({"settings": {"limit": 15}, "accounts": [
+            {"name": "A", "type": "savings", "holdings": [
+                {"symbol": "AAPL", "lots": [{"date": "2027-01-02", "shares": 4, "cost": 300}]},
+                {"symbol": "MSFT"}]}]}, today=TODAY)
+    msg = " | ".join(e.value.problems)
+    assert "in the future" in msg and "looks like a percent" in msg
+    assert "type 'savings'" in msg and "MSFT: give shares" in msg
+
+
+def test_shares_come_from_lots_and_types_have_aliases():
+    hh = schema.parse({"accounts": [
+        {"name": "A", "type": "401k", "holdings": [{"symbol": "VFIAX", "shares": 3}]},
+        {"name": "B", "type": "Brokerage", "holdings": [
+            {"symbol": "AAPL", "lots": [{"date": "2020-01-02", "shares": 4, "cost": 300},
+                                        {"date": "2021-01-04", "shares": 6, "cost": 800}]}]}]},
+        today=TODAY)
+    assert hh.accounts[0].type == "traditional" and hh.accounts[1].type == "taxable"
+    assert hh.accounts[1].holdings[0].shares == 10
+
+
+def test_lots_ignored_outside_taxable_accounts():
+    hh = schema.parse(_one([{"symbol": "QQQ",
+                             "lots": [{"date": "2020-01-02", "shares": 4, "cost": 300}]}],
+                           type_="roth"), today=TODAY)
+    assert hh.accounts[0].holdings[0].lots == [] and hh.accounts[0].holdings[0].shares == 4
+    assert any("only used in taxable" in w for w in hh.warnings)
+
+
+def test_comments_ignored_unknown_keys_warned():
+    hh = schema.parse({"_comment": "x", "accounts": [{"name": "A", "type": "roth", "_note": 1,
+                       "holdings": [{"symbol": "qqq", "share": 3, "value": 100}]}]}, today=TODAY)
+    assert hh.accounts[0].holdings[0].symbol == "QQQ"
+    assert any("unknown key 'share'" in w for w in hh.warnings)
+
+
+def test_missing_price_is_reported(market):
+    hh = schema.parse(_one([{"symbol": "ZZZZ", "shares": 5}]), today=TODAY)
+    with pytest.raises(schema.InputError) as e:
+        check.run_check(hh, market, today=TODAY, with_whatif=False, chains=CHAINS)
+    assert "ZZZZ: no price" in e.value.problems[0]
+
+
+# --------------------------------------------------------------------------
+# warnings
+# --------------------------------------------------------------------------
+def test_wash_sale_and_short_term_warnings(market):
+    hh = schema.parse({"accounts": [
+        {"name": "Brokerage", "type": "taxable", "holdings": [
+            {"symbol": "BND", "price": 80,
+             "lots": [{"date": "2021-08-02", "shares": 625, "cost": 56000}]},
+            {"symbol": "MSFT", "price": 500,
+             "lots": [{"date": "2026-06-01", "shares": 10, "cost": 4000}]}]},
+        {"name": "Roth IRA", "type": "roth", "holdings": [{"symbol": "BND", "shares": 10}],
+         "recent_buys": [{"symbol": "BND", "date": "2026-11-20", "shares": 10}]},
+    ]}, today=TODAY)
+    res = check.run_check(hh, market, today=TODAY, with_whatif=False, chains=CHAINS)
+    wash = [w for w in res["warnings"] if "cancels the loss" in w]
+    assert len(wash) == 1 and "Brokerage BND" in wash[0] and "$6,000" in wash[0]
+    assert "lost for good" in wash[0]
+    short = [w for w in res["warnings"] if "short-term until" in w]
+    assert len(short) == 1 and "MSFT" in short[0] and "2027-06-02" in short[0]
+
+
+def test_no_wash_warning_for_gains_or_old_buys(market):
+    hh = schema.parse({"accounts": [
+        {"name": "Brokerage", "type": "taxable", "holdings": [
+            {"symbol": "BND", "price": 80,
+             "lots": [{"date": "2021-08-02", "shares": 625, "cost": 56000}]}],
+         "recent_buys": [{"symbol": "BND", "date": "2026-10-01", "shares": 1}]},
+    ]}, today=TODAY)
+    res = check.run_check(hh, market, today=TODAY, with_whatif=False, chains=CHAINS)
+    assert not [w for w in res["warnings"] if "cancels the loss" in w]
+
+
+def test_company_estimate_when_outside_top_ten(market):
+    hh = schema.parse({"accounts": [
+        {"name": "Brokerage", "type": "taxable", "holdings": [
+            {"symbol": "ORCL", "price": 200,
+             "lots": [{"date": "2015-01-02", "shares": 100, "cost": 4000}]},
+            {"symbol": "VOO", "price": 600,
+             "lots": [{"date": "2016-01-04", "shares": 100, "cost": 19000}]},
+            {"symbol": "QQQ", "price": 600,
+             "lots": [{"date": "2016-01-04", "shares": 100, "cost": 11000}]}]}]}, today=TODAY)
+    res = check.run_check(hh, market, today=TODAY, with_whatif=False, chains=CHAINS)
+    orcl = next(r for r in res["companies"]["rows"] if r["company"] == "ORCL")
+    # VOO's smallest top-10 companies: BRK-B (a share-class pair, never the reference),
+    # then TSLA and AVGO (size unknown here), then META: 2.8% at $1.6T. ORCL is $0.6T.
+    assert [v["fund"] for v in orcl["via"]] == ["VOO"]        # not NASDAQ-listed: no QQQ estimate
+    assert orcl["via"][0]["estimated"]
+    assert orcl["via"][0]["weight"] == pytest.approx(.028 * 0.6 / 1.6)
+
+
+# --------------------------------------------------------------------------
+# template and CSV import
+# --------------------------------------------------------------------------
+def test_template_round_trip(tmp_path):
+    p = str(tmp_path / "private" / "household.json")
+    schema.write_template(p)
+    hh = schema.load(p, today=TODAY)
+    assert [a.type for a in hh.accounts] == ["taxable", "traditional", "roth"]
+    with pytest.raises(FileExistsError):
+        schema.write_template(p)
+
+
+def test_import_csv(tmp_path):
+    csv_path = tmp_path / "lots.csv"
+    csv_path.write_text(
+        "Account Summary,,,,\n"
+        "Generated 12/01/2026,,,,\n"
+        "Symbol,Description,Date Acquired,Quantity,Cost Basis\n"
+        "AAPL,APPLE INC,05/01/2012,400,\"$15,000.00\"\n"
+        "MSFT,MICROSOFT,2019-06-03,60,\"$12,000.50\"\n"
+        "MSFT,MICROSOFT,07/15/2020,40,\"$8,000\"\n"
+        "BND,VANGUARD BND,Various,10,$800\n"
+        "Total,,,,\"$35,800.50\"\n")
+    lots, notes = importer.read_lots(str(csv_path))
+    assert set(lots) == {"AAPL", "MSFT"}
+    assert lots["MSFT"][0] == {"date": "2019-06-03", "shares": 60, "cost": 12000.5}
+    assert len(notes) == 1 and "BND" in notes[0]
+    target = str(tmp_path / "household.json")
+    summary = importer.merge_into(target, "Brokerage", lots)
+    assert summary["created_account"] and summary["symbols"]["MSFT"]["shares"] == 100
+    hh = schema.load(target, today=TODAY)
+    msft = next(h for h in hh.accounts[0].holdings if h.symbol == "MSFT")
+    assert msft.shares == 100 and len(msft.lots) == 2
+    # importing again replaces the purchases rather than adding to them
+    importer.merge_into(target, "Brokerage", {"MSFT": lots["MSFT"][:1]})
+    hh = schema.load(target, today=TODAY)
+    msft = next(h for h in hh.accounts[0].holdings if h.symbol == "MSFT")
+    assert msft.shares == 60 and len(msft.lots) == 1
+
+
+def test_import_cost_per_share_column(tmp_path):
+    csv_path = tmp_path / "lots.csv"
+    csv_path.write_text("Ticker,Open Date,Shares,Cost Per Share\nVTI,2019-03-01,100,148.00\n")
+    lots, _ = importer.read_lots(str(csv_path))
+    assert lots["VTI"][0]["cost"] == pytest.approx(14800)
+
+
+def test_cli_template_and_import(tmp_path, capsys):
+    from household.__main__ import main
+    p = str(tmp_path / "h.json")
+    assert main(["template", p]) == 0
+    assert main(["template", p]) == 1
+    csv_path = tmp_path / "lots.csv"
+    csv_path.write_text("Symbol,Date Acquired,Quantity,Cost Basis\nVTI,03/01/2019,120,$17760\n")
+    assert main(["import", str(csv_path), "--account", "Brokerage", "--into", p]) == 0
+    hh = schema.load(p, today=TODAY)
+    vti = next(h for h in hh.accounts[0].holdings if h.symbol == "VTI")
+    assert vti.shares == 120 and vti.lots[0].cost == 17760
+
+
+def test_yahoo_yield_fields():
+    from household.market import _yield
+    # stocks: dividendYield is the coming year's dividend in percent units
+    assert _yield({"dividendYield": 0.87, "trailingAnnualDividendYield": 0.0079}, "EQUITY") \
+        == pytest.approx(0.0087)
+    assert _yield({"trailingAnnualDividendYield": 0.0079}, "EQUITY") == pytest.approx(0.0079)
+    assert _yield({}, "EQUITY") == 0.0
+    assert _yield({"yield": 0.041}, "MONEYMARKET") == pytest.approx(0.041)
+    assert _yield({}, "ETF") is None

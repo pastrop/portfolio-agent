@@ -30,3 +30,9 @@ SESSION_NOTES.md
 universe/.cache/
 engine/.cache/
 review/data/
+
+# Household tool: your own household file, its reports and the Yahoo cache stay local
+household/private/
+household/.cache/
+household_check*.json
+household_check*.md
