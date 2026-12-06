@@ -8,10 +8,11 @@ change, including Phase B's dynamic strategies and any LLM-proposed idea, has
 to pass.
 
 ```bash
-python -m universe fetch && python -m universe history   # fund lists, year-ends since 2007 (once)
-python -m engine fetch                                    # 16 long-history stand-ins, one Yahoo request
-python -m engine board                                    # -> engine/output/board.{md,json}, ~30 s
-python -m engine menu                                     # -> engine/output/menu.{md,json}, ~6 s
+uv run python -m universe fetch     # fund data from Yahoo (once; ~10 min the first time)
+uv run python -m universe history   # fund lists at each year-end since 2007 (once)
+uv run python -m engine fetch       # 16 long-history stand-ins, one Yahoo request
+uv run python -m engine board       # -> engine/output/board.{md,json}, ~30 s
+uv run python -m engine menu        # -> engine/output/menu.{md,json}, ~6 s
 ```
 
 Run these from the repo root with the project venv. `board` appends every

@@ -14,6 +14,7 @@ dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.32",
     "sse-starlette>=2.1",
+    "scipy>=1.18.1",
 ]
 
 [dependency-groups]
@@ -21,3 +22,9 @@ dev = [
     "pytest>=8.4.1",
     "pytest-asyncio>=1.0.0",
 ]
+
+[tool.pytest.ini_options]
+# The tests import the top-level packages (engine, household, universe), so
+# `uv run pytest` needs the repository root on the import path.
+pythonpath = ["."]
+testpaths = ["tests"]

@@ -63,6 +63,8 @@ META = {
                  category="Intermediate Government", **{"yield": .039}),
     "VTEB": dict(quote_type="ETF", name="Vanguard Tax-Exempt Bond Index Fund ETF Shares",
                  category="Muni National Interm", **{"yield": .031}),
+    "JEPI": dict(quote_type="ETF", name="JPMorgan Equity Premium Income ETF",
+                 category="Derivative Income", **{"yield": .080}),
     "VUSXX": dict(quote_type="MONEYMARKET", name="Vanguard Treasury Money Market Fund",
                   category=None, **{"yield": .041}),
     "VMFXX": dict(quote_type="MONEYMARKET", name="Vanguard Federal Money Market Fund",
@@ -236,6 +238,7 @@ def test_example_report_renders(example):
     ("VUSXX", "money_market", {"cash": 1.0}, {"treasury": 1.0}),
     ("VMFXX", "money_market", {"cash": 1.0}, {"ordinary": 1.0}),
     ("SHV", "etf", {"cash": 1.0}, {"treasury": 1.0}),
+    ("JEPI", "etf", {"us_stocks": 1.0}, {"ordinary": 1.0}),
 ])
 def test_recognise_kinds(market, symbol, kind, split, income):
     r = classify.recognise(holding(symbol, shares=1), market)
@@ -392,11 +395,20 @@ def test_rates_defaults_and_surtax():
 
 @pytest.mark.parametrize("symbol, rate", [
     ("AAPL", .20), ("BND", .29), ("VGIT", .24), ("VTEB", .05), ("VUSXX", .24),
-    ("ASML", .7 * .20 + .3 * .29),
+    ("ASML", .7 * .20 + .3 * .29), ("JEPI", .29),
 ])
 def test_income_rate_by_kind(market, symbol, rate):
     r = classify.recognise(holding(symbol, shares=1), market)
     assert tax.income_rate(r, schema.Settings()) == pytest.approx(rate)
+
+
+def test_option_income_fund_is_taxed_as_ordinary_income(market):
+    """JEPI's payout comes mostly from selling options: ordinary income, not
+    qualified dividends.  $10,000 yielding 8% at 29% is $232 a year."""
+    r = classify.recognise(holding("JEPI", shares=10), market)
+    assert r.income_label == "interest or ordinary dividends"
+    assert any("taxed as ordinary income" in n for n in r.notes)
+    assert tax.yearly_tax(r, 10_000, schema.Settings())["total"] == pytest.approx(232)
 
 
 def test_yearly_tax_includes_capital_gain_payouts(market):

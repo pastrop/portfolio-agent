@@ -120,14 +120,15 @@ The harness started as the original three-agent pattern (Planner → Generator �
 
 ## Running
 
-This project is a [uv](https://docs.astral.sh/uv/) workspace member of the parent `testbench` project. All dependencies are managed through uv — no manual `pip install`.
+This project is a standalone [uv](https://docs.astral.sh/uv/) project: `pyproject.toml` lists the packages it needs, `uv.lock` pins their exact versions and `.python-version` picks Python 3.13. All dependencies are managed through uv — no manual `pip install`. To add a package, run `uv add <name>`; it updates `pyproject.toml` and `uv.lock` together.
 
 ### First-time setup
 
-From the repository root (`testbench/`):
+From the repository root:
 
 ```bash
-uv sync
+uv sync         # creates .venv/ (git-ignored) with the versions in uv.lock
+uv run pytest   # runs the tests in tests/
 ```
 
 ### Set the API key

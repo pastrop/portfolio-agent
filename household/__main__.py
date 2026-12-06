@@ -68,7 +68,7 @@ def _template(args) -> int:
         print(exc, file=sys.stderr)
         return 1
     print(f"Wrote {path}. Fill in your accounts, then run:\n"
-          f"  python -m household check {path}")
+          f"  uv run python -m household check {path}")
     return 0
 
 

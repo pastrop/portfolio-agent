@@ -5,9 +5,9 @@ investable exposures** that a portfolio method can choose weights for. It is
 deterministic, point-in-time and uses no LLM.
 
 ```bash
-python -m universe fetch            # first time ~10 min (Yahoo rate limits); cached in universe/.cache
-python -m universe build            # latest list  -> universe/output/universe_<date>.{json,md}
-python -m universe history          # the list at every year-end since 2007 -> universe/output/history.{json,md}
+uv run python -m universe fetch     # first time ~10 min (Yahoo rate limits); cached in universe/.cache
+uv run python -m universe build     # latest list  -> universe/output/universe_<date>.{json,md}
+uv run python -m universe history   # the list at every year-end since 2007 -> universe/output/history.{json,md}
 ```
 
 Run these from the repo root with the project venv. Once the cache exists,

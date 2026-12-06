@@ -70,6 +70,11 @@ EXCLUDED_CATEGORY_CLASS = {
     "Options Trading": "us_equity", "Equity Hedged": "us_equity",
     "Defined Outcome": "us_equity", "Target Maturity": "us_bond_other",
 }
+# Option-income funds (JEPI, JEPQ, QYLD and the like): most of what they pay comes from
+# selling options and is taxed as ordinary income, not as qualified dividends.  This is
+# the higher-tax ballpark: some of these funds pay part as return of capital or as
+# capital gains, which are taxed less.
+OPTION_INCOME_CATEGORIES = {"Derivative Income", "Option Writing", "Options Trading"}
 SECTOR_FUND = {"Technology": "XLK", "Financial Services": "XLF", "Healthcare": "XLV",
                "Consumer Cyclical": "XLY", "Consumer Defensive": "XLP", "Energy": "XLE",
                "Industrials": "XLI", "Basic Materials": "XLB", "Utilities": "XLU",
@@ -260,7 +265,10 @@ def recognise(h: Holding, market, *, international_qualified: float = 0.70) -> R
                 r.asset_class, r.split = ac, _split_for_class(ac)
                 if cat in EXCLUDED_CATEGORY_CLASS:
                     r.notes.append(f"{sym}: category '{cat}' counted as "
-                                   f"{GROUP_LABEL[next(iter(r.split))]}")
+                                   f"{GROUP_LABEL[next(iter(r.split))]}"
+                                   + ("; its payouts are taxed as ordinary income, since they "
+                                      "come mostly from selling options"
+                                      if cat in OPTION_INCOME_CATEGORIES else ""))
             elif sum(float(v or 0) for v in ac_data.values()) >= 0.5:
                 r.split, _ = _mix_split(None, ac_data, name)
                 r.notes.append(f"{sym}: Yahoo gives no category ({cat or 'none'}); split by "
@@ -281,6 +289,8 @@ def recognise(h: Holding, market, *, international_qualified: float = 0.70) -> R
         treasury = h.state_tax_free
     r.income = _income(r.split, treasury=treasury, muni=muni, reit=reit,
                        international_qualified=international_qualified)
+    if r.kind in ("etf", "mutual_fund") and cat in OPTION_INCOME_CATEGORIES:
+        r.income = {"ordinary": 1.0}
 
     if h.yield_ is not None:
         r.yield_, r.yield_source = h.yield_, "your file"

@@ -165,7 +165,7 @@ class Data:
         end = last_complete_month(min(etf.index.max(), si.index.max()))
         monthly = pd.concat([to_monthly(etf), to_monthly(si)], axis=1).loc[:end]
         if not Path(history).exists():
-            raise FileNotFoundError(f"{history} missing: run `python -m universe history` first")
+            raise FileNotFoundError(f"{history} missing: run `uv run python -m universe history` first")
         lists = json.loads(Path(history).read_text())
         meta = {}
         meta_path = cache_dir / "standins.json"

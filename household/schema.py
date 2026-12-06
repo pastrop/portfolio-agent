@@ -334,12 +334,12 @@ def load(path: str, *, today: _dt.date | None = None) -> Household:
 # --------------------------------------------------------------------------
 TEMPLATE: dict[str, Any] = {
     "_comment": [
-        "Household file for `python -m household check`. Keys starting with _ are comments.",
+        "Household file for `uv run python -m household check`. Keys starting with _ are comments.",
         "Rates are fractions: 15% is 0.15. Delete any setting to use its default.",
         "Account types: taxable, traditional (IRA, 401(k), 403(b)), roth, hsa.",
         "Taxable accounts: list each purchase (lot) with date, shares and total cost.",
         "Mutual funds on average cost: enter one purchase at the average cost.",
-        "Import purchases from a broker CSV: python -m household import lots.csv --account Brokerage",
+        "Import purchases from a broker CSV: uv run python -m household import lots.csv --account Brokerage",
         "A fund with no public ticker: give its value (or shares and price) and a similar public fund as proxy.",
         "Uninvested cash: symbol CASH with a value.",
     ],

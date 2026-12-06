@@ -32,9 +32,9 @@ symbols.
 ## Run it
 
 ```bash
-python -m household template                        # writes household/private/household.json
-python -m household import lots.csv --account Brokerage   # purchases from a broker CSV
-python -m household check household/private/household.json
+uv run python -m household template                              # writes household/private/household.json
+uv run python -m household import lots.csv --account Brokerage   # purchases from a broker CSV
+uv run python -m household check household/private/household.json
 ```
 
 The report goes next to the input file as `household_check.md` and
@@ -242,6 +242,12 @@ rate.
 | US Treasury interest | 24% |
 | Muni interest | 5% |
 | Foreign dividends | 70% counted as qualified |
+| Payouts of option-income funds such as JEPI and JEPQ | 29%, as ordinary income |
+
+Option-income funds are those in Yahoo's categories Derivative Income, Option
+Writing and Options Trading. Most of what they pay comes from selling options,
+which is taxed as ordinary income. Some of these funds pay part as return of
+capital or capital gains, which is taxed less, so 29% is the high end.
 
 Capital-gain payouts are ballpark: 0.3% a year for index mutual funds, 3% for
 active stock mutual funds, 0% for ETFs.
@@ -255,7 +261,7 @@ active stock mutual funds, 0% for ETFs.
 
 ## Tests
 
-`tests/test_household.py` has 50 tests and uses no network. Yahoo data is
+`tests/test_household.py` has 53 tests and uses no network. Yahoo data is
 replaced by fixed data: the same returns, yields and fund weights that
 produced the plan's example. The tests reproduce:
 - the mix: 80.0/15.0/5.0 on the broker's numbers and 80.3/13.9/5.8 on your money;
@@ -267,7 +273,7 @@ produced the plan's example. The tests reproduce:
 They also cover:
 - recognition of each holding type;
 - a stand-in for every young holding;
-- tax by kind of income;
+- tax by kind of income, including option-income funds such as JEPI;
 - validation of the input file;
 - the CSV import and the template;
 - the wash-sale and short-term warnings;
@@ -275,7 +281,7 @@ They also cover:
 - Yahoo's yield fields.
 
 ```bash
-.venv/bin/python -m pytest tests/ -q      # 130 passed
+uv run pytest -q      # 133 passed
 ```
 
 ## Known limits
