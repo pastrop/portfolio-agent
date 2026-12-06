@@ -1,0 +1,8532 @@
+[
+ {
+  "as_of": "2007-12-31",
+  "cash": null,
+  "eligible": 96,
+  "clusters": 64,
+  "core": [
+   "IVV",
+   "EFA",
+   "EEM",
+   "AGG",
+   "TLT",
+   "TIP",
+   "LQD",
+   "ICF",
+   "GLD"
+  ],
+  "core_classes": [
+   "us_equity",
+   "intl_equity",
+   "em_equity",
+   "us_bond_core",
+   "us_treasury_long",
+   "tips",
+   "ig_credit",
+   "real_estate",
+   "gold"
+  ],
+  "extended": 2,
+  "granular": 26,
+  "lists": {
+   "core": [
+    "IVV",
+    "EFA",
+    "EEM",
+    "AGG",
+    "TLT",
+    "TIP",
+    "LQD",
+    "ICF",
+    "GLD"
+   ],
+   "extended": [
+    "IJR",
+    "QQQ"
+   ],
+   "granular": [
+    "XLF",
+    "XLE",
+    "EWZ",
+    "FXI",
+    "RTH",
+    "SMH",
+    "XLB",
+    "EWJ",
+    "XLU",
+    "EWW",
+    "EWY",
+    "EWT",
+    "EWH",
+    "IBB",
+    "XLV",
+    "XLP",
+    "IYT",
+    "EWA",
+    "EWS",
+    "BBH",
+    "EWM",
+    "EWC",
+    "EZA",
+    "EWP",
+    "IYZ",
+    "EWD"
+   ]
+  },
+  "chains": {
+   "IVV": [
+    "SPY",
+    "IVV",
+    "IWB",
+    "IVW",
+    "IWV",
+    "VTI",
+    "VV"
+   ],
+   "EFA": [
+    "EFA"
+   ],
+   "EEM": [
+    "EEM"
+   ],
+   "AGG": [
+    "AGG"
+   ],
+   "TLT": [
+    "TLT"
+   ],
+   "TIP": [
+    "TIP"
+   ],
+   "LQD": [
+    "LQD"
+   ],
+   "ICF": [
+    "IYR",
+    "ICF",
+    "RWR",
+    "VNQ"
+   ],
+   "GLD": [
+    "GLD"
+   ],
+   "IJR": [
+    "IJR",
+    "IWM",
+    "IJS",
+    "IJT",
+    "IWO",
+    "VB"
+   ],
+   "QQQ": [
+    "QQQ"
+   ],
+   "XLF": [
+    "XLF",
+    "IYF",
+    "IYG"
+   ],
+   "XLE": [
+    "XLE",
+    "IYE",
+    "IGE"
+   ],
+   "EWZ": [
+    "EWZ"
+   ],
+   "FXI": [
+    "FXI"
+   ],
+   "RTH": [
+    "RTH"
+   ],
+   "SMH": [
+    "SMH"
+   ],
+   "XLB": [
+    "XLB",
+    "IYM"
+   ],
+   "EWJ": [
+    "EWJ"
+   ],
+   "XLU": [
+    "XLU",
+    "IDU"
+   ],
+   "EWW": [
+    "EWW"
+   ],
+   "EWY": [
+    "EWY"
+   ],
+   "EWT": [
+    "EWT"
+   ],
+   "EWH": [
+    "EWH"
+   ],
+   "IBB": [
+    "IBB"
+   ],
+   "XLV": [
+    "XLV"
+   ],
+   "XLP": [
+    "XLP"
+   ],
+   "IYT": [
+    "IYT"
+   ],
+   "EWA": [
+    "EWA"
+   ],
+   "EWS": [
+    "EWS"
+   ],
+   "BBH": [
+    "BBH"
+   ],
+   "EWM": [
+    "EWM"
+   ],
+   "EWC": [
+    "EWC"
+   ],
+   "EZA": [
+    "EZA"
+   ],
+   "EWP": [
+    "EWP"
+   ],
+   "IYZ": [
+    "IYZ"
+   ],
+   "EWD": [
+    "EWD"
+   ]
+  }
+ },
+ {
+  "as_of": "2008-12-31",
+  "cash": null,
+  "eligible": 125,
+  "clusters": 62,
+  "core": [
+   "IVV",
+   "EFA",
+   "VWO",
+   "AGG",
+   "TLT",
+   "SHY",
+   "TIP",
+   "LQD",
+   "VNQ",
+   "IAU"
+  ],
+  "core_classes": [
+   "us_equity",
+   "intl_equity",
+   "em_equity",
+   "us_bond_core",
+   "us_treasury_long",
+   "us_treasury_short",
+   "tips",
+   "ig_credit",
+   "real_estate",
+   "gold"
+  ],
+  "extended": 2,
+  "granular": 15,
+  "lists": {
+   "core": [
+    "IVV",
+    "EFA",
+    "VWO",
+    "AGG",
+    "TLT",
+    "SHY",
+    "TIP",
+    "LQD",
+    "VNQ",
+    "IAU"
+   ],
+   "extended": [
+    "QQQ",
+    "FXE"
+   ],
+   "granular": [
+    "XLF",
+    "XLE",
+    "FXI",
+    "RTH",
+    "SMH",
+    "XLU",
+    "XLV",
+    "XLP",
+    "EWT",
+    "IYT",
+    "IBB",
+    "EWH",
+    "BBH",
+    "EZA",
+    "EWM"
+   ]
+  },
+  "chains": {
+   "IVV": [
+    "SPY",
+    "IVV",
+    "IWB",
+    "IVE",
+    "IWD",
+    "IWV",
+    "IYY",
+    "IUSV",
+    "VTI",
+    "VTV",
+    "VV",
+    "PRF"
+   ],
+   "EFA": [
+    "IEV",
+    "EZU",
+    "EFA",
+    "FEZ",
+    "VGK",
+    "EFV"
+   ],
+   "VWO": [
+    "EEM",
+    "VWO"
+   ],
+   "AGG": [
+    "AGG"
+   ],
+   "TLT": [
+    "TLT"
+   ],
+   "SHY": [
+    "SHY"
+   ],
+   "TIP": [
+    "TIP"
+   ],
+   "LQD": [
+    "LQD"
+   ],
+   "VNQ": [
+    "IYR",
+    "ICF",
+    "RWR",
+    "VNQ"
+   ],
+   "IAU": [
+    "GLD",
+    "IAU"
+   ],
+   "QQQ": [
+    "QQQ",
+    "ONEQ"
+   ],
+   "FXE": [
+    "FXE"
+   ],
+   "XLF": [
+    "XLF",
+    "IYF",
+    "IYG",
+    "VFH"
+   ],
+   "XLE": [
+    "XLE",
+    "IYE",
+    "VDE"
+   ],
+   "FXI": [
+    "FXI"
+   ],
+   "RTH": [
+    "RTH"
+   ],
+   "SMH": [
+    "SMH",
+    "SOXX"
+   ],
+   "XLU": [
+    "XLU",
+    "IDU",
+    "VPU"
+   ],
+   "XLV": [
+    "XLV",
+    "IYH",
+    "VHT"
+   ],
+   "XLP": [
+    "XLP",
+    "VDC"
+   ],
+   "EWT": [
+    "EWT"
+   ],
+   "IYT": [
+    "IYT"
+   ],
+   "IBB": [
+    "IBB"
+   ],
+   "EWH": [
+    "EWH"
+   ],
+   "BBH": [
+    "BBH"
+   ],
+   "EZA": [
+    "EZA"
+   ],
+   "EWM": [
+    "EWM"
+   ]
+  }
+ },
+ {
+  "as_of": "2009-12-31",
+  "cash": null,
+  "eligible": 128,
+  "clusters": 77,
+  "core": [
+   "IVV",
+   "EFA",
+   "VWO",
+   "AGG",
+   "TLT",
+   "SHY",
+   "TIP",
+   "LQD",
+   "VNQ",
+   "DBC",
+   "IAU"
+  ],
+  "core_classes": [
+   "us_equity",
+   "intl_equity",
+   "em_equity",
+   "us_bond_core",
+   "us_treasury_long",
+   "us_treasury_short",
+   "tips",
+   "ig_credit",
+   "real_estate",
+   "commodities",
+   "gold"
+  ],
+  "extended": 4,
+  "granular": 30,
+  "lists": {
+   "core": [
+    "IVV",
+    "EFA",
+    "VWO",
+    "AGG",
+    "TLT",
+    "SHY",
+    "TIP",
+    "LQD",
+    "VNQ",
+    "DBC",
+    "IAU"
+   ],
+   "extended": [
+    "QQQ",
+    "FXA",
+    "PGF",
+    "RWX"
+   ],
+   "granular": [
+    "XLE",
+    "FXI",
+    "GDX",
+    "USO",
+    "SMH",
+    "EWJ",
+    "RTH",
+    "XLU",
+    "SLV",
+    "XME",
+    "XLV",
+    "EWY",
+    "EWT",
+    "EWW",
+    "XLP",
+    "KBE",
+    "XHB",
+    "KRE",
+    "EWH",
+    "IYT",
+    "IBB",
+    "FXE",
+    "EWS",
+    "EZA",
+    "FXC",
+    "EWM",
+    "FXB",
+    "BBH",
+    "IYZ",
+    "EWD"
+   ]
+  },
+  "chains": {
+   "IVV": [
+    "SPY",
+    "IVV",
+    "IWB",
+    "IWV",
+    "OEF",
+    "VTI",
+    "VV",
+    "XLG",
+    "VIG"
+   ],
+   "EFA": [
+    "IEV",
+    "EZU",
+    "EFA",
+    "VGK",
+    "EFV"
+   ],
+   "VWO": [
+    "EEM",
+    "VWO"
+   ],
+   "AGG": [
+    "AGG"
+   ],
+   "TLT": [
+    "TLT"
+   ],
+   "SHY": [
+    "SHY"
+   ],
+   "TIP": [
+    "TIP"
+   ],
+   "LQD": [
+    "LQD"
+   ],
+   "VNQ": [
+    "IYR",
+    "ICF",
+    "RWR",
+    "VNQ"
+   ],
+   "DBC": [
+    "DBC"
+   ],
+   "IAU": [
+    "GLD",
+    "IAU"
+   ],
+   "QQQ": [
+    "QQQ"
+   ],
+   "FXA": [
+    "FXA"
+   ],
+   "PGF": [
+    "PGF"
+   ],
+   "RWX": [
+    "RWX"
+   ],
+   "XLE": [
+    "XLE",
+    "IYE",
+    "VDE"
+   ],
+   "FXI": [
+    "FXI"
+   ],
+   "GDX": [
+    "GDX"
+   ],
+   "USO": [
+    "USO"
+   ],
+   "SMH": [
+    "SMH",
+    "SOXX"
+   ],
+   "EWJ": [
+    "EWJ"
+   ],
+   "RTH": [
+    "RTH"
+   ],
+   "XLU": [
+    "XLU",
+    "VPU"
+   ],
+   "SLV": [
+    "SLV"
+   ],
+   "XME": [
+    "XME"
+   ],
+   "XLV": [
+    "XLV"
+   ],
+   "EWY": [
+    "EWY"
+   ],
+   "EWT": [
+    "EWT"
+   ],
+   "EWW": [
+    "EWW"
+   ],
+   "XLP": [
+    "XLP"
+   ],
+   "KBE": [
+    "KBE"
+   ],
+   "XHB": [
+    "XHB",
+    "ITB"
+   ],
+   "KRE": [
+    "KRE"
+   ],
+   "EWH": [
+    "EWH"
+   ],
+   "IYT": [
+    "IYT"
+   ],
+   "IBB": [
+    "IBB"
+   ],
+   "FXE": [
+    "FXE"
+   ],
+   "EWS": [
+    "EWS"
+   ],
+   "EZA": [
+    "EZA"
+   ],
+   "FXC": [
+    "FXC"
+   ],
+   "EWM": [
+    "EWM"
+   ],
+   "FXB": [
+    "FXB"
+   ],
+   "BBH": [
+    "BBH"
+   ],
+   "IYZ": [
+    "IYZ"
+   ],
+   "EWD": [
+    "EWD"
+   ]
+  }
+ },
+ {
+  "as_of": "2010-12-31",
+  "cash": "BIL",
+  "eligible": 149,
+  "clusters": 99,
+  "core": [
+   "BIL",
+   "IVV",
+   "VEA",
+   "VWO",
+   "BND",
+   "IEI",
+   "TLT",
+   "TIP",
+   "LQD",
+   "JNK",
+   "VNQ",
+   "DBC",
+   "IAU"
+  ],
+  "core_classes": [
+   "cash",
+   "us_equity",
+   "intl_equity",
+   "em_equity",
+   "us_bond_core",
+   "us_treasury_intermediate",
+   "us_treasury_long",
+   "tips",
+   "ig_credit",
+   "hy_credit",
+   "real_estate",
+   "commodities",
+   "gold"
+  ],
+  "extended": 8,
+  "granular": 36,
+  "lists": {
+   "core": [
+    "BIL",
+    "IVV",
+    "VEA",
+    "VWO",
+    "BND",
+    "IEI",
+    "TLT",
+    "TIP",
+    "LQD",
+    "JNK",
+    "VNQ",
+    "DBC",
+    "IAU"
+   ],
+   "extended": [
+    "XLK",
+    "FXE",
+    "PFF",
+    "IGSB",
+    "EMB",
+    "MBB",
+    "BWX",
+    "RWX"
+   ],
+   "granular": [
+    "XLF",
+    "XLE",
+    "FXI",
+    "GDX",
+    "SMH",
+    "USO",
+    "SLV",
+    "XLV",
+    "XLU",
+    "EWJ",
+    "XLP",
+    "XME",
+    "EWT",
+    "UNG",
+    "EWY",
+    "EWH",
+    "HYG",
+    "XHB",
+    "KRE",
+    "IYT",
+    "IBB",
+    "DBA",
+    "EWS",
+    "BSV",
+    "FXY",
+    "EWM",
+    "EZA",
+    "FXC",
+    "ECH",
+    "FXA",
+    "IGIB",
+    "FXB",
+    "PCY",
+    "FXF",
+    "IYZ",
+    "EWD"
+   ]
+  },
+  "chains": {
+   "BIL": [
+    "BIL"
+   ],
+   "IVV": [
+    "SPY",
+    "IVV",
+    "IWB",
+    "IVE",
+    "IWD",
+    "IWV",
+    "OEF",
+    "VTI",
+    "VTV",
+    "VV"
+   ],
+   "VEA": [
+    "EFA",
+    "VEU",
+    "VEA"
+   ],
+   "VWO": [
+    "EEM",
+    "VWO",
+    "BKF"
+   ],
+   "BND": [
+    "BND"
+   ],
+   "IEI": [
+    "IEI"
+   ],
+   "TLT": [
+    "TLT"
+   ],
+   "TIP": [
+    "TIP"
+   ],
+   "LQD": [
+    "LQD"
+   ],
+   "JNK": [
+    "JNK"
+   ],
+   "VNQ": [
+    "IYR",
+    "ICF",
+    "RWR",
+    "VNQ"
+   ],
+   "DBC": [
+    "DBC"
+   ],
+   "IAU": [
+    "GLD",
+    "IAU"
+   ],
+   "XLK": [
+    "XLK",
+    "QQQ",
+    "IYW",
+    "VGT"
+   ],
+   "FXE": [
+    "FXE"
+   ],
+   "PFF": [
+    "PFF"
+   ],
+   "IGSB": [
+    "IGSB"
+   ],
+   "EMB": [
+    "EMB"
+   ],
+   "MBB": [
+    "MBB"
+   ],
+   "BWX": [
+    "BWX"
+   ],
+   "RWX": [
+    "RWX"
+   ],
+   "XLF": [
+    "XLF",
+    "IYF",
+    "IYG"
+   ],
+   "XLE": [
+    "XLE",
+    "IGE",
+    "VDE"
+   ],
+   "FXI": [
+    "FXI",
+    "GXC"
+   ],
+   "GDX": [
+    "GDX"
+   ],
+   "SMH": [
+    "SMH",
+    "SOXX"
+   ],
+   "USO": [
+    "USO"
+   ],
+   "SLV": [
+    "SLV"
+   ],
+   "XLV": [
+    "XLV"
+   ],
+   "XLU": [
+    "XLU"
+   ],
+   "EWJ": [
+    "EWJ"
+   ],
+   "XLP": [
+    "XLP"
+   ],
+   "XME": [
+    "XME"
+   ],
+   "EWT": [
+    "EWT"
+   ],
+   "UNG": [
+    "UNG"
+   ],
+   "EWY": [
+    "EWY"
+   ],
+   "EWH": [
+    "EWH"
+   ],
+   "HYG": [
+    "HYG"
+   ],
+   "XHB": [
+    "XHB"
+   ],
+   "KRE": [
+    "KRE"
+   ],
+   "IYT": [
+    "IYT"
+   ],
+   "IBB": [
+    "IBB"
+   ],
+   "DBA": [
+    "DBA"
+   ],
+   "EWS": [
+    "EWS"
+   ],
+   "BSV": [
+    "BSV"
+   ],
+   "FXY": [
+    "FXY"
+   ],
+   "EWM": [
+    "EWM"
+   ],
+   "EZA": [
+    "EZA"
+   ],
+   "FXC": [
+    "FXC"
+   ],
+   "ECH": [
+    "ECH"
+   ],
+   "FXA": [
+    "FXA"
+   ],
+   "IGIB": [
+    "IGIB"
+   ],
+   "FXB": [
+    "FXB"
+   ],
+   "PCY": [
+    "PCY"
+   ],
+   "FXF": [
+    "FXF"
+   ],
+   "IYZ": [
+    "IYZ"
+   ],
+   "EWD": [
+    "EWD"
+   ]
+  }
+ },
+ {
+  "as_of": "2011-12-30",
+  "cash": "BIL",
+  "eligible": 181,
+  "clusters": 113,
+  "core": [
+   "BIL",
+   "IVV",
+   "VEA",
+   "VWO",
+   "BND",
+   "IEI",
+   "TLT",
+   "TIP",
+   "LQD",
+   "HYG",
+   "VNQ",
+   "DBC",
+   "IAU"
+  ],
+  "core_classes": [
+   "cash",
+   "us_equity",
+   "intl_equity",
+   "em_equity",
+   "us_bond_core",
+   "us_treasury_intermediate",
+   "us_treasury_long",
+   "tips",
+   "ig_credit",
+   "hy_credit",
+   "real_estate",
+   "commodities",
+   "gold"
+  ],
+  "extended": 10,
+  "granular": 42,
+  "lists": {
+   "core": [
+    "BIL",
+    "IVV",
+    "VEA",
+    "VWO",
+    "BND",
+    "IEI",
+    "TLT",
+    "TIP",
+    "LQD",
+    "HYG",
+    "VNQ",
+    "DBC",
+    "IAU"
+   ],
+   "extended": [
+    "IJR",
+    "XLK",
+    "FXE",
+    "SDY",
+    "IGSB",
+    "EMB",
+    "MBB",
+    "RWX",
+    "BWX",
+    "PGF"
+   ],
+   "granular": [
+    "XLF",
+    "SLV",
+    "GDX",
+    "OIH",
+    "XRT",
+    "USO",
+    "XLV",
+    "SMH",
+    "XLU",
+    "XLP",
+    "XME",
+    "EWJ",
+    "EWT",
+    "AGG",
+    "UNG",
+    "EWH",
+    "XHB",
+    "EPI",
+    "MOO",
+    "IBB",
+    "BSV",
+    "DBA",
+    "EWM",
+    "FXA",
+    "FXY",
+    "EWS",
+    "FXF",
+    "IGIB",
+    "FXC",
+    "EZA",
+    "THD",
+    "ECH",
+    "PCY",
+    "TUR",
+    "WIP",
+    "IYZ",
+    "FXB",
+    "EWP",
+    "EWD",
+    "USIG",
+    "FBT",
+    "IFLN"
+   ]
+  },
+  "chains": {
+   "BIL": [
+    "BIL"
+   ],
+   "IVV": [
+    "SPY",
+    "DIA",
+    "IVV",
+    "IWB",
+    "IWV",
+    "OEF",
+    "VTI",
+    "VV",
+    "VIG"
+   ],
+   "VEA": [
+    "EFA",
+    "EFG",
+    "VEU",
+    "VEA",
+    "ACWX"
+   ],
+   "VWO": [
+    "EEM",
+    "VWO",
+    "BKF"
+   ],
+   "BND": [
+    "BND"
+   ],
+   "IEI": [
+    "IEI"
+   ],
+   "TLT": [
+    "TLT"
+   ],
+   "TIP": [
+    "TIP"
+   ],
+   "LQD": [
+    "LQD"
+   ],
+   "HYG": [
+    "HYG"
+   ],
+   "VNQ": [
+    "IYR",
+    "ICF",
+    "RWR",
+    "VNQ"
+   ],
+   "DBC": [
+    "DBC"
+   ],
+   "IAU": [
+    "GLD",
+    "IAU"
+   ],
+   "IJR": [
+    "IJR",
+    "IWM",
+    "IJT",
+    "IWO",
+    "VB",
+    "VBK"
+   ],
+   "XLK": [
+    "XLK",
+    "QQQ",
+    "IYW",
+    "VGT"
+   ],
+   "FXE": [
+    "FXE"
+   ],
+   "SDY": [
+    "DVY",
+    "SDY",
+    "AIVL"
+   ],
+   "IGSB": [
+    "IGSB"
+   ],
+   "EMB": [
+    "EMB"
+   ],
+   "MBB": [
+    "MBB"
+   ],
+   "RWX": [
+    "RWX"
+   ],
+   "BWX": [
+    "BWX"
+   ],
+   "PGF": [
+    "PGF"
+   ],
+   "XLF": [
+    "XLF",
+    "IYF"
+   ],
+   "SLV": [
+    "SLV"
+   ],
+   "GDX": [
+    "GDX"
+   ],
+   "OIH": [
+    "OIH",
+    "IEZ",
+    "XES"
+   ],
+   "XRT": [
+    "XRT"
+   ],
+   "USO": [
+    "USO"
+   ],
+   "XLV": [
+    "XLV"
+   ],
+   "SMH": [
+    "SMH",
+    "SOXX"
+   ],
+   "XLU": [
+    "XLU",
+    "VPU"
+   ],
+   "XLP": [
+    "XLP",
+    "VDC"
+   ],
+   "XME": [
+    "XME"
+   ],
+   "EWJ": [
+    "EWJ"
+   ],
+   "EWT": [
+    "EWT"
+   ],
+   "AGG": [
+    "AGG"
+   ],
+   "UNG": [
+    "UNG"
+   ],
+   "EWH": [
+    "EWH"
+   ],
+   "XHB": [
+    "XHB",
+    "ITB"
+   ],
+   "EPI": [
+    "EPI",
+    "IMVP"
+   ],
+   "MOO": [
+    "MOO"
+   ],
+   "IBB": [
+    "IBB"
+   ],
+   "BSV": [
+    "BSV"
+   ],
+   "DBA": [
+    "DBA"
+   ],
+   "EWM": [
+    "EWM"
+   ],
+   "FXA": [
+    "FXA"
+   ],
+   "FXY": [
+    "FXY"
+   ],
+   "EWS": [
+    "EWS"
+   ],
+   "FXF": [
+    "FXF"
+   ],
+   "IGIB": [
+    "IGIB"
+   ],
+   "FXC": [
+    "FXC"
+   ],
+   "EZA": [
+    "EZA"
+   ],
+   "THD": [
+    "THD"
+   ],
+   "ECH": [
+    "ECH"
+   ],
+   "PCY": [
+    "PCY"
+   ],
+   "TUR": [
+    "TUR"
+   ],
+   "WIP": [
+    "WIP"
+   ],
+   "IYZ": [
+    "IYZ"
+   ],
+   "FXB": [
+    "FXB"
+   ],
+   "EWP": [
+    "EWP"
+   ],
+   "EWD": [
+    "EWD"
+   ],
+   "USIG": [
+    "USIG"
+   ],
+   "FBT": [
+    "FBT"
+   ],
+   "IFLN": [
+    "IFLN"
+   ]
+  }
+ },
+ {
+  "as_of": "2012-12-31",
+  "cash": "BIL",
+  "eligible": 173,
+  "clusters": 108,
+  "core": [
+   "BIL",
+   "IVV",
+   "VEA",
+   "VWO",
+   "BND",
+   "IEI",
+   "TLT",
+   "TIP",
+   "LQD",
+   "JNK",
+   "VNQ",
+   "DBC",
+   "IAU"
+  ],
+  "core_classes": [
+   "cash",
+   "us_equity",
+   "intl_equity",
+   "em_equity",
+   "us_bond_core",
+   "us_treasury_intermediate",
+   "us_treasury_long",
+   "tips",
+   "ig_credit",
+   "hy_credit",
+   "real_estate",
+   "commodities",
+   "gold"
+  ],
+  "extended": 8,
+  "granular": 29,
+  "lists": {
+   "core": [
+    "BIL",
+    "IVV",
+    "VEA",
+    "VWO",
+    "BND",
+    "IEI",
+    "TLT",
+    "TIP",
+    "LQD",
+    "JNK",
+    "VNQ",
+    "DBC",
+    "IAU"
+   ],
+   "extended": [
+    "IJR",
+    "XLK",
+    "EMB",
+    "PFF",
+    "FXA",
+    "VCLT",
+    "BWX",
+    "CWB"
+   ],
+   "granular": [
+    "GDX",
+    "SLV",
+    "XLU",
+    "USO",
+    "XOP",
+    "XLV",
+    "XLP",
+    "UNG",
+    "XHB",
+    "XME",
+    "EWJ",
+    "FXE",
+    "EWT",
+    "EPI",
+    "SMH",
+    "IBB",
+    "EWH",
+    "KRE",
+    "DBA",
+    "EWM",
+    "FXY",
+    "EZA",
+    "THD",
+    "REM",
+    "TUR",
+    "EWP",
+    "IYZ",
+    "ECH",
+    "FXC"
+   ]
+  },
+  "chains": {
+   "BIL": [
+    "BIL"
+   ],
+   "IVV": [
+    "SPY",
+    "IVV",
+    "IWB",
+    "IVE",
+    "IWD",
+    "IWV",
+    "OEF",
+    "VTI",
+    "VTV",
+    "VV",
+    "SCHB",
+    "SCHX"
+   ],
+   "VEA": [
+    "EFA",
+    "VEU",
+    "VEA",
+    "ACWI",
+    "ACWX",
+    "VT"
+   ],
+   "VWO": [
+    "EEM",
+    "VWO",
+    "AAXJ"
+   ],
+   "BND": [
+    "BND"
+   ],
+   "IEI": [
+    "IEI"
+   ],
+   "TLT": [
+    "TLT"
+   ],
+   "TIP": [
+    "TIP"
+   ],
+   "LQD": [
+    "LQD"
+   ],
+   "JNK": [
+    "JNK"
+   ],
+   "VNQ": [
+    "IYR",
+    "ICF",
+    "RWR",
+    "VNQ"
+   ],
+   "DBC": [
+    "DBC"
+   ],
+   "IAU": [
+    "GLD",
+    "IAU",
+    "SGOL"
+   ],
+   "IJR": [
+    "IJR",
+    "IWM",
+    "IJS",
+    "IJT",
+    "IWN",
+    "IWO",
+    "VB",
+    "VBK",
+    "VBR"
+   ],
+   "XLK": [
+    "XLK",
+    "QQQ",
+    "IYW",
+    "VGT"
+   ],
+   "EMB": [
+    "EMB"
+   ],
+   "PFF": [
+    "PFF"
+   ],
+   "FXA": [
+    "FXA"
+   ],
+   "VCLT": [
+    "VCLT"
+   ],
+   "BWX": [
+    "BWX"
+   ],
+   "CWB": [
+    "CWB"
+   ],
+   "GDX": [
+    "GDX"
+   ],
+   "SLV": [
+    "SLV",
+    "SIVR"
+   ],
+   "XLU": [
+    "XLU",
+    "VPU"
+   ],
+   "USO": [
+    "USO",
+    "DBO"
+   ],
+   "XOP": [
+    "IEO",
+    "XOP"
+   ],
+   "XLV": [
+    "XLV",
+    "VHT"
+   ],
+   "XLP": [
+    "XLP"
+   ],
+   "UNG": [
+    "UNG"
+   ],
+   "XHB": [
+    "XHB"
+   ],
+   "XME": [
+    "XME"
+   ],
+   "EWJ": [
+    "EWJ"
+   ],
+   "FXE": [
+    "FXE"
+   ],
+   "EWT": [
+    "EWT"
+   ],
+   "EPI": [
+    "EPI",
+    "IMVP"
+   ],
+   "SMH": [
+    "SMH",
+    "SOXX"
+   ],
+   "IBB": [
+    "IBB"
+   ],
+   "EWH": [
+    "EWH"
+   ],
+   "KRE": [
+    "KRE"
+   ],
+   "DBA": [
+    "DBA"
+   ],
+   "EWM": [
+    "EWM"
+   ],
+   "FXY": [
+    "FXY"
+   ],
+   "EZA": [
+    "EZA"
+   ],
+   "THD": [
+    "THD"
+   ],
+   "REM": [
+    "REM"
+   ],
+   "TUR": [
+    "TUR"
+   ],
+   "EWP": [
+    "EWP"
+   ],
+   "IYZ": [
+    "IYZ"
+   ],
+   "ECH": [
+    "ECH"
+   ],
+   "FXC": [
+    "FXC"
+   ]
+  }
+ },
+ {
+  "as_of": "2013-12-31",
+  "cash": "SHV",
+  "eligible": 210,
+  "clusters": 137,
+  "core": [
+   "SHV",
+   "IVV",
+   "VEA",
+   "VWO",
+   "BND",
+   "TLT",
+   "TIP",
+   "VCIT",
+   "JNK",
+   "VNQ",
+   "DBC",
+   "IAU"
+  ],
+  "core_classes": [
+   "cash",
+   "us_equity",
+   "intl_equity",
+   "em_equity",
+   "us_bond_core",
+   "us_treasury_long",
+   "tips",
+   "ig_credit",
+   "hy_credit",
+   "real_estate",
+   "commodities",
+   "gold"
+  ],
+  "extended": 12,
+  "granular": 41,
+  "lists": {
+   "core": [
+    "SHV",
+    "IVV",
+    "VEA",
+    "VWO",
+    "BND",
+    "TLT",
+    "TIP",
+    "VCIT",
+    "JNK",
+    "VNQ",
+    "DBC",
+    "IAU"
+   ],
+   "extended": [
+    "IJR",
+    "XLK",
+    "PFF",
+    "EMB",
+    "MBB",
+    "CWB",
+    "RWX",
+    "ELD",
+    "FXA",
+    "BWX",
+    "VCLT",
+    "STPZ"
+   ],
+   "granular": [
+    "GDX",
+    "FXI",
+    "XLU",
+    "EWJ",
+    "XLP",
+    "XOP",
+    "DXJ",
+    "XRT",
+    "USO",
+    "EWW",
+    "SLV",
+    "IBB",
+    "XHB",
+    "XME",
+    "KRE",
+    "UNG",
+    "EPI",
+    "EWT",
+    "AMLP",
+    "EWH",
+    "FXE",
+    "SMH",
+    "FXY",
+    "EZA",
+    "EWM",
+    "EWP",
+    "THD",
+    "EWS",
+    "TUR",
+    "REM",
+    "EIDO",
+    "DBA",
+    "ECH",
+    "EPHE",
+    "IYZ",
+    "CSD",
+    "BBH",
+    "FXG",
+    "IFLN",
+    "EPOL",
+    "HEDJ"
+   ]
+  },
+  "chains": {
+   "SHV": [
+    "SHV"
+   ],
+   "IVV": [
+    "SPY",
+    "IVV",
+    "IWB",
+    "IVE",
+    "IWD",
+    "IWV",
+    "OEF",
+    "VTI",
+    "ITOT",
+    "VTV",
+    "VV",
+    "PRF",
+    "SCHB",
+    "SCHX",
+    "VOO"
+   ],
+   "VEA": [
+    "EFA",
+    "VEU",
+    "VEA",
+    "ACWI",
+    "ACWX",
+    "VT",
+    "SCHF"
+   ],
+   "VWO": [
+    "EEM",
+    "VWO",
+    "SCHE"
+   ],
+   "BND": [
+    "BND"
+   ],
+   "TLT": [
+    "TLT"
+   ],
+   "TIP": [
+    "TIP"
+   ],
+   "VCIT": [
+    "VCIT"
+   ],
+   "JNK": [
+    "HYG",
+    "JNK"
+   ],
+   "VNQ": [
+    "IYR",
+    "ICF",
+    "RWR",
+    "VNQ"
+   ],
+   "DBC": [
+    "DBC"
+   ],
+   "IAU": [
+    "GLD",
+    "IAU"
+   ],
+   "IJR": [
+    "IJR",
+    "IWM",
+    "IJT",
+    "IWO",
+    "VBK"
+   ],
+   "XLK": [
+    "XLK",
+    "QQQ",
+    "IYW",
+    "VGT"
+   ],
+   "PFF": [
+    "PFF"
+   ],
+   "EMB": [
+    "EMB"
+   ],
+   "MBB": [
+    "MBB"
+   ],
+   "CWB": [
+    "CWB"
+   ],
+   "RWX": [
+    "RWX"
+   ],
+   "ELD": [
+    "ELD"
+   ],
+   "FXA": [
+    "FXA"
+   ],
+   "BWX": [
+    "BWX"
+   ],
+   "VCLT": [
+    "VCLT"
+   ],
+   "STPZ": [
+    "STPZ"
+   ],
+   "GDX": [
+    "GDX"
+   ],
+   "FXI": [
+    "FXI"
+   ],
+   "XLU": [
+    "XLU",
+    "IDU",
+    "VPU"
+   ],
+   "EWJ": [
+    "EWJ"
+   ],
+   "XLP": [
+    "XLP",
+    "VDC"
+   ],
+   "XOP": [
+    "IEO",
+    "XOP"
+   ],
+   "DXJ": [
+    "DXJ"
+   ],
+   "XRT": [
+    "XRT"
+   ],
+   "USO": [
+    "USO"
+   ],
+   "EWW": [
+    "EWW"
+   ],
+   "SLV": [
+    "SLV"
+   ],
+   "IBB": [
+    "IBB"
+   ],
+   "XHB": [
+    "XHB"
+   ],
+   "XME": [
+    "XME"
+   ],
+   "KRE": [
+    "KRE"
+   ],
+   "UNG": [
+    "UNG"
+   ],
+   "EPI": [
+    "EPI",
+    "IMVP"
+   ],
+   "EWT": [
+    "EWT"
+   ],
+   "AMLP": [
+    "AMLP"
+   ],
+   "EWH": [
+    "EWH"
+   ],
+   "FXE": [
+    "FXE"
+   ],
+   "SMH": [
+    "SMH"
+   ],
+   "FXY": [
+    "FXY"
+   ],
+   "EZA": [
+    "EZA"
+   ],
+   "EWM": [
+    "EWM"
+   ],
+   "EWP": [
+    "EWP"
+   ],
+   "THD": [
+    "THD"
+   ],
+   "EWS": [
+    "EWS"
+   ],
+   "TUR": [
+    "TUR"
+   ],
+   "REM": [
+    "REM"
+   ],
+   "EIDO": [
+    "EIDO"
+   ],
+   "DBA": [
+    "DBA"
+   ],
+   "ECH": [
+    "ECH"
+   ],
+   "EPHE": [
+    "EPHE"
+   ],
+   "IYZ": [
+    "IYZ"
+   ],
+   "CSD": [
+    "CSD"
+   ],
+   "BBH": [
+    "BBH"
+   ],
+   "FXG": [
+    "FXG"
+   ],
+   "IFLN": [
+    "IFLN"
+   ],
+   "EPOL": [
+    "EPOL"
+   ],
+   "HEDJ": [
+    "HEDJ"
+   ]
+  }
+ },
+ {
+  "as_of": "2014-12-31",
+  "cash": "BIL",
+  "eligible": 245,
+  "clusters": 172,
+  "core": [
+   "BIL",
+   "IVV",
+   "VEA",
+   "VWO",
+   "AGG",
+   "TLT",
+   "TIP",
+   "VCIT",
+   "JNK",
+   "VNQ",
+   "DBC",
+   "IAU"
+  ],
+  "core_classes": [
+   "cash",
+   "us_equity",
+   "intl_equity",
+   "em_equity",
+   "us_bond_core",
+   "us_treasury_long",
+   "tips",
+   "ig_credit",
+   "hy_credit",
+   "real_estate",
+   "commodities",
+   "gold"
+  ],
+  "extended": 13,
+  "granular": 58,
+  "lists": {
+   "core": [
+    "BIL",
+    "IVV",
+    "VEA",
+    "VWO",
+    "AGG",
+    "TLT",
+    "TIP",
+    "VCIT",
+    "JNK",
+    "VNQ",
+    "DBC",
+    "IAU"
+   ],
+   "extended": [
+    "IJR",
+    "QQQ",
+    "EMB",
+    "BKLN",
+    "PFF",
+    "FXE",
+    "IDV",
+    "CWB",
+    "SCZ",
+    "RWX",
+    "BWX",
+    "FTA",
+    "EMLC"
+   ],
+   "granular": [
+    "XLE",
+    "EWZ",
+    "GDX",
+    "FXI",
+    "XLV",
+    "XOP",
+    "XLU",
+    "IBB",
+    "EWJ",
+    "XLP",
+    "XLB",
+    "USO",
+    "XRT",
+    "UNG",
+    "EWY",
+    "EWW",
+    "SMH",
+    "XHB",
+    "EPI",
+    "KRE",
+    "EWG",
+    "SLV",
+    "EWT",
+    "XME",
+    "AMLP",
+    "IYT",
+    "XBI",
+    "HEDJ",
+    "EWH",
+    "EWA",
+    "EWP",
+    "EWC",
+    "HYS",
+    "EZA",
+    "EWM",
+    "EIDO",
+    "THD",
+    "TUR",
+    "FDN",
+    "EWS",
+    "FXG",
+    "MOO",
+    "REM",
+    "DBA",
+    "ECH",
+    "FXY",
+    "EFAV",
+    "EPHE",
+    "XPH",
+    "GLIN",
+    "FEP",
+    "EWD",
+    "VNM",
+    "FXC",
+    "EPOL",
+    "DBEF",
+    "GREK",
+    "IYZ"
+   ]
+  },
+  "chains": {
+   "BIL": [
+    "BIL"
+   ],
+   "IVV": [
+    "SPY",
+    "IVV",
+    "IWB",
+    "IWV",
+    "VTI",
+    "ITOT",
+    "VV",
+    "SCHB",
+    "SCHX",
+    "VOO"
+   ],
+   "VEA": [
+    "EFA",
+    "EFV",
+    "VEU",
+    "VEA",
+    "ACWX",
+    "SCHF",
+    "VXUS"
+   ],
+   "VWO": [
+    "EEM",
+    "VWO",
+    "SCHE"
+   ],
+   "AGG": [
+    "AGG"
+   ],
+   "TLT": [
+    "TLT"
+   ],
+   "TIP": [
+    "TIP"
+   ],
+   "VCIT": [
+    "VCIT"
+   ],
+   "JNK": [
+    "HYG",
+    "JNK"
+   ],
+   "VNQ": [
+    "IYR",
+    "ICF",
+    "RWR",
+    "VNQ"
+   ],
+   "DBC": [
+    "DBC"
+   ],
+   "IAU": [
+    "GLD",
+    "IAU"
+   ],
+   "IJR": [
+    "IJR",
+    "IWM",
+    "IJT",
+    "IWO"
+   ],
+   "QQQ": [
+    "QQQ"
+   ],
+   "EMB": [
+    "EMB"
+   ],
+   "BKLN": [
+    "BKLN"
+   ],
+   "PFF": [
+    "PFF"
+   ],
+   "FXE": [
+    "FXE"
+   ],
+   "IDV": [
+    "IDV"
+   ],
+   "CWB": [
+    "CWB"
+   ],
+   "SCZ": [
+    "SCZ"
+   ],
+   "RWX": [
+    "RWX"
+   ],
+   "BWX": [
+    "BWX"
+   ],
+   "FTA": [
+    "FTA"
+   ],
+   "EMLC": [
+    "EMLC"
+   ],
+   "XLE": [
+    "XLE",
+    "IYE",
+    "IXC",
+    "VDE"
+   ],
+   "EWZ": [
+    "EWZ"
+   ],
+   "GDX": [
+    "GDX"
+   ],
+   "FXI": [
+    "FXI"
+   ],
+   "XLV": [
+    "XLV",
+    "IYH",
+    "VHT"
+   ],
+   "XOP": [
+    "XOP"
+   ],
+   "XLU": [
+    "XLU",
+    "IDU",
+    "VPU"
+   ],
+   "IBB": [
+    "IBB"
+   ],
+   "EWJ": [
+    "EWJ"
+   ],
+   "XLP": [
+    "XLP",
+    "VDC"
+   ],
+   "XLB": [
+    "XLB",
+    "IYM",
+    "VAW"
+   ],
+   "USO": [
+    "USO"
+   ],
+   "XRT": [
+    "XRT"
+   ],
+   "UNG": [
+    "UNG"
+   ],
+   "EWY": [
+    "EWY"
+   ],
+   "EWW": [
+    "EWW"
+   ],
+   "SMH": [
+    "SMH",
+    "SOXX"
+   ],
+   "XHB": [
+    "XHB"
+   ],
+   "EPI": [
+    "EPI",
+    "IMVP"
+   ],
+   "KRE": [
+    "KRE"
+   ],
+   "EWG": [
+    "EWG"
+   ],
+   "SLV": [
+    "SLV"
+   ],
+   "EWT": [
+    "EWT"
+   ],
+   "XME": [
+    "XME"
+   ],
+   "AMLP": [
+    "AMLP"
+   ],
+   "IYT": [
+    "IYT"
+   ],
+   "XBI": [
+    "XBI"
+   ],
+   "HEDJ": [
+    "HEDJ"
+   ],
+   "EWH": [
+    "EWH"
+   ],
+   "EWA": [
+    "EWA"
+   ],
+   "EWP": [
+    "EWP"
+   ],
+   "EWC": [
+    "EWC"
+   ],
+   "HYS": [
+    "HYS"
+   ],
+   "EZA": [
+    "EZA"
+   ],
+   "EWM": [
+    "EWM"
+   ],
+   "EIDO": [
+    "EIDO"
+   ],
+   "THD": [
+    "THD"
+   ],
+   "TUR": [
+    "TUR"
+   ],
+   "FDN": [
+    "FDN"
+   ],
+   "EWS": [
+    "EWS"
+   ],
+   "FXG": [
+    "FXG"
+   ],
+   "MOO": [
+    "MOO"
+   ],
+   "REM": [
+    "REM"
+   ],
+   "DBA": [
+    "DBA"
+   ],
+   "ECH": [
+    "ECH"
+   ],
+   "FXY": [
+    "FXY"
+   ],
+   "EFAV": [
+    "EFAV"
+   ],
+   "EPHE": [
+    "EPHE"
+   ],
+   "XPH": [
+    "XPH"
+   ],
+   "GLIN": [
+    "GLIN"
+   ],
+   "FEP": [
+    "FEP"
+   ],
+   "EWD": [
+    "EWD"
+   ],
+   "VNM": [
+    "VNM"
+   ],
+   "FXC": [
+    "FXC"
+   ],
+   "EPOL": [
+    "EPOL"
+   ],
+   "DBEF": [
+    "DBEF"
+   ],
+   "GREK": [
+    "GREK"
+   ],
+   "IYZ": [
+    "IYZ"
+   ]
+  }
+ },
+ {
+  "as_of": "2015-12-31",
+  "cash": "BIL",
+  "eligible": 269,
+  "clusters": 184,
+  "core": [
+   "BIL",
+   "IVV",
+   "VEA",
+   "VWO",
+   "AGG",
+   "TLT",
+   "TIP",
+   "JNK",
+   "VNQ",
+   "DBC",
+   "IAU"
+  ],
+  "core_classes": [
+   "cash",
+   "us_equity",
+   "intl_equity",
+   "em_equity",
+   "us_bond_core",
+   "us_treasury_long",
+   "tips",
+   "hy_credit",
+   "real_estate",
+   "commodities",
+   "gold"
+  ],
+  "extended": 14,
+  "granular": 54,
+  "lists": {
+   "core": [
+    "BIL",
+    "IVV",
+    "VEA",
+    "VWO",
+    "AGG",
+    "TLT",
+    "TIP",
+    "JNK",
+    "VNQ",
+    "DBC",
+    "IAU"
+   ],
+   "extended": [
+    "VB",
+    "EMB",
+    "FXE",
+    "BKLN",
+    "SCZ",
+    "CWB",
+    "IDV",
+    "RWX",
+    "BOND",
+    "PGX",
+    "BWX",
+    "VCLT",
+    "EMLC",
+    "QAI"
+   ],
+   "granular": [
+    "XLE",
+    "XLV",
+    "MCHI",
+    "GDX",
+    "IBB",
+    "XLU",
+    "EWJ",
+    "EWZ",
+    "XOP",
+    "XLP",
+    "USO",
+    "FEZ",
+    "XBI",
+    "XLB",
+    "HEDJ",
+    "KRE",
+    "SOXX",
+    "XRT",
+    "EWY",
+    "EWW",
+    "XHB",
+    "AMLP",
+    "EWT",
+    "EPI",
+    "SLV",
+    "EWH",
+    "UNG",
+    "EWC",
+    "XME",
+    "EWA",
+    "IYT",
+    "EWP",
+    "FDN",
+    "EZA",
+    "EWL",
+    "EWM",
+    "FXG",
+    "EIDO",
+    "EWS",
+    "TUR",
+    "IHF",
+    "THD",
+    "EPHE",
+    "XPH",
+    "ECH",
+    "REM",
+    "IHI",
+    "DBA",
+    "FXY",
+    "ITA",
+    "EWD",
+    "VNM",
+    "MOO",
+    "GREK"
+   ]
+  },
+  "chains": {
+   "BIL": [
+    "BIL"
+   ],
+   "IVV": [
+    "SPY",
+    "IVV",
+    "IWB",
+    "IWV",
+    "OEF",
+    "VTI",
+    "ITOT",
+    "VV",
+    "SCHB",
+    "SCHX",
+    "VOO"
+   ],
+   "VEA": [
+    "EFA",
+    "EFV",
+    "VEA",
+    "SCHF",
+    "IEFA"
+   ],
+   "VWO": [
+    "EEM",
+    "VWO",
+    "SCHE",
+    "IEMG"
+   ],
+   "AGG": [
+    "AGG",
+    "BND"
+   ],
+   "TLT": [
+    "TLT"
+   ],
+   "TIP": [
+    "TIP"
+   ],
+   "JNK": [
+    "HYG",
+    "JNK"
+   ],
+   "VNQ": [
+    "IYR",
+    "ICF",
+    "RWR",
+    "VNQ",
+    "SCHH"
+   ],
+   "DBC": [
+    "DBC"
+   ],
+   "IAU": [
+    "GLD",
+    "IAU"
+   ],
+   "VB": [
+    "IWM",
+    "VXF",
+    "VB",
+    "VBK",
+    "SCHA"
+   ],
+   "EMB": [
+    "EMB"
+   ],
+   "FXE": [
+    "FXE"
+   ],
+   "BKLN": [
+    "BKLN"
+   ],
+   "SCZ": [
+    "SCZ"
+   ],
+   "CWB": [
+    "CWB"
+   ],
+   "IDV": [
+    "IDV"
+   ],
+   "RWX": [
+    "RWX"
+   ],
+   "BOND": [
+    "BOND"
+   ],
+   "PGX": [
+    "PGX"
+   ],
+   "BWX": [
+    "BWX"
+   ],
+   "VCLT": [
+    "VCLT"
+   ],
+   "EMLC": [
+    "EMLC"
+   ],
+   "QAI": [
+    "QAI"
+   ],
+   "XLE": [
+    "XLE",
+    "IYE",
+    "IGE",
+    "VDE"
+   ],
+   "XLV": [
+    "XLV",
+    "IYH",
+    "VHT"
+   ],
+   "MCHI": [
+    "FXI",
+    "MCHI"
+   ],
+   "GDX": [
+    "GDX"
+   ],
+   "IBB": [
+    "BBH",
+    "IBB"
+   ],
+   "XLU": [
+    "XLU",
+    "IDU",
+    "VPU"
+   ],
+   "EWJ": [
+    "EWJ"
+   ],
+   "EWZ": [
+    "EWZ"
+   ],
+   "XOP": [
+    "XOP"
+   ],
+   "XLP": [
+    "XLP",
+    "VDC"
+   ],
+   "USO": [
+    "USO"
+   ],
+   "FEZ": [
+    "EWQ",
+    "EZU",
+    "FEZ"
+   ],
+   "XBI": [
+    "XBI"
+   ],
+   "XLB": [
+    "XLB",
+    "IYM",
+    "VAW"
+   ],
+   "HEDJ": [
+    "HEDJ"
+   ],
+   "KRE": [
+    "KBE",
+    "KRE"
+   ],
+   "SOXX": [
+    "SMH",
+    "SOXX"
+   ],
+   "XRT": [
+    "XRT"
+   ],
+   "EWY": [
+    "EWY"
+   ],
+   "EWW": [
+    "EWW"
+   ],
+   "XHB": [
+    "XHB"
+   ],
+   "AMLP": [
+    "AMLP"
+   ],
+   "EWT": [
+    "EWT"
+   ],
+   "EPI": [
+    "EPI",
+    "IMVP"
+   ],
+   "SLV": [
+    "SLV"
+   ],
+   "EWH": [
+    "EWH"
+   ],
+   "UNG": [
+    "UNG"
+   ],
+   "EWC": [
+    "EWC"
+   ],
+   "XME": [
+    "XME"
+   ],
+   "EWA": [
+    "EWA"
+   ],
+   "IYT": [
+    "IYT"
+   ],
+   "EWP": [
+    "EWP"
+   ],
+   "FDN": [
+    "FDN"
+   ],
+   "EZA": [
+    "EZA"
+   ],
+   "EWL": [
+    "EWL"
+   ],
+   "EWM": [
+    "EWM"
+   ],
+   "FXG": [
+    "FXG"
+   ],
+   "EIDO": [
+    "EIDO"
+   ],
+   "EWS": [
+    "EWS"
+   ],
+   "TUR": [
+    "TUR"
+   ],
+   "IHF": [
+    "IHF"
+   ],
+   "THD": [
+    "THD"
+   ],
+   "EPHE": [
+    "EPHE"
+   ],
+   "XPH": [
+    "XPH"
+   ],
+   "ECH": [
+    "ECH"
+   ],
+   "REM": [
+    "REM"
+   ],
+   "IHI": [
+    "IHI"
+   ],
+   "DBA": [
+    "DBA"
+   ],
+   "FXY": [
+    "FXY"
+   ],
+   "ITA": [
+    "ITA"
+   ],
+   "EWD": [
+    "EWD"
+   ],
+   "VNM": [
+    "VNM"
+   ],
+   "MOO": [
+    "MOO"
+   ],
+   "GREK": [
+    "GREK"
+   ]
+  }
+ },
+ {
+  "as_of": "2016-12-30",
+  "cash": "BIL",
+  "eligible": 290,
+  "clusters": 197,
+  "core": [
+   "BIL",
+   "IVV",
+   "VEA",
+   "VWO",
+   "AGG",
+   "TLT",
+   "TIP",
+   "VCIT",
+   "JNK",
+   "VNQ",
+   "DBC",
+   "IAU"
+  ],
+  "core_classes": [
+   "cash",
+   "us_equity",
+   "intl_equity",
+   "em_equity",
+   "us_bond_core",
+   "us_treasury_long",
+   "tips",
+   "ig_credit",
+   "hy_credit",
+   "real_estate",
+   "commodities",
+   "gold"
+  ],
+  "extended": 14,
+  "granular": 62,
+  "lists": {
+   "core": [
+    "BIL",
+    "IVV",
+    "VEA",
+    "VWO",
+    "AGG",
+    "TLT",
+    "TIP",
+    "VCIT",
+    "JNK",
+    "VNQ",
+    "DBC",
+    "IAU"
+   ],
+   "extended": [
+    "IJR",
+    "EMB",
+    "IWO",
+    "BKLN",
+    "FXE",
+    "PGX",
+    "BNDX",
+    "SCZ",
+    "CWB",
+    "RWX",
+    "EMLC",
+    "BWX",
+    "BOND",
+    "IGLB"
+   ],
+   "granular": [
+    "GDX",
+    "XLF",
+    "XLE",
+    "XLU",
+    "MCHI",
+    "XLP",
+    "EWZ",
+    "XLV",
+    "XOP",
+    "IBB",
+    "USO",
+    "KRE",
+    "XBI",
+    "EWJ",
+    "DXJ",
+    "XLB",
+    "SOXX",
+    "EWW",
+    "XRT",
+    "SLV",
+    "INDA",
+    "XME",
+    "EWY",
+    "HEDJ",
+    "EWT",
+    "AMLP",
+    "ITB",
+    "UNG",
+    "EWH",
+    "EWC",
+    "IYT",
+    "EWA",
+    "FDN",
+    "EZA",
+    "EWP",
+    "EIDO",
+    "EWL",
+    "EWI",
+    "ASHR",
+    "IYZ",
+    "FXY",
+    "THD",
+    "IHI",
+    "REM",
+    "EWM",
+    "FXG",
+    "TUR",
+    "FXB",
+    "EWS",
+    "ECH",
+    "FPE",
+    "EPHE",
+    "ITA",
+    "DBA",
+    "FDL",
+    "XES",
+    "HYLS",
+    "EMLP",
+    "EWD",
+    "SRLN",
+    "IHF",
+    "PPLT"
+   ]
+  },
+  "chains": {
+   "BIL": [
+    "BIL"
+   ],
+   "IVV": [
+    "SPY",
+    "IVV",
+    "IWB",
+    "IWV",
+    "OEF",
+    "VTI",
+    "ITOT",
+    "VV",
+    "SCHB",
+    "SCHX",
+    "VOO",
+    "QUAL"
+   ],
+   "VEA": [
+    "EFA",
+    "EFV",
+    "VEA",
+    "SCHF",
+    "IEFA"
+   ],
+   "VWO": [
+    "EEM",
+    "VWO",
+    "SCHE",
+    "IEMG"
+   ],
+   "AGG": [
+    "AGG",
+    "BND"
+   ],
+   "TLT": [
+    "TLT",
+    "SPTL",
+    "VGLT"
+   ],
+   "TIP": [
+    "TIP",
+    "SCHP"
+   ],
+   "VCIT": [
+    "VCIT"
+   ],
+   "JNK": [
+    "HYG",
+    "JNK"
+   ],
+   "VNQ": [
+    "IYR",
+    "ICF",
+    "RWR",
+    "VNQ",
+    "SCHH"
+   ],
+   "DBC": [
+    "DBC"
+   ],
+   "IAU": [
+    "GLD",
+    "IAU"
+   ],
+   "IJR": [
+    "IJR",
+    "IWM",
+    "IJT",
+    "SCHA"
+   ],
+   "EMB": [
+    "EMB"
+   ],
+   "IWO": [
+    "IWO"
+   ],
+   "BKLN": [
+    "BKLN"
+   ],
+   "FXE": [
+    "FXE"
+   ],
+   "PGX": [
+    "PGX"
+   ],
+   "BNDX": [
+    "BNDX"
+   ],
+   "SCZ": [
+    "SCZ"
+   ],
+   "CWB": [
+    "CWB"
+   ],
+   "RWX": [
+    "RWX"
+   ],
+   "EMLC": [
+    "EMLC"
+   ],
+   "BWX": [
+    "BWX"
+   ],
+   "BOND": [
+    "BOND"
+   ],
+   "IGLB": [
+    "IGLB"
+   ],
+   "GDX": [
+    "GDX"
+   ],
+   "XLF": [
+    "XLF",
+    "IYF",
+    "VFH"
+   ],
+   "XLE": [
+    "XLE",
+    "IYE",
+    "IGE",
+    "VDE"
+   ],
+   "XLU": [
+    "XLU",
+    "IDU",
+    "VPU"
+   ],
+   "MCHI": [
+    "FXI",
+    "MCHI"
+   ],
+   "XLP": [
+    "XLP",
+    "VDC"
+   ],
+   "EWZ": [
+    "EWZ"
+   ],
+   "XLV": [
+    "XLV",
+    "IYH",
+    "VHT"
+   ],
+   "XOP": [
+    "XOP"
+   ],
+   "IBB": [
+    "BBH",
+    "IBB"
+   ],
+   "USO": [
+    "USO"
+   ],
+   "KRE": [
+    "KBE",
+    "IAT",
+    "KRE"
+   ],
+   "XBI": [
+    "XBI"
+   ],
+   "EWJ": [
+    "EWJ"
+   ],
+   "DXJ": [
+    "DXJ",
+    "DBJP"
+   ],
+   "XLB": [
+    "XLB",
+    "IYM",
+    "VAW"
+   ],
+   "SOXX": [
+    "SMH",
+    "SOXX"
+   ],
+   "EWW": [
+    "EWW"
+   ],
+   "XRT": [
+    "XRT"
+   ],
+   "SLV": [
+    "SLV"
+   ],
+   "INDA": [
+    "EPI",
+    "IMVP",
+    "INDA"
+   ],
+   "XME": [
+    "XME"
+   ],
+   "EWY": [
+    "EWY"
+   ],
+   "HEDJ": [
+    "HEDJ"
+   ],
+   "EWT": [
+    "EWT"
+   ],
+   "AMLP": [
+    "AMLP"
+   ],
+   "ITB": [
+    "ITB"
+   ],
+   "UNG": [
+    "UNG"
+   ],
+   "EWH": [
+    "EWH"
+   ],
+   "EWC": [
+    "EWC"
+   ],
+   "IYT": [
+    "IYT"
+   ],
+   "EWA": [
+    "EWA"
+   ],
+   "FDN": [
+    "FDN"
+   ],
+   "EZA": [
+    "EZA"
+   ],
+   "EWP": [
+    "EWP"
+   ],
+   "EIDO": [
+    "EIDO"
+   ],
+   "EWL": [
+    "EWL"
+   ],
+   "EWI": [
+    "EWI"
+   ],
+   "ASHR": [
+    "ASHR"
+   ],
+   "IYZ": [
+    "IYZ"
+   ],
+   "FXY": [
+    "FXY"
+   ],
+   "THD": [
+    "THD"
+   ],
+   "IHI": [
+    "IHI"
+   ],
+   "REM": [
+    "REM"
+   ],
+   "EWM": [
+    "EWM"
+   ],
+   "FXG": [
+    "FXG"
+   ],
+   "TUR": [
+    "TUR"
+   ],
+   "FXB": [
+    "FXB"
+   ],
+   "EWS": [
+    "EWS"
+   ],
+   "ECH": [
+    "ECH"
+   ],
+   "FPE": [
+    "FPE"
+   ],
+   "EPHE": [
+    "EPHE"
+   ],
+   "ITA": [
+    "ITA"
+   ],
+   "DBA": [
+    "DBA"
+   ],
+   "FDL": [
+    "FDL"
+   ],
+   "XES": [
+    "XES"
+   ],
+   "HYLS": [
+    "HYLS"
+   ],
+   "EMLP": [
+    "EMLP"
+   ],
+   "EWD": [
+    "EWD"
+   ],
+   "SRLN": [
+    "SRLN"
+   ],
+   "IHF": [
+    "IHF"
+   ],
+   "PPLT": [
+    "PPLT"
+   ]
+  }
+ },
+ {
+  "as_of": "2017-12-29",
+  "cash": "SHV",
+  "eligible": 289,
+  "clusters": 193,
+  "core": [
+   "SHV",
+   "IVV",
+   "VEA",
+   "VWO",
+   "AGG",
+   "TLT",
+   "TIP",
+   "VCIT",
+   "JNK",
+   "VNQ",
+   "DBC",
+   "IAU"
+  ],
+  "core_classes": [
+   "cash",
+   "us_equity",
+   "intl_equity",
+   "em_equity",
+   "us_bond_core",
+   "us_treasury_long",
+   "tips",
+   "ig_credit",
+   "hy_credit",
+   "real_estate",
+   "commodities",
+   "gold"
+  ],
+  "extended": 14,
+  "granular": 65,
+  "lists": {
+   "core": [
+    "SHV",
+    "IVV",
+    "VEA",
+    "VWO",
+    "AGG",
+    "TLT",
+    "TIP",
+    "VCIT",
+    "JNK",
+    "VNQ",
+    "DBC",
+    "IAU"
+   ],
+   "extended": [
+    "QQQ",
+    "IWM",
+    "EMB",
+    "PFF",
+    "FXE",
+    "SCZ",
+    "BNDX",
+    "CWB",
+    "EMLC",
+    "RWX",
+    "VCLT",
+    "SRLN",
+    "BWX",
+    "BOND"
+   ],
+   "granular": [
+    "XLF",
+    "XLE",
+    "GDX",
+    "EWZ",
+    "MCHI",
+    "XLU",
+    "XLV",
+    "XLI",
+    "XLP",
+    "XOP",
+    "KRE",
+    "SOXX",
+    "EWJ",
+    "XBI",
+    "XLB",
+    "USO",
+    "XRT",
+    "DXJ",
+    "EWY",
+    "OIH",
+    "INDA",
+    "AMLP",
+    "EWW",
+    "SLV",
+    "EWT",
+    "HEDJ",
+    "ITB",
+    "XME",
+    "EWH",
+    "BKLN",
+    "EWC",
+    "UNG",
+    "ITA",
+    "EWA",
+    "IYT",
+    "EWP",
+    "KWEB",
+    "EZA",
+    "EUFN",
+    "EWL",
+    "ASHR",
+    "FPE",
+    "ECH",
+    "IGV",
+    "EWM",
+    "THD",
+    "DBA",
+    "IHI",
+    "EIDO",
+    "EWS",
+    "TUR",
+    "IYZ",
+    "EMLP",
+    "REM",
+    "ANGL",
+    "KIE",
+    "VRP",
+    "EWD",
+    "FXB",
+    "HACK",
+    "FXY",
+    "EPHE",
+    "EPOL",
+    "LMBS",
+    "FV"
+   ]
+  },
+  "chains": {
+   "SHV": [
+    "SHV"
+   ],
+   "IVV": [
+    "SPY",
+    "IVV",
+    "IWB",
+    "IWV",
+    "OEF",
+    "VTI",
+    "ITOT",
+    "VV",
+    "SCHB",
+    "SCHX",
+    "VOO"
+   ],
+   "VEA": [
+    "EFA",
+    "VEU",
+    "VEA",
+    "ACWX",
+    "SCHF",
+    "VXUS",
+    "IEFA",
+    "IXUS"
+   ],
+   "VWO": [
+    "EEM",
+    "VWO",
+    "SCHE",
+    "IEMG"
+   ],
+   "AGG": [
+    "AGG",
+    "BND"
+   ],
+   "TLT": [
+    "TLT"
+   ],
+   "TIP": [
+    "TIP",
+    "SCHP"
+   ],
+   "VCIT": [
+    "VCIT"
+   ],
+   "JNK": [
+    "HYG",
+    "JNK"
+   ],
+   "VNQ": [
+    "IYR",
+    "ICF",
+    "RWR",
+    "VNQ",
+    "SCHH"
+   ],
+   "DBC": [
+    "DBC"
+   ],
+   "IAU": [
+    "GLD",
+    "IAU"
+   ],
+   "QQQ": [
+    "QQQ",
+    "ONEQ"
+   ],
+   "IWM": [
+    "IWM",
+    "SCHA",
+    "VTWO"
+   ],
+   "EMB": [
+    "EMB"
+   ],
+   "PFF": [
+    "PFF"
+   ],
+   "FXE": [
+    "FXE"
+   ],
+   "SCZ": [
+    "SCZ"
+   ],
+   "BNDX": [
+    "BNDX"
+   ],
+   "CWB": [
+    "CWB"
+   ],
+   "EMLC": [
+    "EMLC"
+   ],
+   "RWX": [
+    "RWX"
+   ],
+   "VCLT": [
+    "VCLT"
+   ],
+   "SRLN": [
+    "SRLN"
+   ],
+   "BWX": [
+    "BWX"
+   ],
+   "BOND": [
+    "BOND"
+   ],
+   "XLF": [
+    "XLF",
+    "IYF",
+    "VFH",
+    "FNCL"
+   ],
+   "XLE": [
+    "XLE",
+    "IYE",
+    "VDE"
+   ],
+   "GDX": [
+    "GDX",
+    "RING"
+   ],
+   "EWZ": [
+    "EWZ"
+   ],
+   "MCHI": [
+    "FXI",
+    "GXC",
+    "MCHI"
+   ],
+   "XLU": [
+    "XLU",
+    "VPU"
+   ],
+   "XLV": [
+    "XLV",
+    "IYH",
+    "VHT"
+   ],
+   "XLI": [
+    "XLI",
+    "VIS"
+   ],
+   "XLP": [
+    "XLP",
+    "VDC"
+   ],
+   "XOP": [
+    "XOP"
+   ],
+   "KRE": [
+    "KBE",
+    "KRE"
+   ],
+   "SOXX": [
+    "SMH",
+    "SOXX"
+   ],
+   "EWJ": [
+    "EWJ"
+   ],
+   "XBI": [
+    "XBI"
+   ],
+   "XLB": [
+    "XLB",
+    "IYM",
+    "VAW"
+   ],
+   "USO": [
+    "USO"
+   ],
+   "XRT": [
+    "XRT"
+   ],
+   "DXJ": [
+    "DXJ",
+    "DBJP",
+    "HEWJ"
+   ],
+   "EWY": [
+    "EWY"
+   ],
+   "OIH": [
+    "OIH"
+   ],
+   "INDA": [
+    "EPI",
+    "INDA"
+   ],
+   "AMLP": [
+    "AMLP"
+   ],
+   "EWW": [
+    "EWW"
+   ],
+   "SLV": [
+    "SLV"
+   ],
+   "EWT": [
+    "EWT"
+   ],
+   "HEDJ": [
+    "HEDJ",
+    "HEZU"
+   ],
+   "ITB": [
+    "ITB"
+   ],
+   "XME": [
+    "XME"
+   ],
+   "EWH": [
+    "EWH"
+   ],
+   "BKLN": [
+    "BKLN"
+   ],
+   "EWC": [
+    "EWC"
+   ],
+   "UNG": [
+    "UNG"
+   ],
+   "ITA": [
+    "ITA",
+    "XAR"
+   ],
+   "EWA": [
+    "EWA"
+   ],
+   "IYT": [
+    "IYT"
+   ],
+   "EWP": [
+    "EWP"
+   ],
+   "KWEB": [
+    "KWEB"
+   ],
+   "EZA": [
+    "EZA"
+   ],
+   "EUFN": [
+    "EUFN"
+   ],
+   "EWL": [
+    "EWL"
+   ],
+   "ASHR": [
+    "ASHR"
+   ],
+   "FPE": [
+    "FPE"
+   ],
+   "ECH": [
+    "ECH"
+   ],
+   "IGV": [
+    "IGV"
+   ],
+   "EWM": [
+    "EWM"
+   ],
+   "THD": [
+    "THD"
+   ],
+   "DBA": [
+    "DBA"
+   ],
+   "IHI": [
+    "IHI"
+   ],
+   "EIDO": [
+    "EIDO"
+   ],
+   "EWS": [
+    "EWS"
+   ],
+   "TUR": [
+    "TUR"
+   ],
+   "IYZ": [
+    "IYZ"
+   ],
+   "EMLP": [
+    "EMLP"
+   ],
+   "REM": [
+    "REM"
+   ],
+   "ANGL": [
+    "ANGL"
+   ],
+   "KIE": [
+    "KIE"
+   ],
+   "VRP": [
+    "VRP"
+   ],
+   "EWD": [
+    "EWD"
+   ],
+   "FXB": [
+    "FXB"
+   ],
+   "HACK": [
+    "HACK"
+   ],
+   "FXY": [
+    "FXY"
+   ],
+   "EPHE": [
+    "EPHE"
+   ],
+   "EPOL": [
+    "EPOL"
+   ],
+   "LMBS": [
+    "LMBS"
+   ],
+   "FV": [
+    "FV"
+   ]
+  }
+ },
+ {
+  "as_of": "2018-12-31",
+  "cash": "BIL",
+  "eligible": 375,
+  "clusters": 229,
+  "core": [
+   "BIL",
+   "IVV",
+   "VEA",
+   "VWO",
+   "AGG",
+   "TLT",
+   "TIP",
+   "JNK",
+   "SCHH",
+   "DBC",
+   "IAU"
+  ],
+  "core_classes": [
+   "cash",
+   "us_equity",
+   "intl_equity",
+   "em_equity",
+   "us_bond_core",
+   "us_treasury_long",
+   "tips",
+   "hy_credit",
+   "real_estate",
+   "commodities",
+   "gold"
+  ],
+  "extended": 12,
+  "granular": 66,
+  "lists": {
+   "core": [
+    "BIL",
+    "IVV",
+    "VEA",
+    "VWO",
+    "AGG",
+    "TLT",
+    "TIP",
+    "JNK",
+    "SCHH",
+    "DBC",
+    "IAU"
+   ],
+   "extended": [
+    "QQQ",
+    "VB",
+    "EMB",
+    "PFF",
+    "EMLC",
+    "CWB",
+    "BNDX",
+    "SRLN",
+    "FXE",
+    "RWX",
+    "VCLT",
+    "BWX"
+   ],
+   "granular": [
+    "XLF",
+    "XLE",
+    "EWZ",
+    "XLU",
+    "GDX",
+    "XLP",
+    "XLV",
+    "SOXX",
+    "XOP",
+    "EWJ",
+    "XBI",
+    "XLB",
+    "USO",
+    "XRT",
+    "INDA",
+    "EWY",
+    "EWT",
+    "EWW",
+    "OIH",
+    "AMLP",
+    "BKLN",
+    "DXJ",
+    "EWH",
+    "XHB",
+    "SLV",
+    "UNG",
+    "KWEB",
+    "XME",
+    "EWC",
+    "IGV",
+    "HEDJ",
+    "ITA",
+    "ASHR",
+    "EWA",
+    "IYT",
+    "EZA",
+    "EIDO",
+    "EWM",
+    "EUFN",
+    "TUR",
+    "MJ",
+    "THD",
+    "ECH",
+    "EWI",
+    "FPE",
+    "ARKK",
+    "VOX",
+    "EWS",
+    "LMBS",
+    "IHF",
+    "EMLP",
+    "HACK",
+    "RODM",
+    "RDIV",
+    "EPOL",
+    "REM",
+    "XHE",
+    "FFTY",
+    "VRP",
+    "EPHE",
+    "FXY",
+    "DBA",
+    "EWD",
+    "PTLC",
+    "ANGL",
+    "XSLV"
+   ]
+  },
+  "chains": {
+   "BIL": [
+    "BIL"
+   ],
+   "IVV": [
+    "SPY",
+    "IVV",
+    "IWB",
+    "IWV",
+    "SPTM",
+    "OEF",
+    "VTI",
+    "ITOT",
+    "VV",
+    "SPYM",
+    "DSI",
+    "SCHB",
+    "SCHX",
+    "VOO",
+    "DGRW",
+    "QUAL",
+    "GSLC"
+   ],
+   "VEA": [
+    "EFA",
+    "CWI",
+    "VEU",
+    "SPDW",
+    "VEA",
+    "ACWX",
+    "SCHF",
+    "VXUS",
+    "IEFA",
+    "IXUS"
+   ],
+   "VWO": [
+    "EEM",
+    "VWO",
+    "SPEM",
+    "SCHE",
+    "IEMG"
+   ],
+   "AGG": [
+    "AGG",
+    "BND",
+    "SCHZ"
+   ],
+   "TLT": [
+    "TLT",
+    "SPTL",
+    "VGLT"
+   ],
+   "TIP": [
+    "TIP",
+    "SPIP",
+    "SCHP"
+   ],
+   "JNK": [
+    "HYG",
+    "JNK"
+   ],
+   "SCHH": [
+    "IYR",
+    "ICF",
+    "RWR",
+    "VNQ",
+    "USRT",
+    "SCHH",
+    "XLRE"
+   ],
+   "DBC": [
+    "DBC",
+    "GSG",
+    "PDBC"
+   ],
+   "IAU": [
+    "GLD",
+    "IAU"
+   ],
+   "QQQ": [
+    "QQQ",
+    "IGM",
+    "ONEQ"
+   ],
+   "VB": [
+    "IWM",
+    "VXF",
+    "VB",
+    "PRFZ",
+    "SCHA",
+    "VTWO",
+    "SPSM"
+   ],
+   "EMB": [
+    "PCY",
+    "EMB"
+   ],
+   "PFF": [
+    "PFF"
+   ],
+   "EMLC": [
+    "EMLC"
+   ],
+   "CWB": [
+    "CWB"
+   ],
+   "BNDX": [
+    "BNDX"
+   ],
+   "SRLN": [
+    "SRLN"
+   ],
+   "FXE": [
+    "FXE"
+   ],
+   "RWX": [
+    "RWX"
+   ],
+   "VCLT": [
+    "VCLT"
+   ],
+   "BWX": [
+    "BWX"
+   ],
+   "XLF": [
+    "XLF",
+    "IYG",
+    "VFH",
+    "FNCL"
+   ],
+   "XLE": [
+    "XLE",
+    "IYE",
+    "IXC",
+    "VDE"
+   ],
+   "EWZ": [
+    "EWZ"
+   ],
+   "XLU": [
+    "XLU",
+    "IDU",
+    "VPU"
+   ],
+   "GDX": [
+    "GDX"
+   ],
+   "XLP": [
+    "XLP",
+    "VDC"
+   ],
+   "XLV": [
+    "XLV",
+    "IYH",
+    "VHT",
+    "FHLC"
+   ],
+   "SOXX": [
+    "SMH",
+    "SOXX"
+   ],
+   "XOP": [
+    "IEO",
+    "XOP"
+   ],
+   "EWJ": [
+    "EWJ"
+   ],
+   "XBI": [
+    "XBI"
+   ],
+   "XLB": [
+    "XLB",
+    "IYM",
+    "VAW"
+   ],
+   "USO": [
+    "USO",
+    "DBO"
+   ],
+   "XRT": [
+    "XRT"
+   ],
+   "INDA": [
+    "EPI",
+    "INDA"
+   ],
+   "EWY": [
+    "EWY"
+   ],
+   "EWT": [
+    "EWT"
+   ],
+   "EWW": [
+    "EWW"
+   ],
+   "OIH": [
+    "OIH",
+    "XES"
+   ],
+   "AMLP": [
+    "AMLP"
+   ],
+   "BKLN": [
+    "BKLN"
+   ],
+   "DXJ": [
+    "DXJ",
+    "DBJP",
+    "HEWJ"
+   ],
+   "EWH": [
+    "EWH"
+   ],
+   "XHB": [
+    "XHB"
+   ],
+   "SLV": [
+    "SLV"
+   ],
+   "UNG": [
+    "UNG"
+   ],
+   "KWEB": [
+    "KWEB"
+   ],
+   "XME": [
+    "XME"
+   ],
+   "EWC": [
+    "EWC"
+   ],
+   "IGV": [
+    "IGV"
+   ],
+   "HEDJ": [
+    "HEDJ",
+    "HEZU"
+   ],
+   "ITA": [
+    "ITA",
+    "XAR"
+   ],
+   "ASHR": [
+    "ASHR"
+   ],
+   "EWA": [
+    "EWA"
+   ],
+   "IYT": [
+    "IYT"
+   ],
+   "EZA": [
+    "EZA"
+   ],
+   "EIDO": [
+    "EIDO"
+   ],
+   "EWM": [
+    "EWM"
+   ],
+   "EUFN": [
+    "EUFN"
+   ],
+   "TUR": [
+    "TUR"
+   ],
+   "MJ": [
+    "MJ"
+   ],
+   "THD": [
+    "THD"
+   ],
+   "ECH": [
+    "ECH"
+   ],
+   "EWI": [
+    "EWI"
+   ],
+   "FPE": [
+    "FPE"
+   ],
+   "ARKK": [
+    "ARKK"
+   ],
+   "VOX": [
+    "VOX"
+   ],
+   "EWS": [
+    "EWS"
+   ],
+   "LMBS": [
+    "LMBS"
+   ],
+   "IHF": [
+    "IHF"
+   ],
+   "EMLP": [
+    "EMLP"
+   ],
+   "HACK": [
+    "HACK"
+   ],
+   "RODM": [
+    "RODM"
+   ],
+   "RDIV": [
+    "RDIV"
+   ],
+   "EPOL": [
+    "EPOL"
+   ],
+   "REM": [
+    "REM"
+   ],
+   "XHE": [
+    "XHE"
+   ],
+   "FFTY": [
+    "FFTY"
+   ],
+   "VRP": [
+    "VRP"
+   ],
+   "EPHE": [
+    "EPHE"
+   ],
+   "FXY": [
+    "FXY"
+   ],
+   "DBA": [
+    "DBA"
+   ],
+   "EWD": [
+    "EWD"
+   ],
+   "PTLC": [
+    "PTLC"
+   ],
+   "ANGL": [
+    "ANGL"
+   ],
+   "XSLV": [
+    "XSLV"
+   ]
+  }
+ },
+ {
+  "as_of": "2019-12-31",
+  "cash": "BIL",
+  "eligible": 364,
+  "clusters": 226,
+  "core": [
+   "BIL",
+   "IVV",
+   "VEA",
+   "VWO",
+   "AGG",
+   "TLT",
+   "TIP",
+   "JNK",
+   "XLRE",
+   "PDBC",
+   "IAU"
+  ],
+  "core_classes": [
+   "cash",
+   "us_equity",
+   "intl_equity",
+   "em_equity",
+   "us_bond_core",
+   "us_treasury_long",
+   "tips",
+   "hy_credit",
+   "real_estate",
+   "commodities",
+   "gold"
+  ],
+  "extended": 11,
+  "granular": 67,
+  "lists": {
+   "core": [
+    "BIL",
+    "IVV",
+    "VEA",
+    "VWO",
+    "AGG",
+    "TLT",
+    "TIP",
+    "JNK",
+    "XLRE",
+    "PDBC",
+    "IAU"
+   ],
+   "extended": [
+    "VB",
+    "EMB",
+    "PFF",
+    "BNDX",
+    "VCLT",
+    "EMLC",
+    "IWP",
+    "CWB",
+    "SRLN",
+    "FXE",
+    "RWX"
+   ],
+   "granular": [
+    "GDX",
+    "XLF",
+    "XLU",
+    "EWZ",
+    "XLE",
+    "XLV",
+    "XLP",
+    "XOP",
+    "SOXX",
+    "XLY",
+    "KRE",
+    "XBI",
+    "XLB",
+    "USO",
+    "SLV",
+    "XRT",
+    "EWY",
+    "AMLP",
+    "INDA",
+    "EWT",
+    "IGV",
+    "EWH",
+    "EWW",
+    "BKLN",
+    "ASHR",
+    "ITB",
+    "DXJ",
+    "UNG",
+    "XME",
+    "EWC",
+    "KWEB",
+    "EWA",
+    "ITA",
+    "IYT",
+    "EWL",
+    "HEZU",
+    "EWP",
+    "FPE",
+    "EWI",
+    "EZA",
+    "EIDO",
+    "PTLC",
+    "SPYD",
+    "KSA",
+    "THD",
+    "EWM",
+    "MJ",
+    "EWS",
+    "ECH",
+    "EWD",
+    "LGLV",
+    "EMLP",
+    "REM",
+    "TUR",
+    "ARKK",
+    "IGF",
+    "VOX",
+    "BOTZ",
+    "IAGG",
+    "PPLT",
+    "IHF",
+    "IYZ",
+    "FXB",
+    "EPHE",
+    "HACK",
+    "SDIV",
+    "FXY"
+   ]
+  },
+  "chains": {
+   "BIL": [
+    "BIL"
+   ],
+   "IVV": [
+    "SPY",
+    "IVV",
+    "IWB",
+    "IWV",
+    "SPTM",
+    "OEF",
+    "VTI",
+    "ITOT",
+    "VV",
+    "XLG",
+    "SPYM",
+    "MGC",
+    "SCHB",
+    "SCHX",
+    "VOO",
+    "GSLC"
+   ],
+   "VEA": [
+    "EFA",
+    "SPDW",
+    "VEA",
+    "SCHF",
+    "IEFA",
+    "GSIE",
+    "ESGD"
+   ],
+   "VWO": [
+    "EEM",
+    "VWO",
+    "SPEM",
+    "SCHE",
+    "IEMG"
+   ],
+   "AGG": [
+    "AGG",
+    "BND",
+    "SPAB",
+    "SCHZ"
+   ],
+   "TLT": [
+    "TLT",
+    "SPTL",
+    "VGLT"
+   ],
+   "TIP": [
+    "TIP",
+    "SCHP"
+   ],
+   "JNK": [
+    "HYG",
+    "JNK",
+    "HYLB"
+   ],
+   "XLRE": [
+    "IYR",
+    "ICF",
+    "VNQ",
+    "FREL",
+    "XLRE"
+   ],
+   "PDBC": [
+    "DBC",
+    "PDBC"
+   ],
+   "IAU": [
+    "GLD",
+    "IAU",
+    "SGOL"
+   ],
+   "VB": [
+    "IWM",
+    "VXF",
+    "VB",
+    "SCHA",
+    "VTWO",
+    "SPSM"
+   ],
+   "EMB": [
+    "PCY",
+    "EMB"
+   ],
+   "PFF": [
+    "PFF"
+   ],
+   "BNDX": [
+    "BNDX"
+   ],
+   "VCLT": [
+    "SPLB",
+    "VCLT",
+    "IGLB"
+   ],
+   "EMLC": [
+    "EMLC"
+   ],
+   "IWP": [
+    "IWP",
+    "RPG",
+    "VOT"
+   ],
+   "CWB": [
+    "CWB"
+   ],
+   "SRLN": [
+    "SRLN"
+   ],
+   "FXE": [
+    "FXE"
+   ],
+   "RWX": [
+    "RWX"
+   ],
+   "GDX": [
+    "GDX"
+   ],
+   "XLF": [
+    "XLF",
+    "IYG",
+    "VFH"
+   ],
+   "XLU": [
+    "XLU",
+    "IDU",
+    "VPU",
+    "FUTY"
+   ],
+   "EWZ": [
+    "EWZ"
+   ],
+   "XLE": [
+    "XLE",
+    "IYE",
+    "IXC",
+    "VDE"
+   ],
+   "XLV": [
+    "XLV",
+    "IYH",
+    "VHT",
+    "FHLC"
+   ],
+   "XLP": [
+    "XLP",
+    "VDC"
+   ],
+   "XOP": [
+    "XOP"
+   ],
+   "SOXX": [
+    "SMH",
+    "SOXX"
+   ],
+   "XLY": [
+    "XLY",
+    "VCR"
+   ],
+   "KRE": [
+    "KBE",
+    "IAT",
+    "KRE"
+   ],
+   "XBI": [
+    "XBI"
+   ],
+   "XLB": [
+    "XLB",
+    "VAW"
+   ],
+   "USO": [
+    "USO"
+   ],
+   "SLV": [
+    "SLV"
+   ],
+   "XRT": [
+    "XRT"
+   ],
+   "EWY": [
+    "EWY"
+   ],
+   "AMLP": [
+    "AMLP",
+    "MLPA"
+   ],
+   "INDA": [
+    "EPI",
+    "INDA"
+   ],
+   "EWT": [
+    "EWT"
+   ],
+   "IGV": [
+    "IGV"
+   ],
+   "EWH": [
+    "EWH"
+   ],
+   "EWW": [
+    "EWW"
+   ],
+   "BKLN": [
+    "BKLN"
+   ],
+   "ASHR": [
+    "ASHR"
+   ],
+   "ITB": [
+    "ITB"
+   ],
+   "DXJ": [
+    "DXJ",
+    "HEWJ"
+   ],
+   "UNG": [
+    "UNG"
+   ],
+   "XME": [
+    "XME"
+   ],
+   "EWC": [
+    "EWC"
+   ],
+   "KWEB": [
+    "KWEB"
+   ],
+   "EWA": [
+    "EWA"
+   ],
+   "ITA": [
+    "ITA",
+    "XAR"
+   ],
+   "IYT": [
+    "IYT"
+   ],
+   "EWL": [
+    "EWL"
+   ],
+   "HEZU": [
+    "HEDJ",
+    "HEZU"
+   ],
+   "EWP": [
+    "EWP"
+   ],
+   "FPE": [
+    "FPE"
+   ],
+   "EWI": [
+    "EWI"
+   ],
+   "EZA": [
+    "EZA"
+   ],
+   "EIDO": [
+    "EIDO"
+   ],
+   "PTLC": [
+    "PTLC"
+   ],
+   "SPYD": [
+    "SPYD"
+   ],
+   "KSA": [
+    "KSA"
+   ],
+   "THD": [
+    "THD"
+   ],
+   "EWM": [
+    "EWM"
+   ],
+   "MJ": [
+    "MJ"
+   ],
+   "EWS": [
+    "EWS"
+   ],
+   "ECH": [
+    "ECH"
+   ],
+   "EWD": [
+    "EWD"
+   ],
+   "LGLV": [
+    "LGLV"
+   ],
+   "EMLP": [
+    "EMLP"
+   ],
+   "REM": [
+    "REM"
+   ],
+   "TUR": [
+    "TUR"
+   ],
+   "ARKK": [
+    "ARKK"
+   ],
+   "IGF": [
+    "IGF"
+   ],
+   "VOX": [
+    "VOX"
+   ],
+   "BOTZ": [
+    "BOTZ"
+   ],
+   "IAGG": [
+    "IAGG"
+   ],
+   "PPLT": [
+    "PPLT"
+   ],
+   "IHF": [
+    "IHF"
+   ],
+   "IYZ": [
+    "IYZ"
+   ],
+   "FXB": [
+    "FXB"
+   ],
+   "EPHE": [
+    "EPHE"
+   ],
+   "HACK": [
+    "HACK"
+   ],
+   "SDIV": [
+    "SDIV"
+   ],
+   "FXY": [
+    "FXY"
+   ]
+  }
+ },
+ {
+  "as_of": "2020-12-31",
+  "cash": "GBIL",
+  "eligible": 419,
+  "clusters": 202,
+  "core": [
+   "GBIL",
+   "SPYM",
+   "VEA",
+   "VWO",
+   "AGG",
+   "VGIT",
+   "SPTL",
+   "SCHP",
+   "VCIT",
+   "HYLB",
+   "XLRE",
+   "PDBC",
+   "SGOL"
+  ],
+  "core_classes": [
+   "cash",
+   "us_equity",
+   "intl_equity",
+   "em_equity",
+   "us_bond_core",
+   "us_treasury_intermediate",
+   "us_treasury_long",
+   "tips",
+   "ig_credit",
+   "hy_credit",
+   "real_estate",
+   "commodities",
+   "gold"
+  ],
+  "extended": 10,
+  "granular": 54,
+  "lists": {
+   "core": [
+    "GBIL",
+    "SPYM",
+    "VEA",
+    "VWO",
+    "AGG",
+    "VGIT",
+    "SPTL",
+    "SCHP",
+    "VCIT",
+    "HYLB",
+    "XLRE",
+    "PDBC",
+    "SGOL"
+   ],
+   "extended": [
+    "QQQ",
+    "SCHA",
+    "EMB",
+    "PFF",
+    "BNDX",
+    "VCLT",
+    "EMLC",
+    "VNQI",
+    "FXE",
+    "BWX"
+   ],
+   "granular": [
+    "GDX",
+    "XLE",
+    "XLV",
+    "EWZ",
+    "FXI",
+    "SLV",
+    "SOXX",
+    "XLP",
+    "XBI",
+    "KRE",
+    "XLB",
+    "EWJ",
+    "XHB",
+    "EWY",
+    "USO",
+    "INDA",
+    "KWEB",
+    "ASHR",
+    "MINT",
+    "EWH",
+    "EWW",
+    "JETS",
+    "SCHZ",
+    "ARKG",
+    "AMLP",
+    "EWA",
+    "VMBS",
+    "XME",
+    "UNG",
+    "OIH",
+    "FLOT",
+    "LMBS",
+    "CIBR",
+    "IBUY",
+    "SRLN",
+    "SILJ",
+    "REM",
+    "EZA",
+    "PPLT",
+    "EIDO",
+    "TOTL",
+    "MJ",
+    "DBA",
+    "EWM",
+    "KSA",
+    "SPMB",
+    "ECH",
+    "THD",
+    "PTLC",
+    "GVI",
+    "LTPZ",
+    "PALL",
+    "PTH",
+    "TUR"
+   ]
+  },
+  "chains": {
+   "GBIL": [
+    "GBIL"
+   ],
+   "SPYM": [
+    "SPY",
+    "IVV",
+    "IWB",
+    "IWV",
+    "SPTM",
+    "VTI",
+    "ITOT",
+    "VV",
+    "SUSA",
+    "SPYM",
+    "SPHQ",
+    "VIG",
+    "FTCS",
+    "DSI",
+    "MGC",
+    "SCHB",
+    "SCHX",
+    "VOO",
+    "VONE",
+    "DGRW",
+    "QUAL",
+    "GSLC",
+    "ESGU",
+    "SCHK"
+   ],
+   "VEA": [
+    "IEV",
+    "EFA",
+    "VGK",
+    "VEU",
+    "SPDW",
+    "VEA",
+    "ACWX",
+    "SCHF",
+    "VXUS",
+    "IEFA",
+    "IXUS",
+    "IEUR",
+    "RODM",
+    "GSIE",
+    "ESGD"
+   ],
+   "VWO": [
+    "EEM",
+    "VWO",
+    "SPEM",
+    "SCHE",
+    "IEMG",
+    "XSOE",
+    "ESGE"
+   ],
+   "AGG": [
+    "AGG",
+    "BND"
+   ],
+   "VGIT": [
+    "IEI",
+    "SPTI",
+    "VGIT",
+    "SCHR"
+   ],
+   "SPTL": [
+    "TLT",
+    "SPTL",
+    "VGLT"
+   ],
+   "SCHP": [
+    "TIP",
+    "SPIP",
+    "SCHP"
+   ],
+   "VCIT": [
+    "IGIB",
+    "SPIB",
+    "VCIT"
+   ],
+   "HYLB": [
+    "HYG",
+    "IFLN",
+    "JNK",
+    "HYS",
+    "SJNK",
+    "SHYG",
+    "HYLB",
+    "USHY"
+   ],
+   "XLRE": [
+    "IYR",
+    "ICF",
+    "VNQ",
+    "FREL",
+    "XLRE"
+   ],
+   "PDBC": [
+    "DBC",
+    "PDBC"
+   ],
+   "SGOL": [
+    "GLD",
+    "IAU",
+    "SGOL",
+    "OUNZ",
+    "BAR"
+   ],
+   "QQQ": [
+    "QQQ",
+    "IYW",
+    "IGM",
+    "ONEQ"
+   ],
+   "SCHA": [
+    "IJR",
+    "IWM",
+    "IJT",
+    "SLYG",
+    "SCHA",
+    "VTWO",
+    "SPSM"
+   ],
+   "EMB": [
+    "PCY",
+    "EMB",
+    "VWOB"
+   ],
+   "PFF": [
+    "PGF",
+    "PFF",
+    "PGX",
+    "PSK",
+    "PFFD"
+   ],
+   "BNDX": [
+    "BNDX"
+   ],
+   "VCLT": [
+    "SPLB",
+    "VCLT",
+    "IGLB"
+   ],
+   "EMLC": [
+    "EMLC"
+   ],
+   "VNQI": [
+    "RWX",
+    "VNQI"
+   ],
+   "FXE": [
+    "FXE"
+   ],
+   "BWX": [
+    "BWX"
+   ],
+   "GDX": [
+    "GDX",
+    "GDXJ"
+   ],
+   "XLE": [
+    "XLE",
+    "IYE",
+    "IXC",
+    "VDE",
+    "FENY"
+   ],
+   "XLV": [
+    "XLV",
+    "IYH",
+    "IXJ",
+    "VHT",
+    "FHLC"
+   ],
+   "EWZ": [
+    "EWZ"
+   ],
+   "FXI": [
+    "FXI"
+   ],
+   "SLV": [
+    "SLV",
+    "SIVR"
+   ],
+   "SOXX": [
+    "SMH",
+    "SOXX"
+   ],
+   "XLP": [
+    "XLP",
+    "VDC"
+   ],
+   "XBI": [
+    "XBI"
+   ],
+   "KRE": [
+    "KBE",
+    "KRE",
+    "KBWB"
+   ],
+   "XLB": [
+    "XLB",
+    "IYM",
+    "VAW"
+   ],
+   "EWJ": [
+    "EWJ"
+   ],
+   "XHB": [
+    "XHB",
+    "ITB"
+   ],
+   "EWY": [
+    "EWY"
+   ],
+   "USO": [
+    "USO"
+   ],
+   "INDA": [
+    "EPI",
+    "INDA"
+   ],
+   "KWEB": [
+    "KWEB"
+   ],
+   "ASHR": [
+    "ASHR",
+    "KBA"
+   ],
+   "MINT": [
+    "GSY",
+    "MINT"
+   ],
+   "EWH": [
+    "EWH"
+   ],
+   "EWW": [
+    "EWW"
+   ],
+   "JETS": [
+    "JETS"
+   ],
+   "SCHZ": [
+    "SPAB",
+    "SCHZ"
+   ],
+   "ARKG": [
+    "ARKG"
+   ],
+   "AMLP": [
+    "AMLP",
+    "MLPA"
+   ],
+   "EWA": [
+    "EWA",
+    "EPP"
+   ],
+   "VMBS": [
+    "VMBS"
+   ],
+   "XME": [
+    "XME"
+   ],
+   "UNG": [
+    "UNG"
+   ],
+   "OIH": [
+    "OIH"
+   ],
+   "FLOT": [
+    "FLOT",
+    "FLRN"
+   ],
+   "LMBS": [
+    "LMBS"
+   ],
+   "CIBR": [
+    "HACK",
+    "CIBR"
+   ],
+   "IBUY": [
+    "IBUY"
+   ],
+   "SRLN": [
+    "SRLN"
+   ],
+   "SILJ": [
+    "SILJ"
+   ],
+   "REM": [
+    "REM"
+   ],
+   "EZA": [
+    "EZA"
+   ],
+   "PPLT": [
+    "PPLT"
+   ],
+   "EIDO": [
+    "EIDO"
+   ],
+   "TOTL": [
+    "TOTL"
+   ],
+   "MJ": [
+    "MJ"
+   ],
+   "DBA": [
+    "DBA"
+   ],
+   "EWM": [
+    "EWM"
+   ],
+   "KSA": [
+    "KSA"
+   ],
+   "SPMB": [
+    "SPMB"
+   ],
+   "ECH": [
+    "ECH"
+   ],
+   "THD": [
+    "THD"
+   ],
+   "PTLC": [
+    "PTLC"
+   ],
+   "GVI": [
+    "GVI"
+   ],
+   "LTPZ": [
+    "LTPZ"
+   ],
+   "PALL": [
+    "PALL"
+   ],
+   "PTH": [
+    "PTH"
+   ],
+   "TUR": [
+    "TUR"
+   ]
+  }
+ },
+ {
+  "as_of": "2021-12-31",
+  "cash": "BIL",
+  "eligible": 440,
+  "clusters": 223,
+  "core": [
+   "BIL",
+   "SPYM",
+   "VEA",
+   "VWO",
+   "AGG",
+   "VGIT",
+   "VGLT",
+   "SCHP",
+   "VCIT",
+   "HYLB",
+   "XLRE",
+   "PDBC",
+   "GLDM"
+  ],
+  "core_classes": [
+   "cash",
+   "us_equity",
+   "intl_equity",
+   "em_equity",
+   "us_bond_core",
+   "us_treasury_intermediate",
+   "us_treasury_long",
+   "tips",
+   "ig_credit",
+   "hy_credit",
+   "real_estate",
+   "commodities",
+   "gold"
+  ],
+  "extended": 11,
+  "granular": 60,
+  "lists": {
+   "core": [
+    "BIL",
+    "SPYM",
+    "VEA",
+    "VWO",
+    "AGG",
+    "VGIT",
+    "VGLT",
+    "SCHP",
+    "VCIT",
+    "HYLB",
+    "XLRE",
+    "PDBC",
+    "GLDM"
+   ],
+   "extended": [
+    "QQQ",
+    "SCHA",
+    "EMB",
+    "PFF",
+    "VCLT",
+    "BNDX",
+    "SDY",
+    "CWB",
+    "EMLC",
+    "VNQI",
+    "IGHG"
+   ],
+   "granular": [
+    "XLE",
+    "XLV",
+    "SOXX",
+    "FXI",
+    "GDX",
+    "EWZ",
+    "KRE",
+    "XLP",
+    "ARKK",
+    "XBI",
+    "KWEB",
+    "SLV",
+    "EWJ",
+    "XHB",
+    "XLC",
+    "EWY",
+    "USO",
+    "XRT",
+    "EWT",
+    "OIH",
+    "XME",
+    "INDA",
+    "JETS",
+    "ASHR",
+    "EWH",
+    "UNG",
+    "MINT",
+    "EWW",
+    "SRLN",
+    "AMLP",
+    "SPAB",
+    "VMBS",
+    "CIBR",
+    "FLOT",
+    "LMBS",
+    "SPMB",
+    "REM",
+    "EWS",
+    "MJ",
+    "DBA",
+    "SILJ",
+    "EIDO",
+    "EZA",
+    "TOTL",
+    "KSA",
+    "PPLT",
+    "FTGC",
+    "ECH",
+    "EWM",
+    "FINX",
+    "LTPZ",
+    "BBAX",
+    "IBUY",
+    "PALL",
+    "TUR",
+    "LDUR",
+    "GVI",
+    "THD",
+    "GTO",
+    "TDTT"
+   ]
+  },
+  "chains": {
+   "BIL": [
+    "BIL"
+   ],
+   "SPYM": [
+    "SPY",
+    "IVV",
+    "IWB",
+    "IWV",
+    "SPTM",
+    "VTI",
+    "ITOT",
+    "VV",
+    "SUSA",
+    "SPYM",
+    "DSI",
+    "MGC",
+    "ACWI",
+    "VT",
+    "SCHB",
+    "SCHX",
+    "VOO",
+    "VONE",
+    "URTH",
+    "QUAL",
+    "GSLC",
+    "ESGU",
+    "SCHK",
+    "ESGV"
+   ],
+   "VEA": [
+    "IEV",
+    "EFA",
+    "VGK",
+    "SPDW",
+    "VEA",
+    "SCHF",
+    "IEFA",
+    "IEUR",
+    "GSIE",
+    "ESGD",
+    "IDEV",
+    "BBEU"
+   ],
+   "VWO": [
+    "EEM",
+    "VWO",
+    "SPEM",
+    "SCHE",
+    "IEMG",
+    "XSOE",
+    "ESGE"
+   ],
+   "AGG": [
+    "AGG",
+    "BND"
+   ],
+   "VGIT": [
+    "IEI",
+    "SPTI",
+    "VGIT",
+    "SCHR"
+   ],
+   "VGLT": [
+    "TLT",
+    "SPTL",
+    "VGLT"
+   ],
+   "SCHP": [
+    "TIP",
+    "SPIP",
+    "SCHP"
+   ],
+   "VCIT": [
+    "IGIB",
+    "SPIB",
+    "VCIT"
+   ],
+   "HYLB": [
+    "HYG",
+    "JNK",
+    "HYS",
+    "SJNK",
+    "SHYG",
+    "HYLB",
+    "USHY"
+   ],
+   "XLRE": [
+    "IYR",
+    "ICF",
+    "VNQ",
+    "FREL",
+    "XLRE"
+   ],
+   "PDBC": [
+    "DBC",
+    "PDBC"
+   ],
+   "GLDM": [
+    "GLD",
+    "IAU",
+    "SGOL",
+    "GLDM"
+   ],
+   "QQQ": [
+    "QQQ",
+    "IYW",
+    "IGM",
+    "ONEQ"
+   ],
+   "SCHA": [
+    "IWM",
+    "IJT",
+    "SLYG",
+    "SCHA",
+    "VTWO"
+   ],
+   "EMB": [
+    "EMB",
+    "VWOB"
+   ],
+   "PFF": [
+    "PGF",
+    "PFF",
+    "PGX",
+    "PSK",
+    "PFFD"
+   ],
+   "VCLT": [
+    "SPLB",
+    "VCLT",
+    "IGLB"
+   ],
+   "BNDX": [
+    "BNDX"
+   ],
+   "SDY": [
+    "FVD",
+    "SDY",
+    "NOBL"
+   ],
+   "CWB": [
+    "CWB",
+    "ICVT"
+   ],
+   "EMLC": [
+    "EMLC"
+   ],
+   "VNQI": [
+    "RWX",
+    "VNQI"
+   ],
+   "IGHG": [
+    "IGHG"
+   ],
+   "XLE": [
+    "XLE",
+    "IYE",
+    "IXC",
+    "VDE",
+    "FENY"
+   ],
+   "XLV": [
+    "XLV",
+    "IYH",
+    "IXJ",
+    "VHT",
+    "FHLC"
+   ],
+   "SOXX": [
+    "SMH",
+    "SOXX"
+   ],
+   "FXI": [
+    "FXI"
+   ],
+   "GDX": [
+    "GDX",
+    "GDXJ"
+   ],
+   "EWZ": [
+    "EWZ"
+   ],
+   "KRE": [
+    "KBE",
+    "IAT",
+    "KRE",
+    "KBWB"
+   ],
+   "XLP": [
+    "XLP",
+    "VDC"
+   ],
+   "ARKK": [
+    "ARKK"
+   ],
+   "XBI": [
+    "XBI"
+   ],
+   "KWEB": [
+    "KWEB"
+   ],
+   "SLV": [
+    "SLV",
+    "SIVR"
+   ],
+   "EWJ": [
+    "EWJ",
+    "BBJP"
+   ],
+   "XHB": [
+    "XHB",
+    "ITB"
+   ],
+   "XLC": [
+    "VOX",
+    "XLC"
+   ],
+   "EWY": [
+    "EWY"
+   ],
+   "USO": [
+    "USO"
+   ],
+   "XRT": [
+    "XRT"
+   ],
+   "EWT": [
+    "EWT"
+   ],
+   "OIH": [
+    "OIH"
+   ],
+   "XME": [
+    "XME"
+   ],
+   "INDA": [
+    "EPI",
+    "INDA"
+   ],
+   "JETS": [
+    "JETS"
+   ],
+   "ASHR": [
+    "ASHR"
+   ],
+   "EWH": [
+    "EWH"
+   ],
+   "UNG": [
+    "UNG"
+   ],
+   "MINT": [
+    "GSY",
+    "MINT"
+   ],
+   "EWW": [
+    "EWW"
+   ],
+   "SRLN": [
+    "SRLN"
+   ],
+   "AMLP": [
+    "AMLP",
+    "MLPA"
+   ],
+   "SPAB": [
+    "SPAB",
+    "SCHZ"
+   ],
+   "VMBS": [
+    "VMBS"
+   ],
+   "CIBR": [
+    "HACK",
+    "CIBR"
+   ],
+   "FLOT": [
+    "FLOT",
+    "FLRN"
+   ],
+   "LMBS": [
+    "LMBS"
+   ],
+   "SPMB": [
+    "SPMB"
+   ],
+   "REM": [
+    "REM"
+   ],
+   "EWS": [
+    "EWS"
+   ],
+   "MJ": [
+    "MJ"
+   ],
+   "DBA": [
+    "DBA"
+   ],
+   "SILJ": [
+    "SILJ"
+   ],
+   "EIDO": [
+    "EIDO"
+   ],
+   "EZA": [
+    "EZA"
+   ],
+   "TOTL": [
+    "TOTL"
+   ],
+   "KSA": [
+    "KSA"
+   ],
+   "PPLT": [
+    "PPLT"
+   ],
+   "FTGC": [
+    "FTGC"
+   ],
+   "ECH": [
+    "ECH"
+   ],
+   "EWM": [
+    "EWM"
+   ],
+   "FINX": [
+    "FINX"
+   ],
+   "LTPZ": [
+    "LTPZ"
+   ],
+   "BBAX": [
+    "BBAX"
+   ],
+   "IBUY": [
+    "IBUY"
+   ],
+   "PALL": [
+    "PALL"
+   ],
+   "TUR": [
+    "TUR"
+   ],
+   "LDUR": [
+    "LDUR"
+   ],
+   "GVI": [
+    "GVI"
+   ],
+   "THD": [
+    "THD"
+   ],
+   "GTO": [
+    "GTO"
+   ],
+   "TDTT": [
+    "TDTT"
+   ]
+  }
+ },
+ {
+  "as_of": "2022-12-30",
+  "cash": "GBIL",
+  "eligible": 480,
+  "clusters": 236,
+  "core": [
+   "GBIL",
+   "SPYM",
+   "VEA",
+   "VWO",
+   "AGG",
+   "VGIT",
+   "SPTL",
+   "SCHP",
+   "VCIT",
+   "HYLB",
+   "XLRE",
+   "PDBC",
+   "GLDM",
+   "DBMF"
+  ],
+  "core_classes": [
+   "cash",
+   "us_equity",
+   "intl_equity",
+   "em_equity",
+   "us_bond_core",
+   "us_treasury_intermediate",
+   "us_treasury_long",
+   "tips",
+   "ig_credit",
+   "hy_credit",
+   "real_estate",
+   "commodities",
+   "gold",
+   "managed_futures"
+  ],
+  "extended": 17,
+  "granular": 60,
+  "lists": {
+   "core": [
+    "GBIL",
+    "SPYM",
+    "VEA",
+    "VWO",
+    "AGG",
+    "VGIT",
+    "SPTL",
+    "SCHP",
+    "VCIT",
+    "HYLB",
+    "XLRE",
+    "PDBC",
+    "GLDM",
+    "DBMF"
+   ],
+   "extended": [
+    "SCHA",
+    "VCSH",
+    "EMB",
+    "IJS",
+    "PFF",
+    "BKLN",
+    "MBB",
+    "VCLT",
+    "VOT",
+    "BNDX",
+    "CWB",
+    "EMLC",
+    "VNQI",
+    "FXE",
+    "UCON",
+    "BWX",
+    "BTAL"
+   ],
+   "granular": [
+    "XLE",
+    "SOXX",
+    "XLV",
+    "ARKK",
+    "FXI",
+    "XLU",
+    "GDX",
+    "XBI",
+    "EWZ",
+    "XLP",
+    "KWEB",
+    "SLV",
+    "XHB",
+    "XLC",
+    "XRT",
+    "USO",
+    "EWJ",
+    "OIH",
+    "XME",
+    "EWY",
+    "EWT",
+    "UNG",
+    "SRLN",
+    "ASHR",
+    "INDA",
+    "MINT",
+    "SPAB",
+    "EWW",
+    "FLOT",
+    "JETS",
+    "AMLP",
+    "EWH",
+    "LMBS",
+    "NEAR",
+    "DXJ",
+    "KBWB",
+    "DBA",
+    "CIBR",
+    "FTGC",
+    "REM",
+    "KSA",
+    "IYZ",
+    "TOTL",
+    "WEAT",
+    "BBAX",
+    "LDUR",
+    "ECH",
+    "EIDO",
+    "CDC",
+    "EWP",
+    "FV",
+    "EWS",
+    "PPLT",
+    "EZA",
+    "IVOL",
+    "LTPZ",
+    "GTO",
+    "TUR",
+    "EWM",
+    "PTLC"
+   ]
+  },
+  "chains": {
+   "GBIL": [
+    "GBIL"
+   ],
+   "SPYM": [
+    "SPY",
+    "IVV",
+    "IWB",
+    "IWV",
+    "SPTM",
+    "VTI",
+    "ITOT",
+    "VV",
+    "SUSA",
+    "SPYM",
+    "DSI",
+    "MGC",
+    "IWL",
+    "SCHB",
+    "SCHX",
+    "VOO",
+    "VONE",
+    "QUAL",
+    "LRGF",
+    "GSLC",
+    "ESGU",
+    "SCHK",
+    "ESGV",
+    "SNPE"
+   ],
+   "VEA": [
+    "EFA",
+    "SPDW",
+    "VEA",
+    "SCHF",
+    "IEFA",
+    "RODM",
+    "GSIE",
+    "ESGD",
+    "IDEV",
+    "AVDE"
+   ],
+   "VWO": [
+    "EEM",
+    "VWO",
+    "SPEM",
+    "SCHE",
+    "IEMG",
+    "XSOE",
+    "GEM",
+    "ESGE",
+    "AVEM"
+   ],
+   "AGG": [
+    "AGG",
+    "BND",
+    "EAGG"
+   ],
+   "VGIT": [
+    "IEI",
+    "SPTI",
+    "VGIT",
+    "SCHR"
+   ],
+   "SPTL": [
+    "TLT",
+    "SPTL",
+    "VGLT"
+   ],
+   "SCHP": [
+    "TIP",
+    "SPIP",
+    "SCHP"
+   ],
+   "VCIT": [
+    "IGIB",
+    "USIG",
+    "VCIT",
+    "CORP"
+   ],
+   "HYLB": [
+    "HYG",
+    "JNK",
+    "SPHY",
+    "HYLB",
+    "USHY",
+    "HYGV"
+   ],
+   "XLRE": [
+    "IYR",
+    "ICF",
+    "VNQ",
+    "FREL",
+    "XLRE"
+   ],
+   "PDBC": [
+    "DBC",
+    "PDBC"
+   ],
+   "GLDM": [
+    "GLD",
+    "IAU",
+    "SGOL",
+    "OUNZ",
+    "BAR",
+    "GLDM",
+    "AAAU"
+   ],
+   "DBMF": [
+    "DBMF"
+   ],
+   "SCHA": [
+    "IJR",
+    "IWM",
+    "IJT",
+    "SLYG",
+    "PRFZ",
+    "SCHA",
+    "VIOO",
+    "VTWO",
+    "SPSM",
+    "FNDA"
+   ],
+   "VCSH": [
+    "IGSB",
+    "VCSH",
+    "SPSB",
+    "SLQD"
+   ],
+   "EMB": [
+    "EMB",
+    "VWOB"
+   ],
+   "IJS": [
+    "IJS",
+    "IWN",
+    "SLYV",
+    "DES",
+    "VIOV",
+    "AVUV"
+   ],
+   "PFF": [
+    "PGF",
+    "PFF",
+    "PGX",
+    "PSK",
+    "PFFD"
+   ],
+   "BKLN": [
+    "BKLN"
+   ],
+   "MBB": [
+    "MBB",
+    "SPMB"
+   ],
+   "VCLT": [
+    "SPLB",
+    "VCLT",
+    "IGLB"
+   ],
+   "VOT": [
+    "IWP",
+    "IMCG",
+    "VOT"
+   ],
+   "BNDX": [
+    "BNDX"
+   ],
+   "CWB": [
+    "CWB",
+    "ICVT"
+   ],
+   "EMLC": [
+    "EMLC",
+    "EBND"
+   ],
+   "VNQI": [
+    "VNQI"
+   ],
+   "FXE": [
+    "FXE"
+   ],
+   "UCON": [
+    "UCON"
+   ],
+   "BWX": [
+    "BWX"
+   ],
+   "BTAL": [
+    "BTAL"
+   ],
+   "XLE": [
+    "XLE",
+    "IYE",
+    "IXC",
+    "VDE",
+    "FENY"
+   ],
+   "SOXX": [
+    "SMH",
+    "SOXX"
+   ],
+   "XLV": [
+    "XLV",
+    "IYH",
+    "IXJ",
+    "VHT",
+    "FHLC"
+   ],
+   "ARKK": [
+    "ARKK"
+   ],
+   "FXI": [
+    "FXI"
+   ],
+   "XLU": [
+    "XLU",
+    "VPU",
+    "FUTY"
+   ],
+   "GDX": [
+    "GDX",
+    "GDXJ"
+   ],
+   "XBI": [
+    "XBI"
+   ],
+   "EWZ": [
+    "EWZ"
+   ],
+   "XLP": [
+    "XLP",
+    "VDC"
+   ],
+   "KWEB": [
+    "KWEB"
+   ],
+   "SLV": [
+    "SLV",
+    "SIVR"
+   ],
+   "XHB": [
+    "XHB",
+    "ITB"
+   ],
+   "XLC": [
+    "VOX",
+    "XLC"
+   ],
+   "XRT": [
+    "XRT"
+   ],
+   "USO": [
+    "USO"
+   ],
+   "EWJ": [
+    "EWJ",
+    "BBJP"
+   ],
+   "OIH": [
+    "OIH",
+    "IEZ",
+    "XES"
+   ],
+   "XME": [
+    "XME"
+   ],
+   "EWY": [
+    "EWY"
+   ],
+   "EWT": [
+    "EWT"
+   ],
+   "UNG": [
+    "UNG"
+   ],
+   "SRLN": [
+    "SRLN"
+   ],
+   "ASHR": [
+    "ASHR"
+   ],
+   "INDA": [
+    "EPI",
+    "INDA"
+   ],
+   "MINT": [
+    "GSY",
+    "MINT"
+   ],
+   "SPAB": [
+    "SPAB",
+    "SCHZ"
+   ],
+   "EWW": [
+    "EWW"
+   ],
+   "FLOT": [
+    "FLOT",
+    "FLRN"
+   ],
+   "JETS": [
+    "JETS"
+   ],
+   "AMLP": [
+    "AMLP"
+   ],
+   "EWH": [
+    "EWH"
+   ],
+   "LMBS": [
+    "LMBS"
+   ],
+   "NEAR": [
+    "NEAR"
+   ],
+   "DXJ": [
+    "DXJ"
+   ],
+   "KBWB": [
+    "IAT",
+    "KBWB"
+   ],
+   "DBA": [
+    "DBA"
+   ],
+   "CIBR": [
+    "CIBR"
+   ],
+   "FTGC": [
+    "FTGC"
+   ],
+   "REM": [
+    "REM"
+   ],
+   "KSA": [
+    "KSA"
+   ],
+   "IYZ": [
+    "IYZ"
+   ],
+   "TOTL": [
+    "TOTL"
+   ],
+   "WEAT": [
+    "WEAT"
+   ],
+   "BBAX": [
+    "BBAX"
+   ],
+   "LDUR": [
+    "LDUR"
+   ],
+   "ECH": [
+    "ECH"
+   ],
+   "EIDO": [
+    "EIDO"
+   ],
+   "CDC": [
+    "CDC"
+   ],
+   "EWP": [
+    "EWP"
+   ],
+   "FV": [
+    "FV"
+   ],
+   "EWS": [
+    "EWS"
+   ],
+   "PPLT": [
+    "PPLT"
+   ],
+   "EZA": [
+    "EZA"
+   ],
+   "IVOL": [
+    "IVOL"
+   ],
+   "LTPZ": [
+    "LTPZ"
+   ],
+   "GTO": [
+    "GTO"
+   ],
+   "TUR": [
+    "TUR"
+   ],
+   "EWM": [
+    "EWM"
+   ],
+   "PTLC": [
+    "PTLC"
+   ]
+  }
+ },
+ {
+  "as_of": "2023-12-29",
+  "cash": "SGOV",
+  "eligible": 468,
+  "clusters": 248,
+  "core": [
+   "SGOV",
+   "SPYM",
+   "VEA",
+   "VWO",
+   "AGG",
+   "VGIT",
+   "SPTL",
+   "SCHP",
+   "HYLB",
+   "SCHH",
+   "PDBC",
+   "GLDM",
+   "DBMF"
+  ],
+  "core_classes": [
+   "cash",
+   "us_equity",
+   "intl_equity",
+   "em_equity",
+   "us_bond_core",
+   "us_treasury_intermediate",
+   "us_treasury_long",
+   "tips",
+   "hy_credit",
+   "real_estate",
+   "commodities",
+   "gold",
+   "managed_futures"
+  ],
+  "extended": 16,
+  "granular": 62,
+  "lists": {
+   "core": [
+    "SGOV",
+    "SPYM",
+    "VEA",
+    "VWO",
+    "AGG",
+    "VGIT",
+    "SPTL",
+    "SCHP",
+    "HYLB",
+    "SCHH",
+    "PDBC",
+    "GLDM",
+    "DBMF"
+   ],
+   "extended": [
+    "VUG",
+    "SCHA",
+    "VTV",
+    "EMB",
+    "VMBS",
+    "VCLT",
+    "PFF",
+    "EFV",
+    "BNDX",
+    "SPYD",
+    "CWB",
+    "SRLN",
+    "EMLC",
+    "UCON",
+    "VNQI",
+    "BWX"
+   ],
+   "granular": [
+    "XLE",
+    "SOXX",
+    "XLV",
+    "MCHI",
+    "XLU",
+    "XLP",
+    "KRE",
+    "EWZ",
+    "XBI",
+    "ARKK",
+    "GDX",
+    "KWEB",
+    "XLC",
+    "BBJP",
+    "XRT",
+    "SLV",
+    "USO",
+    "XHB",
+    "EWY",
+    "OIH",
+    "XME",
+    "EWW",
+    "INDA",
+    "UNG",
+    "EWT",
+    "ASHR",
+    "JETS",
+    "DXJ",
+    "IHI",
+    "AMLP",
+    "ITA",
+    "MTUM",
+    "EWH",
+    "KIE",
+    "MSOS",
+    "FPE",
+    "IYT",
+    "CIBR",
+    "KSA",
+    "ECH",
+    "FTGC",
+    "FTSL",
+    "EWI",
+    "FLTR",
+    "DBA",
+    "EIDO",
+    "MJ",
+    "PPH",
+    "REM",
+    "EWM",
+    "VNM",
+    "LTPZ",
+    "FV",
+    "EZA",
+    "VRP",
+    "IYZ",
+    "EWD",
+    "PPLT",
+    "EWS",
+    "PTLC",
+    "WEAT",
+    "IVOL"
+   ]
+  },
+  "chains": {
+   "SGOV": [
+    "SGOV"
+   ],
+   "SPYM": [
+    "SPY",
+    "IVV",
+    "IWB",
+    "IWV",
+    "SPTM",
+    "VTI",
+    "ITOT",
+    "VV",
+    "SUSA",
+    "SPYM",
+    "DSI",
+    "SCHB",
+    "SCHX",
+    "VOO",
+    "VONE",
+    "QUAL",
+    "GSLC",
+    "ESGU",
+    "SCHK",
+    "JQUA",
+    "ESGV",
+    "BBUS",
+    "DFAU"
+   ],
+   "VEA": [
+    "EFA",
+    "SPDW",
+    "VEA",
+    "SCHF",
+    "IEFA",
+    "GSIE",
+    "ESGD",
+    "IDEV",
+    "AVDE",
+    "DFAI"
+   ],
+   "VWO": [
+    "EEM",
+    "VWO",
+    "SPEM",
+    "SCHE",
+    "IEMG",
+    "XSOE",
+    "ESGE",
+    "AVEM",
+    "DFAE"
+   ],
+   "AGG": [
+    "AGG",
+    "BIV",
+    "BND",
+    "SPAB",
+    "SCHZ",
+    "IUSB",
+    "FIXD",
+    "EAGG",
+    "BBAG"
+   ],
+   "VGIT": [
+    "IEI",
+    "SPTI",
+    "VGIT",
+    "SCHR"
+   ],
+   "SPTL": [
+    "TLT",
+    "TLH",
+    "SPTL",
+    "VGLT"
+   ],
+   "SCHP": [
+    "TIP",
+    "SPIP",
+    "SCHP"
+   ],
+   "HYLB": [
+    "HYG",
+    "JNK",
+    "SPHY",
+    "HYLB",
+    "USHY",
+    "HYGV"
+   ],
+   "SCHH": [
+    "IYR",
+    "ICF",
+    "VNQ",
+    "SCHH",
+    "XLRE"
+   ],
+   "PDBC": [
+    "DBC",
+    "GSG",
+    "PDBC"
+   ],
+   "GLDM": [
+    "GLD",
+    "IAU",
+    "SGOL",
+    "OUNZ",
+    "BAR",
+    "GLDM",
+    "AAAU"
+   ],
+   "DBMF": [
+    "DBMF"
+   ],
+   "VUG": [
+    "QQQ",
+    "IVW",
+    "IWF",
+    "IUSG",
+    "SPYG",
+    "ONEQ",
+    "VUG",
+    "MGK",
+    "IWY",
+    "SCHG",
+    "VOOG",
+    "VONG",
+    "QQQM"
+   ],
+   "SCHA": [
+    "IWM",
+    "IJT",
+    "SLYG",
+    "SCHA",
+    "VTWO"
+   ],
+   "VTV": [
+    "IWD",
+    "VTV",
+    "VYM",
+    "MGV",
+    "IWX",
+    "SCHV",
+    "VONV"
+   ],
+   "EMB": [
+    "EMB",
+    "VWOB"
+   ],
+   "VMBS": [
+    "MBB",
+    "SPMB",
+    "VMBS",
+    "JMBS"
+   ],
+   "VCLT": [
+    "BLV",
+    "SPLB",
+    "VCLT",
+    "IGLB"
+   ],
+   "PFF": [
+    "PFF",
+    "PGX",
+    "PFFD"
+   ],
+   "EFV": [
+    "EFV",
+    "FNDF",
+    "IVLU",
+    "VYMI"
+   ],
+   "BNDX": [
+    "BNDX",
+    "IAGG"
+   ],
+   "SPYD": [
+    "DVY",
+    "SPYD"
+   ],
+   "CWB": [
+    "CWB",
+    "ICVT"
+   ],
+   "SRLN": [
+    "SRLN"
+   ],
+   "EMLC": [
+    "EMLC"
+   ],
+   "UCON": [
+    "UCON"
+   ],
+   "VNQI": [
+    "VNQI"
+   ],
+   "BWX": [
+    "BWX"
+   ],
+   "XLE": [
+    "XLE",
+    "IYE",
+    "IXC",
+    "VDE",
+    "FENY"
+   ],
+   "SOXX": [
+    "SMH",
+    "SOXX"
+   ],
+   "XLV": [
+    "XLV",
+    "IYH",
+    "IXJ",
+    "VHT",
+    "FHLC"
+   ],
+   "MCHI": [
+    "FXI",
+    "MCHI"
+   ],
+   "XLU": [
+    "XLU",
+    "VPU",
+    "FUTY"
+   ],
+   "XLP": [
+    "XLP",
+    "VDC"
+   ],
+   "KRE": [
+    "KBE",
+    "KRE"
+   ],
+   "EWZ": [
+    "EWZ"
+   ],
+   "XBI": [
+    "XBI"
+   ],
+   "ARKK": [
+    "ARKK"
+   ],
+   "GDX": [
+    "GDX"
+   ],
+   "KWEB": [
+    "KWEB"
+   ],
+   "XLC": [
+    "VOX",
+    "XLC"
+   ],
+   "BBJP": [
+    "EWJ",
+    "FLJP",
+    "BBJP"
+   ],
+   "XRT": [
+    "XRT"
+   ],
+   "SLV": [
+    "SLV",
+    "SIVR"
+   ],
+   "USO": [
+    "USO",
+    "BNO"
+   ],
+   "XHB": [
+    "XHB"
+   ],
+   "EWY": [
+    "EWY"
+   ],
+   "OIH": [
+    "OIH",
+    "XES"
+   ],
+   "XME": [
+    "XME"
+   ],
+   "EWW": [
+    "EWW"
+   ],
+   "INDA": [
+    "INDA"
+   ],
+   "UNG": [
+    "UNG"
+   ],
+   "EWT": [
+    "EWT"
+   ],
+   "ASHR": [
+    "ASHR"
+   ],
+   "JETS": [
+    "JETS"
+   ],
+   "DXJ": [
+    "DXJ"
+   ],
+   "IHI": [
+    "IHI"
+   ],
+   "AMLP": [
+    "AMLP"
+   ],
+   "ITA": [
+    "ITA"
+   ],
+   "MTUM": [
+    "MTUM"
+   ],
+   "EWH": [
+    "EWH"
+   ],
+   "KIE": [
+    "KIE"
+   ],
+   "MSOS": [
+    "MSOS"
+   ],
+   "FPE": [
+    "FPE"
+   ],
+   "IYT": [
+    "IYT"
+   ],
+   "CIBR": [
+    "CIBR"
+   ],
+   "KSA": [
+    "KSA"
+   ],
+   "ECH": [
+    "ECH"
+   ],
+   "FTGC": [
+    "FTGC"
+   ],
+   "FTSL": [
+    "FTSL"
+   ],
+   "EWI": [
+    "EWI"
+   ],
+   "FLTR": [
+    "FLTR"
+   ],
+   "DBA": [
+    "DBA"
+   ],
+   "EIDO": [
+    "EIDO"
+   ],
+   "MJ": [
+    "MJ"
+   ],
+   "PPH": [
+    "PPH"
+   ],
+   "REM": [
+    "REM"
+   ],
+   "EWM": [
+    "EWM"
+   ],
+   "VNM": [
+    "VNM"
+   ],
+   "LTPZ": [
+    "LTPZ"
+   ],
+   "FV": [
+    "FV"
+   ],
+   "EZA": [
+    "EZA"
+   ],
+   "VRP": [
+    "VRP"
+   ],
+   "IYZ": [
+    "IYZ"
+   ],
+   "EWD": [
+    "EWD"
+   ],
+   "PPLT": [
+    "PPLT"
+   ],
+   "EWS": [
+    "EWS"
+   ],
+   "PTLC": [
+    "PTLC"
+   ],
+   "WEAT": [
+    "WEAT"
+   ],
+   "IVOL": [
+    "IVOL"
+   ]
+  }
+ },
+ {
+  "as_of": "2024-12-31",
+  "cash": "SGOV",
+  "eligible": 500,
+  "clusters": 259,
+  "core": [
+   "SGOV",
+   "SPYM",
+   "VEA",
+   "VWO",
+   "AGG",
+   "VGLT",
+   "SCHP",
+   "SPHY",
+   "SCHH",
+   "PDBC",
+   "IAUM",
+   "DBMF"
+  ],
+  "core_classes": [
+   "cash",
+   "us_equity",
+   "intl_equity",
+   "em_equity",
+   "us_bond_core",
+   "us_treasury_long",
+   "tips",
+   "hy_credit",
+   "real_estate",
+   "commodities",
+   "gold",
+   "managed_futures"
+  ],
+  "extended": 19,
+  "granular": 65,
+  "lists": {
+   "core": [
+    "SGOV",
+    "SPYM",
+    "VEA",
+    "VWO",
+    "AGG",
+    "VGLT",
+    "SCHP",
+    "SPHY",
+    "SCHH",
+    "PDBC",
+    "IAUM",
+    "DBMF"
+   ],
+   "extended": [
+    "VUG",
+    "SCHA",
+    "VTV",
+    "EMB",
+    "PFF",
+    "JAAA",
+    "SRLN",
+    "BNDX",
+    "SPYD",
+    "CWB",
+    "EMLC",
+    "AVDV",
+    "UCON",
+    "JPIE",
+    "VNQI",
+    "FXY",
+    "FSEC",
+    "FTLS",
+    "BTAL"
+   ],
+   "granular": [
+    "SOXX",
+    "XLE",
+    "XLV",
+    "MCHI",
+    "KRE",
+    "XLU",
+    "XLP",
+    "GDX",
+    "XBI",
+    "SLV",
+    "EWZ",
+    "BBJP",
+    "XHB",
+    "XLB",
+    "XLC",
+    "ARKK",
+    "XRT",
+    "INDA",
+    "USO",
+    "EWY",
+    "EWT",
+    "OIH",
+    "MTUM",
+    "EWW",
+    "ASHR",
+    "XME",
+    "UNG",
+    "AMLP",
+    "DXJ",
+    "KIE",
+    "MSOS",
+    "ITA",
+    "JETS",
+    "EWH",
+    "IHI",
+    "IYT",
+    "EWU",
+    "CIBR",
+    "AIRR",
+    "FPE",
+    "FLTR",
+    "KSA",
+    "EWL",
+    "PPLT",
+    "SMIN",
+    "FTSL",
+    "BIZD",
+    "IYZ",
+    "ARGT",
+    "EWI",
+    "PFFA",
+    "PALL",
+    "EIDO",
+    "IAI",
+    "EWS",
+    "EWM",
+    "REM",
+    "VRP",
+    "DBA",
+    "LVHI",
+    "PTLC",
+    "EZA",
+    "FLBL",
+    "ECH",
+    "IVOL"
+   ]
+  },
+  "chains": {
+   "SGOV": [
+    "SGOV"
+   ],
+   "SPYM": [
+    "SPY",
+    "IVV",
+    "IWB",
+    "IWV",
+    "SPTM",
+    "VTI",
+    "ITOT",
+    "VV",
+    "SUSA",
+    "SPYM",
+    "SCHB",
+    "SCHX",
+    "VOO",
+    "VONE",
+    "GSLC",
+    "ESGU",
+    "SCHK",
+    "JQUA",
+    "BBUS",
+    "RECS",
+    "DFAU",
+    "DFUS"
+   ],
+   "VEA": [
+    "EFA",
+    "SPDW",
+    "VEA",
+    "SCHF",
+    "IEFA",
+    "GSIE",
+    "ESGD",
+    "IDEV",
+    "AVDE",
+    "DFAI"
+   ],
+   "VWO": [
+    "EEM",
+    "VWO",
+    "SPEM",
+    "SCHE",
+    "IEMG",
+    "ESGE",
+    "AVEM",
+    "DFAE"
+   ],
+   "AGG": [
+    "AGG",
+    "BIV",
+    "BND",
+    "SPAB",
+    "SCHZ",
+    "IUSB",
+    "EAGG",
+    "DFCF"
+   ],
+   "VGLT": [
+    "TLT",
+    "TLH",
+    "SPTL",
+    "VGLT",
+    "SCHQ"
+   ],
+   "SCHP": [
+    "TIP",
+    "SCHP"
+   ],
+   "SPHY": [
+    "HYG",
+    "JNK",
+    "SPHY",
+    "BBHY",
+    "HYLB",
+    "USHY",
+    "HYGV"
+   ],
+   "SCHH": [
+    "IYR",
+    "ICF",
+    "VNQ",
+    "SCHH",
+    "XLRE"
+   ],
+   "PDBC": [
+    "DBC",
+    "GSG",
+    "PDBC"
+   ],
+   "IAUM": [
+    "GLD",
+    "IAU",
+    "SGOL",
+    "OUNZ",
+    "BAR",
+    "GLDM",
+    "AAAU",
+    "IAUM"
+   ],
+   "DBMF": [
+    "DBMF"
+   ],
+   "VUG": [
+    "QQQ",
+    "IVW",
+    "IWF",
+    "IUSG",
+    "SPYG",
+    "ONEQ",
+    "VUG",
+    "MGK",
+    "IWY",
+    "SCHG",
+    "VOOG",
+    "VONG",
+    "TMFC",
+    "QQQM"
+   ],
+   "SCHA": [
+    "IWM",
+    "IJT",
+    "SLYG",
+    "SCHA",
+    "VTWO"
+   ],
+   "VTV": [
+    "IWD",
+    "VTV",
+    "VYM",
+    "MGV",
+    "IWX",
+    "SCHV",
+    "VONV",
+    "JAVA"
+   ],
+   "EMB": [
+    "EMB",
+    "VWOB"
+   ],
+   "PFF": [
+    "PFF",
+    "PGX",
+    "PFFD"
+   ],
+   "JAAA": [
+    "JAAA"
+   ],
+   "SRLN": [
+    "SRLN"
+   ],
+   "BNDX": [
+    "BNDX",
+    "IAGG"
+   ],
+   "SPYD": [
+    "DVY",
+    "SPYD"
+   ],
+   "CWB": [
+    "CWB",
+    "ICVT"
+   ],
+   "EMLC": [
+    "EMLC"
+   ],
+   "AVDV": [
+    "AVDV"
+   ],
+   "UCON": [
+    "UCON"
+   ],
+   "JPIE": [
+    "JPIE"
+   ],
+   "VNQI": [
+    "VNQI"
+   ],
+   "FXY": [
+    "FXY"
+   ],
+   "FSEC": [
+    "FSEC"
+   ],
+   "FTLS": [
+    "FTLS"
+   ],
+   "BTAL": [
+    "BTAL"
+   ],
+   "SOXX": [
+    "SMH",
+    "SOXX",
+    "SOXQ"
+   ],
+   "XLE": [
+    "XLE",
+    "IYE",
+    "IXC",
+    "VDE",
+    "FENY"
+   ],
+   "XLV": [
+    "XLV",
+    "IYH",
+    "IXJ",
+    "VHT",
+    "FHLC"
+   ],
+   "MCHI": [
+    "FXI",
+    "MCHI"
+   ],
+   "KRE": [
+    "KBE",
+    "KRE"
+   ],
+   "XLU": [
+    "XLU",
+    "IDU",
+    "VPU",
+    "FUTY"
+   ],
+   "XLP": [
+    "XLP",
+    "VDC"
+   ],
+   "GDX": [
+    "GDX"
+   ],
+   "XBI": [
+    "XBI"
+   ],
+   "SLV": [
+    "SLV",
+    "SIVR"
+   ],
+   "EWZ": [
+    "EWZ"
+   ],
+   "BBJP": [
+    "EWJ",
+    "FLJP",
+    "BBJP"
+   ],
+   "XHB": [
+    "XHB",
+    "ITB"
+   ],
+   "XLB": [
+    "XLB",
+    "VAW"
+   ],
+   "XLC": [
+    "VOX",
+    "XLC"
+   ],
+   "ARKK": [
+    "ARKK"
+   ],
+   "XRT": [
+    "XRT"
+   ],
+   "INDA": [
+    "INDA",
+    "FLIN"
+   ],
+   "USO": [
+    "USO",
+    "BNO"
+   ],
+   "EWY": [
+    "EWY"
+   ],
+   "EWT": [
+    "EWT"
+   ],
+   "OIH": [
+    "OIH"
+   ],
+   "MTUM": [
+    "MTUM"
+   ],
+   "EWW": [
+    "EWW"
+   ],
+   "ASHR": [
+    "ASHR"
+   ],
+   "XME": [
+    "XME"
+   ],
+   "UNG": [
+    "UNG"
+   ],
+   "AMLP": [
+    "AMLP"
+   ],
+   "DXJ": [
+    "DXJ"
+   ],
+   "KIE": [
+    "KIE",
+    "IAK"
+   ],
+   "MSOS": [
+    "MSOS"
+   ],
+   "ITA": [
+    "ITA"
+   ],
+   "JETS": [
+    "JETS"
+   ],
+   "EWH": [
+    "EWH"
+   ],
+   "IHI": [
+    "IHI"
+   ],
+   "IYT": [
+    "IYT"
+   ],
+   "EWU": [
+    "EWU"
+   ],
+   "CIBR": [
+    "CIBR"
+   ],
+   "AIRR": [
+    "AIRR"
+   ],
+   "FPE": [
+    "FPE"
+   ],
+   "FLTR": [
+    "FLTR"
+   ],
+   "KSA": [
+    "KSA"
+   ],
+   "EWL": [
+    "EWL"
+   ],
+   "PPLT": [
+    "PPLT"
+   ],
+   "SMIN": [
+    "SMIN"
+   ],
+   "FTSL": [
+    "FTSL"
+   ],
+   "BIZD": [
+    "BIZD"
+   ],
+   "IYZ": [
+    "IYZ"
+   ],
+   "ARGT": [
+    "ARGT"
+   ],
+   "EWI": [
+    "EWI"
+   ],
+   "PFFA": [
+    "PFFA"
+   ],
+   "PALL": [
+    "PALL"
+   ],
+   "EIDO": [
+    "EIDO"
+   ],
+   "IAI": [
+    "IAI"
+   ],
+   "EWS": [
+    "EWS"
+   ],
+   "EWM": [
+    "EWM"
+   ],
+   "REM": [
+    "REM"
+   ],
+   "VRP": [
+    "VRP"
+   ],
+   "DBA": [
+    "DBA"
+   ],
+   "LVHI": [
+    "LVHI"
+   ],
+   "PTLC": [
+    "PTLC"
+   ],
+   "EZA": [
+    "EZA"
+   ],
+   "FLBL": [
+    "FLBL"
+   ],
+   "ECH": [
+    "ECH"
+   ],
+   "IVOL": [
+    "IVOL"
+   ]
+  }
+ },
+ {
+  "as_of": "2025-12-31",
+  "cash": "SGOV",
+  "eligible": 585,
+  "clusters": 315,
+  "core": [
+   "SGOV",
+   "SPYM",
+   "VEA",
+   "VWO",
+   "AGG",
+   "SPTL",
+   "SCHP",
+   "SPHY",
+   "SCHH",
+   "PDBC",
+   "IAUM",
+   "DBMF"
+  ],
+  "core_classes": [
+   "cash",
+   "us_equity",
+   "intl_equity",
+   "em_equity",
+   "us_bond_core",
+   "us_treasury_long",
+   "tips",
+   "hy_credit",
+   "real_estate",
+   "commodities",
+   "gold",
+   "managed_futures"
+  ],
+  "extended": 16,
+  "granular": 76,
+  "lists": {
+   "core": [
+    "SGOV",
+    "SPYM",
+    "VEA",
+    "VWO",
+    "AGG",
+    "SPTL",
+    "SCHP",
+    "SPHY",
+    "SCHH",
+    "PDBC",
+    "IAUM",
+    "DBMF"
+   ],
+   "extended": [
+    "VUG",
+    "VB",
+    "SCHV",
+    "VWOB",
+    "BNDX",
+    "PFF",
+    "SRLN",
+    "ICVT",
+    "AVDV",
+    "EMLC",
+    "JPIE",
+    "UCON",
+    "VNQI",
+    "FSEC",
+    "IGOV",
+    "FXF"
+   ],
+   "granular": [
+    "SOXX",
+    "XLV",
+    "GDX",
+    "XLE",
+    "XLY",
+    "MCHI",
+    "SIVR",
+    "XLP",
+    "KRE",
+    "XBI",
+    "XLU",
+    "EWZ",
+    "ARKK",
+    "XLC",
+    "XLB",
+    "BBJP",
+    "XHB",
+    "IGV",
+    "XRT",
+    "EWY",
+    "USO",
+    "INDA",
+    "SPMO",
+    "ASHR",
+    "EWT",
+    "XME",
+    "ITA",
+    "EWC",
+    "OIH",
+    "EWW",
+    "EWU",
+    "JETS",
+    "MOAT",
+    "ARKG",
+    "CIBR",
+    "EWH",
+    "IHI",
+    "KIE",
+    "PPLT",
+    "DXJ",
+    "AIRR",
+    "PALL",
+    "MSOS",
+    "IYT",
+    "EUFN",
+    "ARGT",
+    "FPE",
+    "IYZ",
+    "KSA",
+    "EWL",
+    "JBBB",
+    "MLPX",
+    "IAI",
+    "MORT",
+    "EWS",
+    "LVHI",
+    "UTES",
+    "VNM",
+    "ECH",
+    "IHF",
+    "CPER",
+    "FXY",
+    "FXE",
+    "VRP",
+    "EPOL",
+    "SMIN",
+    "EZA",
+    "MLPA",
+    "CLOI",
+    "EIDO",
+    "ARKX",
+    "CTA",
+    "PTLC",
+    "DTCR",
+    "GREK",
+    "IVOL"
+   ]
+  },
+  "chains": {
+   "SGOV": [
+    "SGOV"
+   ],
+   "SPYM": [
+    "SPY",
+    "IVV",
+    "IWB",
+    "IWV",
+    "SPTM",
+    "VTI",
+    "ITOT",
+    "VV",
+    "SUSA",
+    "SPYM",
+    "SCHB",
+    "SCHX",
+    "VOO",
+    "VONE",
+    "VTHR",
+    "LRGF",
+    "GSLC",
+    "ESGU",
+    "PBUS",
+    "SCHK",
+    "BBUS",
+    "RECS",
+    "DFAU",
+    "DFUS",
+    "QDPL"
+   ],
+   "VEA": [
+    "EFA",
+    "SPDW",
+    "VEA",
+    "SCHF",
+    "IEFA",
+    "INTF",
+    "GSIE",
+    "DIVI",
+    "ESGD",
+    "IDEV",
+    "AVDE",
+    "DFAI",
+    "DFIC",
+    "JIRE"
+   ],
+   "VWO": [
+    "EEM",
+    "VWO",
+    "SPEM",
+    "AAXJ",
+    "SCHE",
+    "IEMG",
+    "ESGE",
+    "AVEM",
+    "DFAE",
+    "DFEM"
+   ],
+   "AGG": [
+    "AGG",
+    "BIV",
+    "BND",
+    "SPAB",
+    "SCHZ",
+    "BOND",
+    "IUSB",
+    "FBND",
+    "FIXD",
+    "HTRB",
+    "UITB",
+    "EAGG",
+    "JCPB",
+    "FLCB",
+    "AVIG"
+   ],
+   "SPTL": [
+    "TLT",
+    "TLH",
+    "BLV",
+    "SPTL",
+    "VGLT",
+    "SCHQ"
+   ],
+   "SCHP": [
+    "TIP",
+    "SCHP"
+   ],
+   "SPHY": [
+    "HYG",
+    "JNK",
+    "SPHY",
+    "HYLB",
+    "HYDB",
+    "USHY"
+   ],
+   "SCHH": [
+    "IYR",
+    "RWR",
+    "VNQ",
+    "USRT",
+    "SCHH",
+    "REET",
+    "FREL",
+    "XLRE",
+    "DFAR",
+    "DFGR"
+   ],
+   "PDBC": [
+    "DBC",
+    "PDBC"
+   ],
+   "IAUM": [
+    "GLD",
+    "IAU",
+    "SGOL",
+    "OUNZ",
+    "BAR",
+    "GLDM",
+    "AAAU",
+    "IAUM"
+   ],
+   "DBMF": [
+    "DBMF"
+   ],
+   "VUG": [
+    "QQQ",
+    "IWF",
+    "ONEQ",
+    "VUG",
+    "ILCG",
+    "MGK",
+    "IWY",
+    "SCHG",
+    "VONG",
+    "TMFC",
+    "FBCG",
+    "QQQM",
+    "JGRO",
+    "QGRW"
+   ],
+   "VB": [
+    "IJR",
+    "IWM",
+    "IJT",
+    "SLYG",
+    "VB",
+    "SCHA",
+    "VIOO",
+    "VTWO",
+    "SPSM",
+    "FNDA",
+    "SMLF",
+    "SMMD",
+    "DFAS"
+   ],
+   "SCHV": [
+    "IWD",
+    "SCHV",
+    "VONV",
+    "JAVA",
+    "DFUV",
+    "DFLV"
+   ],
+   "VWOB": [
+    "EMB",
+    "VWOB"
+   ],
+   "BNDX": [
+    "BNDX",
+    "IAGG"
+   ],
+   "PFF": [
+    "PFF",
+    "PFFD"
+   ],
+   "SRLN": [
+    "SRLN"
+   ],
+   "ICVT": [
+    "CWB",
+    "ICVT"
+   ],
+   "AVDV": [
+    "AVDV",
+    "DISV"
+   ],
+   "EMLC": [
+    "EMLC"
+   ],
+   "JPIE": [
+    "JPIE"
+   ],
+   "UCON": [
+    "UCON"
+   ],
+   "VNQI": [
+    "VNQI"
+   ],
+   "FSEC": [
+    "FSEC"
+   ],
+   "IGOV": [
+    "IGOV"
+   ],
+   "FXF": [
+    "FXF"
+   ],
+   "SOXX": [
+    "SMH",
+    "SOXX",
+    "SOXQ"
+   ],
+   "XLV": [
+    "XLV",
+    "IYH",
+    "IXJ",
+    "VHT",
+    "FHLC"
+   ],
+   "GDX": [
+    "GDX",
+    "RING"
+   ],
+   "XLE": [
+    "XLE",
+    "IYE",
+    "IXC",
+    "VDE",
+    "FENY"
+   ],
+   "XLY": [
+    "XLY",
+    "VCR",
+    "FDIS"
+   ],
+   "MCHI": [
+    "FXI",
+    "MCHI"
+   ],
+   "SIVR": [
+    "SLV",
+    "SIVR"
+   ],
+   "XLP": [
+    "XLP",
+    "VDC",
+    "FSTA"
+   ],
+   "KRE": [
+    "KBE",
+    "IAT",
+    "KRE"
+   ],
+   "XBI": [
+    "XBI"
+   ],
+   "XLU": [
+    "XLU",
+    "IDU",
+    "VPU",
+    "FUTY"
+   ],
+   "EWZ": [
+    "EWZ"
+   ],
+   "ARKK": [
+    "ARKK"
+   ],
+   "XLC": [
+    "VOX",
+    "FCOM",
+    "XLC"
+   ],
+   "XLB": [
+    "XLB",
+    "VAW"
+   ],
+   "BBJP": [
+    "EWJ",
+    "FLJP",
+    "BBJP"
+   ],
+   "XHB": [
+    "XHB",
+    "ITB"
+   ],
+   "IGV": [
+    "IGV"
+   ],
+   "XRT": [
+    "XRT"
+   ],
+   "EWY": [
+    "EWY"
+   ],
+   "USO": [
+    "USO"
+   ],
+   "INDA": [
+    "EPI",
+    "INDA",
+    "FLIN"
+   ],
+   "SPMO": [
+    "SPMO"
+   ],
+   "ASHR": [
+    "ASHR"
+   ],
+   "EWT": [
+    "EWT"
+   ],
+   "XME": [
+    "XME"
+   ],
+   "ITA": [
+    "ITA"
+   ],
+   "EWC": [
+    "EWC",
+    "BBCA"
+   ],
+   "OIH": [
+    "OIH"
+   ],
+   "EWW": [
+    "EWW"
+   ],
+   "EWU": [
+    "EWU"
+   ],
+   "JETS": [
+    "JETS"
+   ],
+   "MOAT": [
+    "MOAT"
+   ],
+   "ARKG": [
+    "ARKG"
+   ],
+   "CIBR": [
+    "HACK",
+    "CIBR"
+   ],
+   "EWH": [
+    "EWH"
+   ],
+   "IHI": [
+    "IHI"
+   ],
+   "KIE": [
+    "KIE"
+   ],
+   "PPLT": [
+    "PPLT",
+    "PLTM"
+   ],
+   "DXJ": [
+    "DXJ"
+   ],
+   "AIRR": [
+    "AIRR"
+   ],
+   "PALL": [
+    "PALL"
+   ],
+   "MSOS": [
+    "MSOS"
+   ],
+   "IYT": [
+    "IYT"
+   ],
+   "EUFN": [
+    "EUFN"
+   ],
+   "ARGT": [
+    "ARGT"
+   ],
+   "FPE": [
+    "FPE"
+   ],
+   "IYZ": [
+    "IYZ"
+   ],
+   "KSA": [
+    "KSA"
+   ],
+   "EWL": [
+    "EWL"
+   ],
+   "JBBB": [
+    "JBBB"
+   ],
+   "MLPX": [
+    "MLPX"
+   ],
+   "IAI": [
+    "IAI"
+   ],
+   "MORT": [
+    "REM",
+    "MORT"
+   ],
+   "EWS": [
+    "EWS"
+   ],
+   "LVHI": [
+    "LVHI"
+   ],
+   "UTES": [
+    "UTES"
+   ],
+   "VNM": [
+    "VNM"
+   ],
+   "ECH": [
+    "ECH"
+   ],
+   "IHF": [
+    "IHF"
+   ],
+   "CPER": [
+    "CPER"
+   ],
+   "FXY": [
+    "FXY"
+   ],
+   "FXE": [
+    "FXE"
+   ],
+   "VRP": [
+    "VRP"
+   ],
+   "EPOL": [
+    "EPOL"
+   ],
+   "SMIN": [
+    "SMIN"
+   ],
+   "EZA": [
+    "EZA"
+   ],
+   "MLPA": [
+    "MLPA"
+   ],
+   "CLOI": [
+    "CLOI"
+   ],
+   "EIDO": [
+    "EIDO"
+   ],
+   "ARKX": [
+    "ARKX"
+   ],
+   "CTA": [
+    "CTA"
+   ],
+   "PTLC": [
+    "PTLC"
+   ],
+   "DTCR": [
+    "DTCR"
+   ],
+   "GREK": [
+    "GREK"
+   ],
+   "IVOL": [
+    "IVOL"
+   ]
+  }
+ },
+ {
+  "as_of": "2026-11-27",
+  "cash": "SGOV",
+  "eligible": 735,
+  "clusters": 423,
+  "core": [
+   "SGOV",
+   "SPYM",
+   "IDEV",
+   "IEMG",
+   "AGG",
+   "SPTL",
+   "SCHP",
+   "SCYB",
+   "SCHH",
+   "PDBC",
+   "IAUM",
+   "KMLM"
+  ],
+  "core_classes": [
+   "cash",
+   "us_equity",
+   "intl_equity",
+   "em_equity",
+   "us_bond_core",
+   "us_treasury_long",
+   "tips",
+   "hy_credit",
+   "real_estate",
+   "commodities",
+   "gold",
+   "managed_futures"
+  ],
+  "extended": 16,
+  "granular": 100,
+  "lists": {
+   "core": [
+    "SGOV",
+    "SPYM",
+    "IDEV",
+    "IEMG",
+    "AGG",
+    "SPTL",
+    "SCHP",
+    "SCYB",
+    "SCHH",
+    "PDBC",
+    "IAUM",
+    "KMLM"
+   ],
+   "extended": [
+    "SPYG",
+    "VB",
+    "VTV",
+    "VWOB",
+    "BNDX",
+    "ICVT",
+    "PFF",
+    "IWP",
+    "AVDV",
+    "SRLN",
+    "IJS",
+    "EMLC",
+    "FSEC",
+    "FXY",
+    "BWX",
+    "SYSB"
+   ],
+   "granular": [
+    "SOXQ",
+    "FLKR",
+    "RING",
+    "XLE",
+    "XLF",
+    "XLV",
+    "XBI",
+    "KRE",
+    "XLP",
+    "IGV",
+    "XLU",
+    "SIVR",
+    "EWZ",
+    "XLY",
+    "MCHI",
+    "XLC",
+    "USO",
+    "XLB",
+    "FLJP",
+    "ARKK",
+    "XHB",
+    "XRT",
+    "INDA",
+    "XME",
+    "ARKG",
+    "ITA",
+    "CIBR",
+    "IHI",
+    "ASHR",
+    "BBCA",
+    "OIH",
+    "VFLO",
+    "JETS",
+    "EWW",
+    "AIRR",
+    "KIE",
+    "EWA",
+    "SHLD",
+    "EWH",
+    "MOAT",
+    "DBMF",
+    "IYT",
+    "EUFN",
+    "EFAV",
+    "CQQQ",
+    "LVHI",
+    "IYZ",
+    "DXJ",
+    "FDL",
+    "PPLT",
+    "FLTR",
+    "EWS",
+    "IHF",
+    "DBA",
+    "MLPX",
+    "BOTZ",
+    "EWL",
+    "MORT",
+    "CRAK",
+    "DTCR",
+    "FPE",
+    "MSOS",
+    "PALL",
+    "ARKX",
+    "KSTR",
+    "KSA",
+    "CPER",
+    "JBBB",
+    "EIDO",
+    "ECH",
+    "EPOL",
+    "MOO",
+    "UFO",
+    "CTA",
+    "VRP",
+    "VNQI",
+    "ARGT",
+    "BKGI",
+    "CLOI",
+    "UTES",
+    "WEAT",
+    "EZA",
+    "PTF",
+    "MLPA",
+    "SDIV",
+    "PWRD",
+    "CLOZ",
+    "VNM",
+    "XPH",
+    "FXE",
+    "JSI",
+    "INFL",
+    "COLO",
+    "EIS",
+    "SAMT",
+    "POWR",
+    "PTLC",
+    "CORN",
+    "EWM",
+    "SMIN"
+   ]
+  },
+  "chains": {
+   "SGOV": [
+    "SGOV"
+   ],
+   "SPYM": [
+    "SPY",
+    "IVV",
+    "IWB",
+    "IWV",
+    "SPTM",
+    "VTI",
+    "ITOT",
+    "VV",
+    "SUSA",
+    "SPYM",
+    "SCHB",
+    "SCHX",
+    "VOO",
+    "VONE",
+    "VTHR",
+    "LRGF",
+    "GSLC",
+    "ESGU",
+    "PBUS",
+    "SCHK",
+    "ESGV",
+    "BBUS",
+    "BKLC",
+    "GSUS",
+    "DFAU",
+    "DFUS",
+    "TSPA",
+    "QDPL",
+    "JPEF",
+    "FELC"
+   ],
+   "IDEV": [
+    "EFA",
+    "IEFA",
+    "INTF",
+    "GSIE",
+    "DIVI",
+    "ESGD",
+    "IDEV",
+    "AVDE",
+    "DFAI",
+    "DFIC",
+    "JIRE",
+    "TOUS",
+    "FENI"
+   ],
+   "IEMG": [
+    "EEM",
+    "AAXJ",
+    "EEMA",
+    "IEMG",
+    "GEM",
+    "EMGF",
+    "ESGE",
+    "AVEM",
+    "DFAE",
+    "DFEM"
+   ],
+   "AGG": [
+    "AGG",
+    "BIV",
+    "BND",
+    "SPAB",
+    "SCHZ",
+    "BOND",
+    "IUSB",
+    "FBND",
+    "GTO",
+    "FIXD",
+    "HTRB",
+    "UITB",
+    "EAGG",
+    "JCPB",
+    "FLCB",
+    "BKAG",
+    "AVIG",
+    "DFCF",
+    "PTRB",
+    "CGCB",
+    "FTCB"
+   ],
+   "SPTL": [
+    "TLT",
+    "TLH",
+    "BLV",
+    "SPTL",
+    "VGLT",
+    "SCHQ"
+   ],
+   "SCHP": [
+    "TIP",
+    "SCHP"
+   ],
+   "SCYB": [
+    "HYG",
+    "JNK",
+    "SPHY",
+    "HYLB",
+    "HYDB",
+    "USHY",
+    "SCYB"
+   ],
+   "SCHH": [
+    "IYR",
+    "ICF",
+    "VNQ",
+    "SCHH",
+    "FREL",
+    "XLRE",
+    "DFAR"
+   ],
+   "PDBC": [
+    "DBC",
+    "PDBC"
+   ],
+   "IAUM": [
+    "GLD",
+    "IAU",
+    "SGOL",
+    "OUNZ",
+    "BAR",
+    "GLDM",
+    "AAAU",
+    "IGLD",
+    "IAUM"
+   ],
+   "KMLM": [
+    "KMLM"
+   ],
+   "SPYG": [
+    "QQQ",
+    "IVW",
+    "IWF",
+    "IUSG",
+    "SPYG",
+    "ONEQ",
+    "ILCG",
+    "IWY",
+    "VOOG",
+    "VONG",
+    "SPUS",
+    "QQQM",
+    "QGRW",
+    "FELG"
+   ],
+   "VB": [
+    "IWM",
+    "VB",
+    "SCHA",
+    "VTWO",
+    "SMLF",
+    "SMMD",
+    "ESML",
+    "FESM"
+   ],
+   "VTV": [
+    "VTV",
+    "MGV",
+    "SCHV"
+   ],
+   "VWOB": [
+    "EMB",
+    "VWOB"
+   ],
+   "BNDX": [
+    "BNDX",
+    "IAGG"
+   ],
+   "ICVT": [
+    "CWB",
+    "ICVT"
+   ],
+   "PFF": [
+    "PFF",
+    "PFFD"
+   ],
+   "IWP": [
+    "IWP"
+   ],
+   "AVDV": [
+    "AVDV",
+    "DISV"
+   ],
+   "SRLN": [
+    "SRLN"
+   ],
+   "IJS": [
+    "IJS",
+    "SLYV",
+    "RWJ",
+    "VIOV"
+   ],
+   "EMLC": [
+    "EMLC"
+   ],
+   "FSEC": [
+    "FSEC"
+   ],
+   "FXY": [
+    "FXY"
+   ],
+   "BWX": [
+    "BWX"
+   ],
+   "SYSB": [
+    "SYSB"
+   ],
+   "SOXQ": [
+    "SMH",
+    "SOXX",
+    "FTXL",
+    "SOXQ"
+   ],
+   "FLKR": [
+    "EWY",
+    "FLKR"
+   ],
+   "RING": [
+    "GDX",
+    "GDXJ",
+    "RING"
+   ],
+   "XLE": [
+    "XLE",
+    "IYE",
+    "VDE",
+    "RSPG",
+    "FENY"
+   ],
+   "XLF": [
+    "XLF",
+    "IYF",
+    "IYG",
+    "VFH",
+    "FNCL"
+   ],
+   "XLV": [
+    "XLV",
+    "IYH",
+    "IXJ",
+    "VHT",
+    "FHLC"
+   ],
+   "XBI": [
+    "XBI"
+   ],
+   "KRE": [
+    "KBE",
+    "KRE"
+   ],
+   "XLP": [
+    "XLP",
+    "VDC",
+    "FSTA"
+   ],
+   "IGV": [
+    "IGV"
+   ],
+   "XLU": [
+    "XLU",
+    "IDU",
+    "VPU",
+    "FUTY"
+   ],
+   "SIVR": [
+    "SLV",
+    "SIVR"
+   ],
+   "EWZ": [
+    "EWZ"
+   ],
+   "XLY": [
+    "XLY",
+    "VCR",
+    "FDIS"
+   ],
+   "MCHI": [
+    "FXI",
+    "MCHI"
+   ],
+   "XLC": [
+    "VOX",
+    "FCOM",
+    "XLC"
+   ],
+   "USO": [
+    "USO"
+   ],
+   "XLB": [
+    "XLB",
+    "VAW"
+   ],
+   "FLJP": [
+    "EWJ",
+    "IPAC",
+    "FLJP",
+    "BBJP"
+   ],
+   "ARKK": [
+    "ARKK"
+   ],
+   "XHB": [
+    "XHB",
+    "ITB"
+   ],
+   "XRT": [
+    "XRT"
+   ],
+   "INDA": [
+    "EPI",
+    "INDA",
+    "FLIN"
+   ],
+   "XME": [
+    "XME"
+   ],
+   "ARKG": [
+    "ARKG"
+   ],
+   "ITA": [
+    "ITA"
+   ],
+   "CIBR": [
+    "CIBR"
+   ],
+   "IHI": [
+    "IHI"
+   ],
+   "ASHR": [
+    "ASHR"
+   ],
+   "BBCA": [
+    "EWC",
+    "BBCA"
+   ],
+   "OIH": [
+    "OIH",
+    "IEZ",
+    "XES"
+   ],
+   "VFLO": [
+    "VFLO"
+   ],
+   "JETS": [
+    "JETS"
+   ],
+   "EWW": [
+    "EWW"
+   ],
+   "AIRR": [
+    "AIRR"
+   ],
+   "KIE": [
+    "KIE"
+   ],
+   "EWA": [
+    "EWA"
+   ],
+   "SHLD": [
+    "SHLD"
+   ],
+   "EWH": [
+    "EWH"
+   ],
+   "MOAT": [
+    "MOAT"
+   ],
+   "DBMF": [
+    "DBMF"
+   ],
+   "IYT": [
+    "IYT"
+   ],
+   "EUFN": [
+    "EUFN"
+   ],
+   "EFAV": [
+    "EFAV"
+   ],
+   "CQQQ": [
+    "CQQQ"
+   ],
+   "LVHI": [
+    "LVHI"
+   ],
+   "IYZ": [
+    "IYZ"
+   ],
+   "DXJ": [
+    "DXJ"
+   ],
+   "FDL": [
+    "FDL"
+   ],
+   "PPLT": [
+    "PPLT"
+   ],
+   "FLTR": [
+    "FLTR"
+   ],
+   "EWS": [
+    "EWS"
+   ],
+   "IHF": [
+    "IHF"
+   ],
+   "DBA": [
+    "DBA"
+   ],
+   "MLPX": [
+    "MLPX"
+   ],
+   "BOTZ": [
+    "BOTZ"
+   ],
+   "EWL": [
+    "EWL"
+   ],
+   "MORT": [
+    "REM",
+    "MORT"
+   ],
+   "CRAK": [
+    "CRAK"
+   ],
+   "DTCR": [
+    "DTCR"
+   ],
+   "FPE": [
+    "FPE"
+   ],
+   "MSOS": [
+    "MSOS"
+   ],
+   "PALL": [
+    "PALL"
+   ],
+   "ARKX": [
+    "ARKX"
+   ],
+   "KSTR": [
+    "KSTR"
+   ],
+   "KSA": [
+    "KSA"
+   ],
+   "CPER": [
+    "CPER"
+   ],
+   "JBBB": [
+    "JBBB"
+   ],
+   "EIDO": [
+    "EIDO"
+   ],
+   "ECH": [
+    "ECH"
+   ],
+   "EPOL": [
+    "EPOL"
+   ],
+   "MOO": [
+    "MOO"
+   ],
+   "UFO": [
+    "UFO"
+   ],
+   "CTA": [
+    "CTA"
+   ],
+   "VRP": [
+    "VRP"
+   ],
+   "VNQI": [
+    "VNQI"
+   ],
+   "ARGT": [
+    "ARGT"
+   ],
+   "BKGI": [
+    "BKGI"
+   ],
+   "CLOI": [
+    "CLOI"
+   ],
+   "UTES": [
+    "UTES"
+   ],
+   "WEAT": [
+    "WEAT"
+   ],
+   "EZA": [
+    "EZA"
+   ],
+   "PTF": [
+    "PTF"
+   ],
+   "MLPA": [
+    "MLPA"
+   ],
+   "SDIV": [
+    "SDIV"
+   ],
+   "PWRD": [
+    "PWRD"
+   ],
+   "CLOZ": [
+    "CLOZ"
+   ],
+   "VNM": [
+    "VNM"
+   ],
+   "XPH": [
+    "XPH"
+   ],
+   "FXE": [
+    "FXE"
+   ],
+   "JSI": [
+    "JSI"
+   ],
+   "INFL": [
+    "INFL"
+   ],
+   "COLO": [
+    "COLO"
+   ],
+   "EIS": [
+    "EIS"
+   ],
+   "SAMT": [
+    "SAMT"
+   ],
+   "POWR": [
+    "POWR"
+   ],
+   "PTLC": [
+    "PTLC"
+   ],
+   "CORN": [
+    "CORN"
+   ],
+   "EWM": [
+    "EWM"
+   ],
+   "SMIN": [
+    "SMIN"
+   ]
+  }
+ }
+]

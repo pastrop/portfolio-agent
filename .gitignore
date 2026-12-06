@@ -25,3 +25,14 @@ runs/
 
 # Local-only session notes for fresh Claude Code sessions
 SESSION_NOTES.md
+
+# Re-creatable download caches: fund-universe pipeline (~225 MB), review evidence prices
+universe/.cache/
+engine/.cache/
+review/data/
+
+# Household tool: your own household file, its reports and the Yahoo cache stay local
+household/private/
+household/.cache/
+household_check*.json
+household_check*.md

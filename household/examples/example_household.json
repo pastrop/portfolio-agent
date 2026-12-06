@@ -1,0 +1,32 @@
+{
+  "_comment": [
+    "Made-up household from review/HOUSEHOLD_PLAN.md section 3. Not anyone's real accounts.",
+    "Prices are pinned so the values match the plan ($100k of AAPL and so on).",
+    "Delete the \"price\" lines to value it at today's Yahoo prices."
+  ],
+  "settings": {"limit": 0.15, "federal_income": 0.24, "federal_gains": 0.15,
+               "state": 0.05, "withdrawal_tax": 0.29, "inflation": 0.025},
+  "accounts": [
+    {"name": "Brokerage", "type": "taxable",
+     "holdings": [
+       {"symbol": "AAPL", "price": 250,
+        "lots": [{"date": "2012-05-01", "shares": 400, "cost": 15000}]},
+       {"symbol": "MSFT", "price": 500,
+        "lots": [{"date": "2019-06-03", "shares": 100, "cost": 20000}]},
+       {"symbol": "VOO", "price": 600,
+        "lots": [{"date": "2016-03-01", "shares": 250, "cost": 70000}]},
+       {"symbol": "BND", "price": 80,
+        "lots": [{"date": "2021-08-02", "shares": 625, "cost": 56000}]},
+       {"symbol": "VUSXX", "shares": 50000}],
+     "reinvest_dividends": ["VOO"]},
+    {"name": "401(k)", "type": "traditional",
+     "holdings": [
+       {"symbol": "VFIAX", "shares": 500, "price": 700},
+       {"symbol": "VBTLX", "shares": 10000, "price": 10}],
+     "menu": ["VFIAX", "VBTLX", "VTIAX", "VMFXX"],
+     "contributions": [{"symbol": "VFIAX", "amount": 2000, "every": "month"}]},
+    {"name": "Roth IRA", "type": "roth",
+     "holdings": [{"symbol": "QQQ", "shares": 250, "price": 600}]}
+  ],
+  "keep": [{"account": "Brokerage", "symbol": "VUSXX", "at_least": 50000}]
+}

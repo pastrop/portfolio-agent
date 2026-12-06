@@ -120,14 +120,15 @@ The harness started as the original three-agent pattern (Planner → Generator �
 
 ## Running
 
-This project is a [uv](https://docs.astral.sh/uv/) workspace member of the parent `testbench` project. All dependencies are managed through uv — no manual `pip install`.
+This project is a standalone [uv](https://docs.astral.sh/uv/) project: `pyproject.toml` lists the packages it needs, `uv.lock` pins their exact versions and `.python-version` picks Python 3.13. All dependencies are managed through uv — no manual `pip install`. To add a package, run `uv add <name>`; it updates `pyproject.toml` and `uv.lock` together.
 
 ### First-time setup
 
-From the repository root (`testbench/`):
+From the repository root:
 
 ```bash
-uv sync
+uv sync         # creates .venv/ (git-ignored) with the versions in uv.lock
+uv run pytest   # runs the tests in tests/
 ```
 
 ### Set the API key
@@ -238,6 +239,12 @@ Each run produces two files in the directory it was run from:
   standalone report). Large sleeves (≥10%) lacking stress-window history get
   a long-history stand-in automatically (disclosed in the output; see
   `whatif/README.md`).
+- **`universe/`** — deterministic fund-list pipeline, no LLM: turns every
+  US-listed ETF into short, nested lists of distinct exposures, as of today or
+  any past year-end.
+- **`engine/`** — walk-forward scoreboard, no LLM: re-runs portfolio methods at
+  every past decision date on data available then, and scores them (and this
+  tool's saved outputs) against simple baselines.
 
 ## Configuration
 
