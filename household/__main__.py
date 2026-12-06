@@ -80,13 +80,21 @@ def _import(args) -> int:
         return 1
     if not lots:
         print("No purchases found in the file.", file=sys.stderr)
+        for n in notes:
+            print(f"  note: {n}", file=sys.stderr)
         return 1
     summary = importer.merge_into(args.into, args.account, lots, account_type=args.type)
     verb = "Created" if summary["created_account"] else "Updated"
     print(f"{verb} account '{args.account}' in {args.into}:")
     for sym, d in summary["symbols"].items():
-        print(f"  {sym}: {d['purchases']} purchases, {d['shares']:,.4f} shares, "
-              f"cost ${d['cost']:,.2f}")
+        k = d["purchases"]
+        line = (f"  {sym}: {k} purchase{'' if k == 1 else 's'}, {d['shares']:,.4f} shares, "
+                f"cost ${d['cost']:,.2f}")
+        before = d.get("shares_before")
+        if before is not None and abs(before - d["shares"]) > schema.SHARE_TOLERANCE:
+            line += f" (was {before:,.4f} shares"
+            line += "; check that the CSV lists every purchase)" if d["shares"] < before else ")"
+        print(line)
     for n in notes:
         print(f"  note: {n}")
     return 0

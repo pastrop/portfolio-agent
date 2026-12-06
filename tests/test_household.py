@@ -585,6 +585,82 @@ def test_import_cost_per_share_column(tmp_path):
     assert lots["VTI"][0]["cost"] == pytest.approx(14800)
 
 
+def test_import_cost_per_share_flag(tmp_path):
+    # the flag with a plain cost column: that column holds the price per share
+    csv_path = tmp_path / "lots.csv"
+    csv_path.write_text("Symbol,Date Acquired,Quantity,Cost\nVTI,2019-03-01,100,148.00\n")
+    lots, notes = importer.read_lots(str(csv_path), cost_per_share=True)
+    assert lots["VTI"][0]["cost"] == pytest.approx(14800) and notes == []
+    # with both columns the total is used, unless the flag asks for the per-share one
+    csv_path.write_text("Symbol,Date Acquired,Quantity,Cost Basis,Cost Per Share\n"
+                        "VTI,2019-03-01,100,15000,148\n")
+    assert importer.read_lots(str(csv_path))[0]["VTI"][0]["cost"] == 15000
+    assert importer.read_lots(str(csv_path), cost_per_share=True)[0]["VTI"][0]["cost"] \
+        == pytest.approx(14800)
+
+
+def test_import_notes_say_why_rows_are_skipped(tmp_path):
+    csv_path = tmp_path / "lots.csv"
+    csv_path.write_text(
+        "Symbol,Date Acquired,Quantity,Cost Basis\n"
+        "VTI,2019-03-01,100,\"(14,800.00)\"\n"
+        "BND,Various,10,$800\n"
+        "VXUS,2019-03-01,0,$100\n"
+        "VEA,2019-03-01,10,\n"
+        "VWO,2019-03-01,10,n/a\n"
+        "AAPL,2019-03-01,10,$1500\n")
+    lots, notes = importer.read_lots(str(csv_path))
+    assert lots == {"AAPL": [{"date": "2019-03-01", "shares": 10, "cost": 1500}]}
+    assert notes == ["line 2: skipped VTI: cost '(14,800.00)' is negative",
+                     "line 3: skipped BND: date 'Various' is not a date",
+                     "line 4: skipped VXUS: shares '0' is not a number above 0",
+                     "line 5: skipped VEA: no cost",
+                     "line 6: skipped VWO: cost 'n/a' is not a number"]
+
+
+def test_import_failed_write_keeps_the_file(tmp_path, monkeypatch):
+    import stat
+    target = tmp_path / "household.json"
+
+    def vti(shares):
+        return {"VTI": [{"date": "2019-03-01", "shares": shares, "cost": 148.0 * shares}]}
+    importer.merge_into(str(target), "Brokerage", vti(100))
+    os.chmod(target, 0o640)
+    before = target.read_text()
+
+    def half_write(data, f, **kw):          # the disk fills up part way through
+        f.write('{"accounts": [')
+        raise OSError("No space left on device")
+    monkeypatch.setattr(importer.json, "dump", half_write)
+    with pytest.raises(OSError):
+        importer.merge_into(str(target), "Brokerage", vti(5))
+    assert target.read_text() == before
+    assert os.listdir(tmp_path) == ["household.json"]          # no temporary file left
+    monkeypatch.undo()
+    importer.merge_into(str(target), "Brokerage", vti(5))
+    assert json.loads(target.read_text())["accounts"][0]["holdings"][0]["shares"] == 5
+    assert stat.S_IMODE(os.stat(target).st_mode) == 0o640     # permissions kept
+
+
+def test_import_summary_keeps_previous_share_count(tmp_path):
+    target = tmp_path / "household.json"
+    target.write_text(json.dumps({"accounts": [{"name": "Brokerage", "type": "taxable",
+                                                "holdings": [
+        {"symbol": "VTI", "shares": 150},
+        {"symbol": "BND", "lots": [{"date": "2019-03-01", "shares": 5, "cost": 400},
+                                   {"date": "2020-03-02", "shares": 7, "cost": 560}]},
+        {"symbol": "CASH", "value": 100}]}]}))
+
+    def lot(shares):
+        return [{"date": "2021-03-01", "shares": shares, "cost": 100.0 * shares}]
+    summary = importer.merge_into(str(target), "Brokerage",
+                                  {"VTI": lot(100), "BND": lot(12), "VXUS": lot(10)})
+    assert {s: d["shares_before"] for s, d in summary["symbols"].items()} \
+        == {"BND": 12, "VTI": 150, "VXUS": None}
+    holdings = json.loads(target.read_text())["accounts"][0]["holdings"]
+    assert [h["symbol"] for h in holdings] == ["VTI", "BND", "CASH", "VXUS"]
+
+
 def test_cli_template_and_import(tmp_path, capsys):
     from household.__main__ import main
     p = str(tmp_path / "h.json")
@@ -596,6 +672,31 @@ def test_cli_template_and_import(tmp_path, capsys):
     hh = schema.load(p, today=TODAY)
     vti = next(h for h in hh.accounts[0].holdings if h.symbol == "VTI")
     assert vti.shares == 120 and vti.lots[0].cost == 17760
+
+
+def test_cli_import_explains_skips_and_share_changes(tmp_path, capsys):
+    from household.__main__ import main
+    p, csv_path = tmp_path / "h.json", tmp_path / "lots.csv"
+
+    def run(*extra):
+        return main(["import", str(csv_path), "--account", "Brokerage", "--into", str(p),
+                     *extra])
+    # nothing usable: say why each line was skipped, and write nothing
+    csv_path.write_text("Symbol,Date Acquired,Quantity,Cost Basis\nBND,Various,10,$800\n")
+    assert run() == 1
+    err = capsys.readouterr().err
+    assert "No purchases found" in err and "line 2: skipped BND: date 'Various'" in err
+    assert not p.exists()
+    # --cost-per-share with a plain cost column
+    csv_path.write_text("Symbol,Date Acquired,Quantity,Cost\nVTI,03/01/2019,100,148\n")
+    assert run("--cost-per-share") == 0
+    out = capsys.readouterr().out
+    assert "  VTI: 1 purchase, 100.0000 shares, cost $14,800.00\n" in out
+    # a later file with fewer shares says so
+    csv_path.write_text("Symbol,Date Acquired,Quantity,Cost\nVTI,03/01/2019,60,8880\n")
+    assert run() == 0
+    assert "(was 100.0000 shares; check that the CSV lists every purchase)" \
+        in capsys.readouterr().out
 
 
 def test_yahoo_yield_fields():

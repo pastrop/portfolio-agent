@@ -48,6 +48,21 @@ Options for `check`:
 - `--refresh` ignores the Yahoo cache in `household/.cache/` (prices are kept
   1 day and fund data 7 days).
 
+Options for `import`:
+- `--account NAME` names the account, which is created if it isn't in the
+  file; `--type` sets its type (default `taxable`);
+- `--into PATH` is the household file (default `household/private/household.json`);
+- `--cost-per-share` says the cost column is the price per share, not the total.
+
+For each symbol in the CSV, `import` replaces the holding's purchases and sets
+its share count to their total. When the count changes it prints the old one,
+for example `VTI: 1 purchase, 60.0000 shares, cost $8,880.00 (was 100.0000
+shares; check that the CSV lists every purchase)`. Lines it can't use are
+skipped, and each gets a note with the reason: a date such as `Various`, 0
+shares, or a cost that is missing or negative. The file is written to a
+temporary file first and then swapped in, so a failed import leaves it as it
+was.
+
 The first run on an 8-holding file took about 10 seconds, what-if's checks
 included.
 
@@ -261,7 +276,7 @@ active stock mutual funds, 0% for ETFs.
 
 ## Tests
 
-`tests/test_household.py` has 53 tests and uses no network. Yahoo data is
+`tests/test_household.py` has 58 tests and uses no network. Yahoo data is
 replaced by fixed data: the same returns, yields and fund weights that
 produced the plan's example. The tests reproduce:
 - the mix: 80.0/15.0/5.0 on the broker's numbers and 80.3/13.9/5.8 on your money;
@@ -275,13 +290,14 @@ They also cover:
 - a stand-in for every young holding;
 - tax by kind of income, including option-income funds such as JEPI;
 - validation of the input file;
-- the CSV import and the template;
+- the CSV import (including skipped lines, the per-share cost option and a
+  failed write) and the template;
 - the wash-sale and short-term warnings;
 - the company-size estimate;
 - Yahoo's yield fields.
 
 ```bash
-uv run pytest -q      # 133 passed
+uv run pytest -q      # 138 passed
 ```
 
 ## Known limits
