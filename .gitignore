@@ -36,3 +36,5 @@ household/private/
 household/.cache/
 household_check*.json
 household_check*.md
+household_plan*.json
+household_plan*.md

@@ -1,7 +1,8 @@
 # Household planner: plan (needs your approval)
 
-Status: H1 (the check) is built on branch `claude/household-check`; see
-`household/README.md`. H2–H4 are not started and each needs your go-ahead.
+Status: H1 (the check) is merged into main. H2 (the planner) is built on
+branch `claude/household-planner`; see `household/README.md`. H3–H4 are not
+started and each needs your go-ahead.
 
 ## Bottom line
 
@@ -531,6 +532,23 @@ Each phase ends with tests passing and a short README section with results.
   - the limit is still met after rounding;
   - the tax-limit mode works;
   - the example plan is reproduced: 40.7% stocks, −14.9% / −14.9%, $1,081 a year.
+- **Result:** on the same fixed data the planner gets 40.2% stocks,
+  −15.0% / −13.4% and $1,081 a year. The Roth holds T-bills instead of IUSB,
+  because the fund list puts IUSB in BND's near-copy group. The 401(k) buys
+  VBTLX at once, and the report asks you to check it, because share classes
+  are H3. `household/README.md` has the details and a live-data run.
+- **Changed after the first run on a real household** (2026-12-06), which put
+  all new stock money into one international fund:
+  - an S&P 500 fund is offered in any account that can buy ETFs, unless the
+    account holds a fund in the same category; an option-income fund such as
+    JEPI no longer blocks it;
+  - US and international stocks keep a split you set (`international_share`,
+    30% ± 5 points), because every stock fund is assumed to return the same;
+  - a 401(k), 403(b), 457 or TSP without a menu buys only the funds it holds;
+  - the loss limit has no default for `plan`; the report shows the plan at
+    5%, 10%, 15% and 20%;
+  - sale reasons give the planner's actual reason, wash-sale flags cover only
+    funds in the same category, and the smallest purchase is $1,000.
 
 **H3. Wash sales and realising losses.** About 300 lines plus tests.
 - **Builds:**

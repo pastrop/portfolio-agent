@@ -92,12 +92,14 @@ META = {
 CHAINS = {"VOO": ("SPY", "IVV", "VOO"), "BND": ("AGG", "BND"), "QQQ": ("QQQ",)}
 
 
-def make_prices() -> pd.DataFrame:
-    """Year-end closes that reproduce RETURNS, plus a last close on 2026-12-04."""
-    tickers = sorted({t for y in RETURNS.values() for t in y} | set(FIRST))
+def make_prices(first: dict[str, str] | None = None) -> pd.DataFrame:
+    """Year-end closes that reproduce RETURNS, plus a last close on 2026-12-04.
+    ``first``: each ticker's first trading day, if later than 2007."""
+    first = FIRST if first is None else first
+    tickers = sorted({t for y in RETURNS.values() for t in y} | set(first))
     rows: dict[pd.Timestamp, dict[str, float]] = {}
     for t in tickers:
-        start = pd.Timestamp(FIRST.get(t, "2007-01-01"))
+        start = pd.Timestamp(first.get(t, "2007-01-01"))
         pts = {pd.Timestamp("2007-12-31"): 100.0}
         for y in (2008, 2020, 2022):
             r = RETURNS[y].get(t)

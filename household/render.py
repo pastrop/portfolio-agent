@@ -41,7 +41,10 @@ def markdown(res: dict[str, Any]) -> str:
     push("# Household check")
     push("")
     push(f"{res.get('source') or 'household file'} · {res['as_of']} · loss limit "
-         f"{pct(limit, digits=0)} in a calendar year, judged on your money. No trades are "
+         f"{pct(limit, digits=0)}"
+         + ("" if res.get("limit_given", True) else " (the default: set settings.limit to "
+            "your own)")
+         + f" in a calendar year, judged on your money. No trades are "
          f"proposed; this is measurement only. Not tax advice.")
     push("")
 
@@ -295,12 +298,13 @@ def markdown(res: dict[str, Any]) -> str:
     return "\n".join(L)
 
 
-def write(res: dict[str, Any], out_dir: str, stem: str = "household_check") -> tuple[str, str]:
+def write(res: dict[str, Any], out_dir: str, stem: str = "household_check",
+          text: str | None = None) -> tuple[str, str]:
     os.makedirs(out_dir, exist_ok=True)
     md_path = os.path.join(out_dir, f"{stem}.md")
     json_path = os.path.join(out_dir, f"{stem}.json")
     with open(md_path, "w") as f:
-        f.write(markdown(res))
+        f.write(markdown(res) if text is None else text)
     with open(json_path, "w") as f:
         json.dump(res, f, indent=1, default=str)
     return md_path, json_path

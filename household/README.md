@@ -1,10 +1,10 @@
-# Household check (phase H1)
+# Household check and planner (phases H1 and H2)
 
 The household check measures all of your accounts as one portfolio: taxable,
 traditional (IRA, 401(k), 403(b)), Roth and HSA. Each account can hold stocks,
 ETFs, mutual funds, target-date funds, money-market funds, 401(k) funds with
-no public ticker, and uninvested cash. It proposes no trades. The planner that
-proposes trades is phase H2 (see `review/HOUSEHOLD_PLAN.md`).
+no public ticker, and uninvested cash. The check proposes no trades; the
+planner (below) does. The plan for both is `review/HOUSEHOLD_PLAN.md`.
 
 A person with a spreadsheet can add up account balances. The check does the
 parts that take a lot of lookups or arithmetic by hand:
@@ -35,6 +35,7 @@ symbols.
 uv run python -m household template                              # writes household/private/household.json
 uv run python -m household import lots.csv --account Brokerage   # purchases from a broker CSV
 uv run python -m household check household/private/household.json
+uv run python -m household plan household/private/household.json  # suggested trades
 ```
 
 The report goes next to the input file as `household_check.md` and
@@ -43,7 +44,8 @@ The report goes next to the input file as `household_check.md` and
 git-ignored.
 
 Options for `check`:
-- `--limit 0.15` sets the loss limit;
+- `--limit 0.15` sets the loss limit. If neither the file nor `--limit` sets
+  one, `check` uses 10% and says so in the report;
 - `--no-whatif` skips what-if's daily-data checks;
 - `--refresh` ignores the Yahoo cache in `household/.cache/` (prices are kept
   1 day and fund data 7 days).
@@ -74,11 +76,11 @@ comments.
 
 | Part | Keys |
 |---|---|
-| `settings` | `limit`, `federal_income` (0.24), `federal_gains` (0.15), `state` (0.05), `surtax` (false), `withdrawal_tax` (federal income + state), `inflation` (0.025), `expected_returns`, `company_warning` (0.10), `unrealised_gains_tax` (false) |
-| account | `name`, `type` (`taxable`, `traditional`, `roth`, `hsa`; `ira`, `401k`, `joint` and similar are accepted), `holdings`, `menu`, `contributions`, `reinvest_dividends`, `recent_buys` |
+| `settings` | `limit` (yours to set: `plan` won't run without it), `federal_income` (0.24), `federal_gains` (0.15), `state` (0.05), `surtax` (false), `withdrawal_tax` (federal income + state), `inflation` (0.025), `expected_returns`, `company_warning` (0.10), `unrealised_gains_tax` (false), `company_cap` (none; planner only), `international_share` (0.30; planner only; `null` turns the rule off) |
+| account | `name`, `type` (`taxable`, `traditional`, `roth`, `hsa`; `ira`, `401k`, `joint` and similar are accepted), `holdings`, `menu` (the funds a 401(k) can buy; without one, a 401(k), 403(b), 457 or TSP buys only the funds it holds), `contributions`, `reinvest_dividends`, `recent_buys` |
 | holding | `symbol`; `shares` or `lots` or `value`; optional `price`, `proxy`, `yield`, `cap_gain_payout`, `state_tax_free` |
 | lot (purchase) | `date`, `shares`, `cost` (total dollars). Needed in taxable accounts only. |
-| `keep` | `account`, `symbol`, `at_least`. Read now; used by the H2 planner. |
+| `keep` | `account`, `symbol`, `at_least`. The planner keeps at least this much of the holding. |
 
 Special cases:
 - **A 401(k) fund with no public ticker:** give `value` (or `shares` and
@@ -276,11 +278,222 @@ active stock mutual funds, 0% for ETFs.
   is already taken off "your money".
 - Inflation (2.5%) is then subtracted.
 
+## The planner (phase H2)
+
+`plan` suggests trades for the whole household. For all accounts at once it
+chooses what to sell (in a taxable account, which purchases) and what to buy
+with the money, so that:
+- the household's loss on your money in each of 2008, 2020 and 2022 stays
+  within the limit you set;
+- international stocks stay at the share of your stocks you set (30% unless
+  you change it, give or take 5 points);
+- the tax due now is as small as possible and the expected growth over 10
+  years as large as possible.
+
+By hand this means trying combinations; the plan document's example tried
+every split in $5,000 steps. The planner weighs all of them exactly with
+scipy's solver, then checks its answer with what-if's daily data and solves
+again if that check fails.
+
+```bash
+uv run python -m household plan household/private/household.json
+uv run python -m household plan household/private/household.json --tax-budget 5000
+```
+
+The report goes next to the input file as `household_plan.md` and
+`household_plan.json`; both are git-ignored. It has:
+- each trade with a one-line reason. For a sale this is the planner's real
+  reason: payouts taxed every year (an option-income fund such as JEPI grows
+  about 4.7% a year after tax in a taxable account, against 6.8% for SPYM), a
+  larger fall in a past bad year than the fund that replaces it (with a
+  pointer to `keep` if you want to hold on to it), or the household's loss
+  limit;
+- the expected gain a year on your money, before and after;
+- the plan again at loss limits of 5%, 10%, 15% and 20% (and yours): stocks,
+  the loss in the worst past year in percent and dollars, the expected gain a
+  year and the tax due now;
+- each account before and after;
+- the tax due now, and the losses and the mix before and after;
+- a wash-sale calendar;
+- where new contributions should go;
+- the plan again with stocks returning 5% and 9% a year.
+
+Options for `plan`:
+- `--limit 0.15` sets the loss limit, if the file doesn't;
+- `--tax-budget 5000` caps the tax due now, in dollars. The report then also
+  shows the plan with a $0 cap and with no cap, side by side;
+- `--no-whatif`, `--refresh` and `--out DIR` work as for `check`.
+
+`settings.company_cap` (for example `0.12`) adds a cap on any one company,
+counted through funds the same way the check counts it.
+
+### The loss limit is your choice
+
+The limit is the most your money may lose in a calendar year such as 2008 or
+2022. There is no right default: it trades a smaller loss in a bad year for a
+smaller gain in ordinary years. The template used to fill in 15%, copied from
+the plan document's made-up example; now it leaves `limit` empty, and `plan`
+stops until you set it. The report's table shows what each limit means. For
+the made-up household below (fixed data, $869,500 of your money):
+
+| Loss limit | Your money in stocks | Worst past year | Loss in that year | Expected gain a year | Tax due now |
+|---|---:|---:|---:|---:|---:|
+| 5% | 20.0% | −5.0% (2008) | −$43,475 | $38,149 | $18,909 |
+| 10% | 29.7% | −10.0% (2022) | −$86,950 | $41,595 | $5,957 |
+| 15% | 40.2% | −15.0% (2008) | −$130,371 | $45,140 | −$870 |
+| 20% | 52.9% | −20.0% (2008) | −$173,900 | $48,226 | −$870 |
+
+Going from 15% to 10% gives up $3,545 of expected gain a year to lose $43,421
+less in a year like 2008, and costs $5,957 of tax now because the taxable
+account has to sell stocks with gains.
+
+### Results: the plan's made-up household
+
+The example file sets `international_share` to `null`: the plan document's
+example has no international stocks, so the US/international rule is off.
+
+**On fixed data** (the check's test data; `tests/test_planner.py`):
+
+| Account | Trades |
+|---|---|
+| Brokerage (taxable) | Sell all BND: 625 shares bought in 2021, $50,000, a $6,000 loss. Buy 83 VOO ($49,800). Keep AAPL, MSFT, the 2016 VOO purchase and VUSXX. |
+| 401(k) | Sell all VFIAX ($350,000). Buy $350,000 of VBTLX. |
+| Roth IRA | Sell all QQQ ($150,000). Buy 1,219 SGOV ($149,937). |
+
+| | Before | After |
+|---|---:|---:|
+| Your money in stocks | 80.3% | 40.2% |
+| 2008 loss on your money | −32.2% | −15.0% |
+| 2020 | +29.8% | +19.1% |
+| 2022 | −20.4% | −13.4% |
+| Yearly tax on dividends and interest | $1,571 | $1,081 |
+| AAPL, counting funds | 16.5% | 13.3% |
+| Expected gain a year on your money | $54,419 | $45,140 |
+
+- **Tax due now: −$870**, a saving. The $6,000 loss reduces this year's other
+  income by $3,000, which saves $870 at 29%. The other $3,000 carries forward
+  to later years.
+- **New money:** the 401(k)'s $2,000 a month goes to VBTLX instead of VFIAX.
+- **Wash sales:** don't buy BND or AGG in any account until 2027-01-05.
+- **Other stock returns:** at 5% a year instead of 7% the plan is the same. At
+  9% it also sells all the AAPL ($100,000, $17,000 of tax now) and buys VOO,
+  and holds 47.9% in stocks. AAPL fell 56.9% in 2008 and the S&P 500 36.8%, so
+  the swap leaves room for more stocks within the limit.
+
+**On live Yahoo data** (2026-12-06, run with `plan` itself; the file pins
+prices, so the values are the same):
+- **What-if's daily check was stricter.** The first answer was a hair past
+  15% in 2008 after rounding to whole shares, and what-if's daily data put
+  2008 at −16.4%: it rebalances every day and uses AGG's history for BND.
+  So the planner aimed
+  for 13.5% instead of 15% and solved again. The second answer passed both
+  checks: 2008 −13.5% on the yearly numbers and −14.9% on the daily data.
+- **Trades:**
+  - 401(k): sell $305,052 of VFIAX, keeping $44,948; buy $112,673 of VBTLX
+    and $192,379 of the money-market fund VMFXX.
+  - Roth IRA: sell all QQQ; buy $149,965 of AGG.
+  - Brokerage: nothing. The taxable account's $300,000 of stocks already uses
+    the room for stocks under the lower target, so BND isn't swapped for VOO.
+    No tax is due, and the yearly tax stays $1,572.
+- **Result:** 38.2% of your money in stocks; 2008 −13.5%, 2020 +19.0%,
+  2022 −13.5%.
+- **Run time:** 15 seconds, what-if's checks on both answers included.
+
+### Compared with the hand search in the plan
+
+Section 3 of `review/HOUSEHOLD_PLAN.md` found a plan by trying every
+combination in $5,000 steps: 40.7% in stocks, −14.9% in both 2008 and 2022,
+and $1,081 of yearly tax. On the same fixed data the planner gets 40.2%,
+−15.0% / −13.4% and $1,081. It differs in two places:
+- **The Roth buys T-bills (SGOV), not a bond fund.** The hand search bought
+  IUSB there. The fund list puts AGG and IUSB in BND's near-copy group, and BND
+  is sold at a loss, so the planner won't buy them. T-bills held up better than
+  AGG in 2022 (+0.9% against −13.0%) but gained less in 2008 (+2.8% against
+  +7.9%), so the 2008 limit leaves a little less room for stocks.
+- **The 401(k) buys VBTLX right away.** VBTLX and BND are two share classes of
+  the same Vanguard fund. The IRS may count them as the same holding, and then
+  buying VBTLX within 30 days of selling BND at a loss would cancel the loss.
+  The hand search kept the 401(k)'s money in the money-market fund for 31
+  days. The planner can't tell share classes apart yet (phase H3), so the
+  report says "Check VBTLX in 401(k) before buying it". Until H3, you can do
+  what the hand search did: buy VMFXX in the 401(k) now and switch to VBTLX
+  after 2027-01-05.
+
+### How the plan is worked out
+
+- **What it chooses:** the dollars of each holding in each account after
+  trading, and how much of each taxable purchase to sell.
+- **Rules:**
+  - each account's total stays the same, since money can't move between
+    accounts;
+  - an account with a menu buys only from it. A 401(k), 403(b), 457 or TSP
+    without a menu buys only the funds it already holds, and the report asks
+    for the menu: most of these plans can't buy any ETF. It is recognised by
+    its type or its name;
+  - any other account buys, for each kind of holding (US stocks,
+    developed-market stocks, emerging-market stocks, bonds, T-bills), the
+    largest fund it holds in the same Morningstar category as the fund list's
+    core choice (SPYM, IDEV, IEMG, AGG or SGOV), or else the core choice
+    itself. A held fund of another category is kept or sold but not bought:
+    an option-income fund such as JEPI ("Derivative Income") doesn't stand in
+    for an S&P 500 fund ("Large Blend");
+  - no account buys individual stocks;
+  - international stocks stay within 5 points of `international_share` of
+    your stocks, counted on your money. Every stock fund is assumed to return
+    the same 7%, so without this rule the three past years would pick between
+    US and international funds. The rule gives way only where meeting it
+    would cost more than 25 cents per dollar moved (for example, tax on a
+    very large gain);
+  - `keep` amounts stay;
+  - each year's loss on your money stays within the limit, using the same
+    yearly numbers as the check;
+  - if set, no company above `company_cap` and no more tax now than
+    `--tax-budget`;
+  - a holding sold at a loss is not bought in any account. "The same holding"
+    means the same ticker, the same company, or a fund in the same near-copy
+    group of the fund list.
+- **What it aims for:** the most expected growth of your money over 10
+  years, after the yearly tax on payouts in taxable accounts, minus the tax on
+  sales, minus 0.1% of every dollar traded. Stocks are assumed to return 7%;
+  bonds and cash return their current yield. The 0.1% covers spreads and stops
+  trades for tiny gains.
+- **Which purchases it sells:** the ones with the least tax per dollar. In the
+  tests it sells a $5,000 loss first, then a $3,000 long-term gain (taxed at
+  20%), then part of a $3,000 short-term gain (29%). It keeps a purchase with a
+  $75,000 gain.
+- **Losses:** a net loss reduces other income by at most $3,000 a year; the
+  rest carries forward. The planner counts the whole loss, because what
+  carries forward lowers later tax. The report shows the tax due now with the
+  $3,000 rule applied.
+- **Smallest trade:** a purchase is at least $1,000 before rounding down to
+  whole shares. A sale is at least $1,000, or 1% of the account if that is
+  less, unless it sells a whole holding or purchase. Cash already in an
+  account is spent on the purchases and isn't listed as a trade.
+- **Rounding:** ETFs and stocks trade in whole shares. When only part of a
+  purchase with a gain is sold, the shares are rounded down, so rounding never
+  pushes the tax over a budget. Mutual and money-market funds trade in
+  dollars. Each account buys with what it sold, and any cash left over is
+  shown.
+- **Checks after rounding:** the planned holdings go through the check again,
+  with the yearly numbers and with what-if's daily data. If either is past the
+  limit, the planner aims lower by what was missed, plus 0.1 point, and solves
+  again (at most 4 times).
+- **When the limit can't be met** with these rules (for example, a taxable
+  account alone with a tax cap), it gets as close as it can and the report
+  says so.
+- **Not traded:** holdings it doesn't recognise, holdings without data for all
+  three years, and taxable holdings with no purchases listed, because the tax
+  on selling them is unknown.
+
+The solver is scipy's HiGHS (`scipy.optimize.milp`); one solve takes well
+under a second.
+
 ## Tests
 
-`tests/test_household.py` has 60 tests and uses no network. Yahoo data is
-replaced by fixed data: the same returns, yields and fund weights that
-produced the plan's example. The tests reproduce:
+`tests/test_household.py` has 60 tests and `tests/test_planner.py` 32. Neither
+uses the network. Yahoo data is replaced by fixed data: the same returns,
+yields and fund weights that produced the plan's example. The check's tests
+reproduce:
 - the mix: 80.0/15.0/5.0 on the broker's numbers and 80.3/13.9/5.8 on your money;
 - AAPL at 16.5% and MSFT at 9.5%;
 - the losses: 2008 −32.2%, 2020 +29.8%, 2022 −20.4%, and −14.9% for the taxable account alone;
@@ -300,17 +513,55 @@ They also cover:
 - the company-size estimate;
 - Yahoo's yield fields.
 
+The planner's tests reproduce the example plan above: the six trades, tax due
+now −$870, 40.2% in stocks, 2008 −15.0%, 2022 −13.4%, yearly tax $1,081, the
+wash-sale calendar and the VBTLX flag, and the 401(k)'s contributions. They
+also check:
+- which purchases are sold first;
+- the tax cap, including the side-by-side $0 and no-cap plans;
+- the company cap (AAPL at 12% or less);
+- taxable holdings with no purchases listed are not sold;
+- the `plan` command;
+- an option-income fund doesn't block the S&P 500 fund, and its sale gives
+  the after-tax growth of both;
+- international stocks stay within 5 points of the share you set (30% or
+  50%), and without the rule the fixed data buys none;
+- a 401(k) without a menu buys only its own funds; an IRA without one still
+  gets the core funds; 401(k), 403(b), 457 and TSP accounts are recognised by
+  type or name;
+- `plan` stops without a loss limit, `--limit` supplies one, and the template
+  leaves it empty;
+- the table of other loss limits, including a limit between its rows;
+- a stock sold for its 2008 fall, and `keep` holding it;
+- a wash-sale flag only for a fund in the same category (none for SPYM after
+  a JEPI loss);
+- the smallest purchase is a flat amount;
+- cash already in an account is spent, not listed as a trade.
+
 ```bash
-uv run pytest -q      # 140 passed
+uv run pytest -q      # 172 passed
 ```
 
 ## Known limits
 
 - **Taxes are ballpark:** no brackets, state rules or alternative minimum tax.
   Some states tax Treasury funds that hold less than 50% Treasuries.
-- **Wash sales (H1):** only the same ticker, or the same company, is checked.
-  Share classes of one fund (BND and VBTLX) and funds on the same index
-  (VOO and IVV) are phase H3.
+- **Wash sales:** the check matches the same ticker or the same company; the
+  planner also matches funds in one near-copy group of the fund list. Share
+  classes of one fund (BND and VBTLX), and funds on the same index that the
+  fund list doesn't group, are phase H3. Until then the plan report flags any
+  fund in the same Morningstar category bought while a loss is taken.
+- **Every stock fund is assumed to return the same:** the planner can't tell
+  a better stock fund from a worse one. The US/international split is your
+  setting, not a forecast.
+- **Between two taxable accounts** the planner may put most of one fund in
+  one account and most of another fund in the other. For tax this makes no
+  difference; buy them in whichever account you like.
+- **Planner returns are ballpark:** at 9% a year for stocks the example plan
+  sells AAPL for $17,000 of tax; at 5% or 7% it doesn't. The report shows both
+  so you can see how much the answer depends on this.
+- **One date:** the planner plans today's trades only. It doesn't spread gains
+  over several tax years.
 - **Three past years:** the loss check says nothing about a different kind of
   crash.
 - **Stand-ins can understate losses:** a sector fund falls less than a single

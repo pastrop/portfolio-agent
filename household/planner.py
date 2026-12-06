@@ -1,0 +1,1080 @@
+"""The household planner (phase H2): trades that keep the whole household within
+the loss limit at the least tax.
+
+It decides how many dollars of each holding every account holds after trading,
+and how much of each taxable purchase to sell.
+
+Rules it follows:
+  * each account's total stays the same, because money can't move between
+    accounts;
+  * no account buys individual stocks.  An account with a menu buys only from
+    the menu; a 401(k), 403(b) or 457 with no menu buys only the funds it
+    already holds.  Any other account buys, for each kind of holding, the
+    largest fund it holds in the same category as the fund list's core choice
+    (SPYM, IDEV, IEMG, AGG, SGOV), or else the core choice itself, so an
+    option-income fund such as JEPI doesn't stand in for an S&P 500 fund;
+  * holdings you mark "keep" stay at or above the amount you set;
+  * the household's loss on your money in each of 2008, 2020 and 2022 stays
+    within the limit: each holding's own calendar-year return, with a
+    stand-in for years it has no data (the same numbers as the check);
+  * international stocks stay at the share of your stocks you set (30% by
+    default, give or take 5 points).  Every stock fund is assumed to return
+    the same, so without this rule three past years would pick the mix.  The
+    rule gives way where meeting it costs more than 25 cents per dollar;
+  * optionally, no company above a cap you set (counting the funds' top-10
+    holdings) and no more tax now than a budget you set;
+  * a holding sold at a loss is not bought in any account in the same plan
+    (the wash-sale rule).  Funds in the same near-copy group of the fund list
+    count as the same holding.
+
+What it maximises: your money's expected growth over the next 10 years, after
+the yearly tax on payouts in taxable accounts (ballpark returns), minus the tax
+on sales, minus 0.1% of every dollar traded.  A net loss larger than the $3,000
+that can reduce this year's income still counts in full here: the rest carries
+forward and lowers the tax on later gains.  The report shows the tax due now
+with the $3,000 limit applied.  No purchase is smaller than $1,000 (before
+rounding down to whole shares); no sale is smaller than $1,000 or 1% of the
+account, whichever is less, unless it sells a whole holding or purchase.
+
+Every rule and the goal are sums of dollar amounts times fixed numbers, so this
+is a linear program.  The wash-sale rule adds one yes/no choice for each
+holding with a loss, which makes it a mixed-integer program; scipy's HiGHS
+solver answers it exactly in well under a second.
+
+After solving, trades are rounded to whole shares (ETFs and stocks) or dollars
+(mutual and money-market funds).  The planned household is then checked again:
+with the same yearly losses, and with what-if's daily data.  If either check
+breaks the limit, the planner aims lower by what was missed (0.1 point for
+rounding; for the daily data, how far it went past the limit plus 0.1 point)
+and solves again, up to 4 times.
+"""
+from __future__ import annotations
+
+import datetime as _dt
+import glob
+import json
+import math
+import os
+from collections import defaultdict
+from dataclasses import dataclass, replace
+from typing import Any
+
+import numpy as np
+import pandas as pd
+from scipy.optimize import Bounds, LinearConstraint, milp
+
+from . import check as K
+from . import classify as C
+from . import tax as T
+from .schema import Account, Holding, Household, Lot
+
+HORIZON_YEARS = 10          # the goal counts this many years of expected growth
+TRADE_COST = 0.001          # per dollar bought or sold: spreads, and a reason not to churn
+EXCESS_PENALTY = 100.0      # per unit of loss beyond the limit: met first when it can be
+SCALE = 1000.0              # the solver works in thousands of dollars
+ROUNDING_STEP = 0.001       # limit tightening when rounding breaks it; also the margin
+                            # added when what-if's daily data breaks it by some amount
+MAX_RETRIES = 4
+MIN_TRADE = 1000.0          # smallest trade: $1,000, or 1% of the account if that's less
+MIN_TRADE_SHARE = 0.01
+CONTRIBUTION_MIN_SHARE = 0.05   # a fund getting less of a contribution than this is merged
+WASH_DAYS = 30
+SPLIT_BAND = 0.05           # international stays within this of the share you set
+SPLIT_PENALTY = 0.25        # per dollar outside the band: past this cost the rule gives way
+LIMIT_TABLE = (0.05, 0.10, 0.15, 0.20)     # the report's table of other loss limits
+
+CORE_FALLBACK = {"us_equity": "SPYM", "intl_equity": "IDEV", "em_equity": "IEMG",
+                 "bonds": "AGG", "cash": "SGOV"}
+# The kinds of holding the planner buys, and the asset classes that count as each.
+BUCKET = {"us_equity": "us_equity", "intl_equity": "intl_equity", "em_equity": "em_equity",
+          "us_bond_core": "bonds", "us_treasury_short": "bonds",
+          "us_treasury_intermediate": "bonds", "cash": "cash"}
+BUCKET_LABEL = {"us_equity": "US stocks", "intl_equity": "developed-market stocks",
+                "em_equity": "emerging-market stocks", "bonds": "bonds", "cash": "T-bills"}
+EVERY_PER_YEAR = {"month": 12, "year": 1, "quarter": 4, "week": 52, "paycheck": 26}
+
+
+class PlanError(RuntimeError):
+    pass
+
+
+def core_funds() -> dict[str, str]:
+    """The fund list's core choice for each kind of holding the planner buys."""
+    out = dict(CORE_FALLBACK)
+    files = sorted(glob.glob(os.path.join(C._REPO, "universe", "output", "universe_*.json")))
+    if not files:
+        return out
+    try:
+        with open(files[-1]) as f:
+            u = json.load(f)
+    except (OSError, ValueError):
+        return out
+    for r in u.get("exposures") or []:
+        ac = r.get("asset_class")
+        if r.get("list_level") == "core" and ac in ("us_equity", "intl_equity", "em_equity",
+                                                    "us_bond_core", "cash"):
+            out[BUCKET[ac]] = r["representative"]
+    return out
+
+
+def core_recognitions(market, s) -> tuple[dict[str, str], dict[str, C.Recognition]]:
+    """The core choice for each kind of holding, and what it is (its category)."""
+    core = core_funds()
+    return core, {b: C.recognise(Holding(symbol=sym), market,
+                                 international_qualified=s.international_qualified)
+                  for b, sym in core.items()}
+
+
+def _bucket_of(r: C.Recognition) -> str | None:
+    """The kind of holding the planner buys that this fund counts as."""
+    if r.kind == "money_market":
+        return "cash"
+    return BUCKET.get(r.asset_class or "")
+
+
+def _same_kind(r: C.Recognition, bucket: str | None,
+               core_recs: dict[str, C.Recognition]) -> bool:
+    """A held fund takes the place of the core choice only if it is in the same
+    Morningstar category (any money-market fund counts as cash)."""
+    if bucket is None:
+        return False
+    if bucket == "cash" and r.kind == "money_market":
+        return True
+    core = core_recs.get(bucket)
+    if core is None or not core.recognised or not core.category:
+        return True                     # the core fund is unknown: any fund of the kind
+    return r.category == core.category
+
+
+def _menu(acct: Account) -> list[str] | None:
+    """The funds an account may buy: its menu; for a 401(k), 403(b) or 457 without
+    one, the funds it already holds; None for an account that can buy any fund."""
+    if acct.menu:
+        return acct.menu
+    if acct.employer_plan:
+        return [h.symbol for h in acct.holdings]
+    return None
+
+
+# --------------------------------------------------------------------------
+# what can be traded
+# --------------------------------------------------------------------------
+@dataclass
+class Asset:
+    """One holding, or one fund the planner may buy, in one account."""
+    pos: K.Position
+    held: bool = True
+    can_buy: bool = False
+    can_sell: bool = False
+    note: str | None = None             # why it is left as it is
+    group: str = ""                     # same holding for the wash-sale rule
+    whole_shares: bool = False
+
+    @property
+    def account(self) -> Account:
+        return self.pos.account
+
+    @property
+    def symbol(self) -> str:
+        return self.pos.symbol
+
+    @property
+    def rec(self) -> C.Recognition:
+        return self.pos.rec
+
+    @property
+    def value(self) -> float:
+        return self.pos.value
+
+    @property
+    def factor(self) -> float:
+        return self.pos.factor
+
+    @property
+    def sells_by_purchase(self) -> bool:
+        return self.account.taxable and bool(self.pos.lots)
+
+    @property
+    def bucket(self) -> str | None:
+        return _bucket_of(self.rec)
+
+
+def same_holding_groups(chains: dict[str, tuple[str, ...]]) -> dict[str, str]:
+    """Ticker -> group name for funds in one near-copy group of the fund list."""
+    gid: dict[str, str] = {}
+    for sym, chain in chains.items():
+        members = set(chain) | {sym}
+        name = next((gid[m] for m in members if m in gid), min(members))
+        for m in members:
+            gid.setdefault(m, name)
+    return gid
+
+
+def _group(sym: str, rec: C.Recognition, gids: dict[str, str]) -> str:
+    if rec.kind == "stock":
+        return "company " + C.company_key(sym)
+    key = rec.meta_symbol or sym
+    return "group " + gids.get(key, key)
+
+
+def _full_history(p: K.Position) -> bool:
+    return all(p.returns.get(y) is not None for y in K.STRESS_YEARS)
+
+
+def _candidate_positions(hh: Household, positions: list[K.Position], market, today,
+                         chains, core: dict[str, str],
+                         core_recs: dict[str, C.Recognition]) -> list[K.Position]:
+    """Funds an account may buy that it doesn't hold: menu funds, or the core fund
+    for each kind of holding the account holds no fund of the same category for."""
+    s = hh.settings
+    held_price = {p.symbol: p.price for p in positions if p.price}
+    wanted: list[tuple[Account, str]] = []
+    for a in hh.accounts:
+        held = {p.symbol: p for p in positions if p.account is a}
+        menu = _menu(a)
+        if menu is not None:
+            wanted += [(a, m) for m in menu if m not in held]
+            continue
+        have = set()
+        for p in held.values():
+            b = _bucket_of(p.rec)
+            if (p.rec.recognised and p.rec.kind not in ("stock", "cash", "unknown")
+                    and _full_history(p) and _same_kind(p.rec, b, core_recs)):
+                have.add(b)
+        wanted += [(a, core[b]) for b in core if b not in have and core[b] not in held]
+    recs: dict[str, C.Recognition] = {core[b]: r for b, r in core_recs.items()}
+    out: list[K.Position] = []
+    for a, sym in wanted:
+        if sym not in recs:
+            recs[sym] = C.recognise(Holding(symbol=sym), market,
+                                    international_qualified=s.international_qualified)
+        r = recs[sym]
+        if not r.recognised or r.kind in ("unknown", "stock", "cash"):
+            continue
+        out.append(K.Position(account=a, holding=Holding(symbol=sym, shares=0.0), rec=r))
+    own = sorted({p.symbol for p in out if p.rec.meta_symbol == p.symbol
+                  and p.rec.kind != "money_market"})
+    px = market.prices(own) if own else pd.DataFrame()
+    for p in out:
+        if p.rec.kind == "money_market":
+            p.price = 1.0
+        elif p.symbol in held_price:
+            p.price = held_price[p.symbol]
+        elif p.symbol in px.columns and px[p.symbol].notna().any():
+            p.price = float(px[p.symbol].dropna().iloc[-1])
+        p.factor = 1.0 - s.withdrawal_tax if p.account.type == "traditional" else 1.0
+    K._history(out, market, px, chains, [])
+    return [p for p in out if _full_history(p) and (p.price or p.rec.kind == "mutual_fund")]
+
+
+def build_assets(hh: Household, positions: list[K.Position], cands: list[K.Position],
+                 gids: dict[str, str], core_recs: dict[str, C.Recognition]) -> list[Asset]:
+    assets: list[Asset] = []
+    for p in positions:
+        a = Asset(pos=p, group=_group(p.symbol, p.rec, gids))
+        r, acct = p.rec, p.account
+        a.whole_shares = r.kind in ("etf", "stock") and bool(p.price)
+        if not r.recognised or r.kind == "unknown":
+            a.note = "not recognised, so it is left as it is"
+        elif not _full_history(p):
+            missing = ", ".join(str(y) for y in K.STRESS_YEARS if p.returns.get(y) is None)
+            a.note = f"no data for {missing}, so it is left as it is"
+        else:
+            a.can_sell = p.value > 0
+            if (acct.taxable and not p.lots and r.kind not in ("money_market", "cash")
+                    and p.value > 0):
+                a.can_sell = False
+                a.note = ("no purchases listed, so the tax on selling it is unknown; "
+                          "it isn't sold")
+            if r.kind not in ("stock", "cash"):
+                menu = _menu(acct)
+                a.can_buy = p.symbol in menu if menu is not None else a.bucket is not None
+        assets.append(a)
+    # without a menu, an account buys one fund for each kind of holding: the largest
+    # it holds in the core choice's category; if it holds none, the core choice (a
+    # candidate below), and the funds it holds of that kind are only sold or kept
+    by_bucket: dict[tuple[int, str], list[Asset]] = defaultdict(list)
+    for a in assets:
+        if a.can_buy and _menu(a.account) is None:
+            by_bucket[(id(a.account), a.bucket)].append(a)
+    for (_, b), group in by_bucket.items():
+        same = [x for x in group if _same_kind(x.rec, b, core_recs)]
+        best = max(same, key=lambda x: x.value) if same else None
+        for a in group:
+            a.can_buy = a is best
+    for p in cands:
+        a = Asset(pos=p, held=False, can_buy=True, group=_group(p.symbol, p.rec, gids))
+        a.whole_shares = p.rec.kind == "etf" and bool(p.price)
+        assets.append(a)
+    return assets
+
+
+def _growth(a: Asset, s) -> float:
+    """Expected yearly return in this account, after the yearly tax on payouts."""
+    if a.account.taxable:
+        return T.after_tax(a.rec, s)["taxable_after_tax"]
+    return T.expected_return(a.rec, s)
+
+
+def company_weights(assets: list[Asset], market) -> dict[str, dict[int, float]]:
+    """Company -> {asset index: its weight in that holding}, as the check counts it."""
+    out: dict[str, dict[int, float]] = defaultdict(dict)
+    stocks = {}
+    for i, a in enumerate(assets):
+        if a.rec.kind == "stock":
+            k = C.company_key(a.symbol)
+            out[k][i] = 1.0
+            stocks[k] = a.rec
+    ref_caps: dict[str, Any] = {}
+    for i, a in enumerate(assets):
+        r = a.rec
+        if r.kind not in ("etf", "mutual_fund") or r.stock_share <= 0:
+            continue
+        th: dict[str, float] = defaultdict(float)
+        for t, w in (r.top_holdings or {}).items():
+            th[C.company_key(t)] += w
+        for k, w in th.items():
+            out[k][i] = out[k].get(i, 0.0) + w
+        if not th or not C.broad_index_fund(r):
+            continue
+        for k, sr in stocks.items():
+            if k in th or not sr.market_cap:
+                continue
+            if C.is_nasdaq100_fund(r) and sr.exchange not in C.NASDAQ_EXCHANGES:
+                continue
+            key = r.meta_symbol or r.symbol
+            if key not in ref_caps:
+                ref_caps[key] = K._reference_cap(th, market)
+            ref = ref_caps[key]
+            if ref:
+                _, ref_w, ref_cap = ref
+                out[k][i] = out[k].get(i, 0.0) + min(ref_w, ref_w * sr.market_cap / ref_cap)
+    return out
+
+
+# --------------------------------------------------------------------------
+# the linear program
+# --------------------------------------------------------------------------
+class _LP:
+    def __init__(self) -> None:
+        self.lb: list[float] = []
+        self.ub: list[float] = []
+        self.cost: list[float] = []
+        self.integer: list[int] = []
+        self.rows: list[dict[int, float]] = []
+        self.row_lb: list[float] = []
+        self.row_ub: list[float] = []
+
+    def var(self, lb: float = 0.0, ub: float = math.inf, cost: float = 0.0,
+            integer: bool = False, either_zero_or_at_least: float | None = None) -> int:
+        """``either_zero_or_at_least``: the variable is 0, or between that and ``ub``."""
+        kind = 1 if integer else 0
+        if either_zero_or_at_least is not None and 0 < either_zero_or_at_least < ub:
+            lb, kind = either_zero_or_at_least, 2          # HiGHS semi-continuous
+        self.lb.append(lb)
+        self.ub.append(ub)
+        self.cost.append(cost)
+        self.integer.append(kind)
+        return len(self.lb) - 1
+
+    def row(self, coefs: dict[int, float], lb: float = -math.inf, ub: float = math.inf) -> None:
+        self.rows.append(coefs)
+        self.row_lb.append(lb)
+        self.row_ub.append(ub)
+
+    def solve(self) -> np.ndarray:
+        n = len(self.lb)
+        A = np.zeros((len(self.rows), n))
+        for i, r in enumerate(self.rows):
+            for j, v in r.items():
+                A[i, j] += v
+        res = milp(c=np.array(self.cost), integrality=np.array(self.integer),
+                   bounds=Bounds(np.array(self.lb), np.array(self.ub)),
+                   constraints=LinearConstraint(A, np.array(self.row_lb), np.array(self.row_ub)),
+                   options={"disp": False, "time_limit": 60.0, "mip_rel_gap": 1e-7})
+        if res.x is None:
+            raise PlanError(f"the solver found no plan ({res.message})")
+        return res.x
+
+
+def solve(hh: Household, assets: list[Asset], *, limit: float, tax_budget: float | None,
+          company_cap: float | None, weights: dict[str, dict[int, float]] | None,
+          settings=None) -> dict[str, Any]:
+    """Solve once; return each asset's dollars after trading and the trades (exact)."""
+    s = settings or hh.settings
+    lp = _LP()
+    S = SCALE
+    your_total = sum(a.factor * a.value for a in assets)
+    acct_total = defaultdict(float)
+    for a in assets:
+        acct_total[id(a.account)] += a.value
+    keep = {(k["account"], k["symbol"]): k["at_least"] for k in hh.keep}
+    x, buy, sell, frac = {}, {}, {}, {}
+    for j, a in enumerate(assets):
+        lo = keep.get((a.account.name, a.symbol), 0.0)
+        lo = min(lo, acct_total[id(a.account)]) if a.can_buy else min(lo, a.value)
+        x[j] = lp.var(lb=lo / S, cost=-a.factor * _growth(a, s) * HORIZON_YEARS)
+        coefs = {x[j]: 1.0}
+        least = min(MIN_TRADE, MIN_TRADE_SHARE * acct_total[id(a.account)])
+        if a.can_buy:
+            buy[j] = lp.var(ub=acct_total[id(a.account)] / S, cost=TRADE_COST,
+                            either_zero_or_at_least=min(MIN_TRADE,
+                                                        acct_total[id(a.account)]) / S)
+            coefs[buy[j]] = -1.0
+        if a.can_sell and a.sells_by_purchase:
+            for k, l in enumerate(a.pos.lots):
+                frac[(j, k)] = lp.var(ub=1.0, cost=TRADE_COST * l["value"] / S,
+                                      either_zero_or_at_least=min(1.0, least / l["value"])
+                                      if l["value"] > 0 else None)
+                coefs[frac[(j, k)]] = l["value"] / S
+        elif a.can_sell:
+            sell[j] = lp.var(ub=a.value / S, cost=TRADE_COST,
+                             either_zero_or_at_least=min(a.value, least) / S)
+            coefs[sell[j]] = 1.0
+        lp.row(coefs, a.value / S, a.value / S)
+    for acct in hh.accounts:
+        js = [j for j, a in enumerate(assets) if a.account is acct]
+        if js:
+            lp.row({x[j]: 1.0 for j in js}, acct_total[id(acct)] / S, acct_total[id(acct)] / S)
+
+    # tax on the sales, losses counted in full (what this year's $3,000 limit
+    # doesn't use carries forward); a budget caps it (the same as capping the tax due
+    # now, since that is this amount or the $3,000 offset, whichever is more)
+    t = lp.var(lb=-math.inf, ub=math.inf if tax_budget is None else tax_budget / S, cost=1.0)
+    tax_row = {t: 1.0}
+    for (j, k), v in frac.items():
+        l = assets[j].pos.lots[k]
+        tax_row[v] = -l["rate"] * l["gain"] / S
+    lp.row(tax_row, lb=0.0, ub=0.0)
+
+    excess, covered_total = {}, {}
+    for y in K.STRESS_YEARS:
+        cov = [j for j, a in enumerate(assets) if a.pos.returns.get(y) is not None]
+        y_cov = sum(assets[j].factor * assets[j].value for j in cov)
+        covered_total[y] = y_cov
+        if y_cov < K.MIN_COVERAGE * your_total or y_cov <= 0:
+            continue
+        excess[y] = lp.var(cost=EXCESS_PENALTY * y_cov / S)
+        row = {x[j]: assets[j].factor * assets[j].pos.returns[y] for j in cov}
+        row[excess[y]] = y_cov / S
+        lp.row(row, lb=-limit * y_cov / S)
+
+    loss_groups = {assets[j].group for (j, k) in frac if assets[j].pos.lots[k]["gain"] < 0}
+    for g in sorted(loss_groups):
+        buys = [j for j in buy if assets[j].group == g]
+        if not buys:
+            continue
+        z = lp.var(ub=1.0, integer=True)
+        for (j, k), v in frac.items():
+            if assets[j].group == g and assets[j].pos.lots[k]["gain"] < 0:
+                lp.row({v: 1.0, z: -1.0}, ub=0.0)
+        for j in buys:
+            u = acct_total[id(assets[j].account)] / S
+            lp.row({buy[j]: 1.0, z: u}, ub=u)
+
+    # international stocks within SPLIT_BAND of the share you set, counted on your
+    # money; dollars outside the band cost SPLIT_PENALTY each, so the rule gives way
+    # only where meeting it would cost more than that
+    split_off = []
+    if s.international_share is not None:
+        us = [a.factor * a.rec.split.get("us_stocks", 0.0) for a in assets]
+        intl = [a.factor * a.rec.split.get("intl_stocks", 0.0) for a in assets]
+        js = [j for j in range(len(assets)) if us[j] or intl[j]]
+        if js:
+            lo = max(0.0, s.international_share - SPLIT_BAND)
+            hi = min(1.0, s.international_share + SPLIT_BAND)
+            short, over = lp.var(cost=SPLIT_PENALTY), lp.var(cost=SPLIT_PENALTY)
+            row = {x[j]: intl[j] - lo * (us[j] + intl[j]) for j in js}
+            row[short] = 1.0
+            lp.row(row, lb=0.0)
+            row = {x[j]: intl[j] - hi * (us[j] + intl[j]) for j in js}
+            row[over] = -1.0
+            lp.row(row, ub=0.0)
+            split_off = [short, over]
+
+    if company_cap is not None and weights:
+        for comp, ws in weights.items():
+            lp.row({x[j]: assets[j].factor * w for j, w in ws.items()},
+                   ub=company_cap * your_total / S)
+
+    sol = [float(v) for v in lp.solve()]
+    after = {j: max(0.0, sol[x[j]] * S) for j in x}
+    sold_lots = {(j, k): min(1.0, max(0.0, sol[v])) for (j, k), v in frac.items()}
+    floor = -T.LOSS_OFFSET * T.rates(s)["ordinary"]
+    return {
+        "after": after,
+        "buy": {j: sol[v] * S for j, v in buy.items()},
+        "sell": {j: sol[v] * S for j, v in sell.items()},
+        "lots": sold_lots,
+        "tax_on_sales": sol[t] * S,
+        "tax_now": max(sol[t] * S, floor),
+        "excess": {y: sol[v] for y, v in excess.items()},
+        "split_off": sum(sol[v] for v in split_off) * S,
+        "covered_total": covered_total,
+        "your_total": your_total,
+    }
+
+
+def losses(assets: list[Asset], after: dict[int, float], covered_total: dict[int, float]
+           ) -> dict[int, float | None]:
+    """Each stress year's loss on your money for these dollar amounts."""
+    out: dict[int, float | None] = {}
+    for y in K.STRESS_YEARS:
+        cov = [j for j, a in enumerate(assets) if a.pos.returns.get(y) is not None]
+        tot = sum(assets[j].factor * after[j] for j in cov)
+        out[y] = (sum(assets[j].factor * after[j] * assets[j].pos.returns[y] for j in cov) / tot
+                  if tot > 0 else None)
+    return out
+
+
+def summary_numbers(assets: list[Asset], after: dict[int, float], s) -> dict[str, float]:
+    """Stocks' share of your money, the yearly tax on payouts, and the expected
+    yearly gain on your money (ballpark returns, after that tax)."""
+    your = sum(a.factor * after[j] for j, a in enumerate(assets))
+    stocks = sum(a.factor * after[j] * a.rec.stock_share for j, a in enumerate(assets))
+    yearly = sum(T.yearly_tax(a.rec, after[j], s)["total"]
+                 for j, a in enumerate(assets) if a.account.taxable)
+    gain = sum(a.factor * after[j] * _growth(a, s) for j, a in enumerate(assets))
+    us = sum(a.factor * after[j] * a.rec.split.get("us_stocks", 0.0)
+             for j, a in enumerate(assets))
+    intl = sum(a.factor * after[j] * a.rec.split.get("intl_stocks", 0.0)
+               for j, a in enumerate(assets))
+    return {"stocks_share": stocks / your if your else 0.0, "yearly_tax": yearly,
+            "expected_gain": gain, "your_money": your,
+            "intl_share": intl / (us + intl) if us + intl > 0 else None}
+
+
+# --------------------------------------------------------------------------
+# rounding and the trade list
+# --------------------------------------------------------------------------
+def _round_down_shares(dollars: float, price: float) -> float:
+    return math.floor(dollars / price + 1e-9)
+
+
+def trades_from(assets: list[Asset], sol: dict[str, Any]) -> tuple[list[dict], dict[str, float]]:
+    """Rounded trades, and any cash left in an account by rounding to whole shares."""
+    trades: list[dict] = []
+    sold_value: dict[int, float] = defaultdict(float)
+    for j, a in enumerate(assets):
+        p = a.pos
+        if a.sells_by_purchase:
+            for k, l in enumerate(p.lots):
+                f = sol["lots"].get((j, k), 0.0)
+                if f <= 1e-9:
+                    continue
+                sh = l["shares"] if f > 0.999 else f * l["shares"]
+                if f <= 0.999:
+                    # part of a purchase with a gain is rounded down, so rounding never
+                    # adds tax beyond a budget; part of one with a loss to the nearest
+                    unit = 1.0 if a.whole_shares else 1000.0
+                    n = sh * unit
+                    sh = (math.floor(n + 1e-6) if l["gain"] > 0 else round(n)) / unit
+                dollars = sh * p.price
+                if sh <= 0 or dollars < 1.0:
+                    continue
+                part = sh / l["shares"]
+                gain = l["gain"] * part
+                trades.append({"account": a.account.name, "type": a.account.type,
+                               "action": "sell", "symbol": a.symbol, "asset": j, "lot": k,
+                               "date": l["date"], "shares": sh, "dollars": dollars,
+                               "cost": l["cost"] * part, "gain": gain,
+                               "long_term": l["long_term"], "rate": l["rate"],
+                               "tax": gain * l["rate"]})
+                sold_value[j] += dollars
+        elif sol["sell"].get(j, 0.0) >= 1.0:
+            d = sol["sell"][j]
+            if a.whole_shares:
+                sh = (p.holding.shares if d >= a.value - p.price / 2
+                      else float(round(d / p.price)))
+                d = sh * p.price
+            else:
+                d = a.value if d >= a.value - 0.5 else float(round(d))
+                sh = d / p.price if p.price else None
+            if d < 1.0:
+                continue
+            taxable = a.account.taxable
+            trades.append({"account": a.account.name, "type": a.account.type, "action": "sell",
+                           "symbol": a.symbol, "asset": j, "lot": None, "date": None,
+                           "shares": sh, "dollars": d, "gain": 0.0 if taxable else None,
+                           "tax": 0.0 if taxable else None})
+            sold_value[j] += d
+    # buys: each account spends what it sold, ETFs rounded down to whole shares
+    cash_left: dict[str, float] = {}
+    for acct in {id(a.account): a.account for a in assets}.values():
+        js = [j for j, a in enumerate(assets) if a.account is acct]
+        cash = sum(sold_value.get(j, 0.0) for j in js)
+        wants = {j: sol["buy"].get(j, 0.0) for j in js if sol["buy"].get(j, 0.0) >= 1.0}
+        total_want = sum(wants.values())
+        scale = min(1.0, cash / total_want) if total_want > 0 else 0.0
+        bought: dict[int, float] = {}
+        for j, want in wants.items():
+            a = assets[j]
+            d = want * scale
+            bought[j] = (_round_down_shares(d, a.pos.price) * a.pos.price if a.whole_shares
+                         else float(math.floor(d)))
+        left = cash - sum(bought.values())
+        dollar_funds = [j for j in bought if not assets[j].whole_shares]
+        if dollar_funds:
+            j = max(dollar_funds, key=lambda jj: bought[jj])
+            bought[j] = max(0.0, bought[j] + left)
+            left = 0.0
+        if left >= 0.005:
+            cash_left[acct.name] = left
+        for j, d in bought.items():
+            if d < 1.0:
+                continue
+            a = assets[j]
+            trades.append({"account": acct.name, "type": acct.type, "action": "buy",
+                           "symbol": a.symbol, "asset": j, "lot": None, "date": None,
+                           "shares": d / a.pos.price if a.pos.price else None, "dollars": d,
+                           "gain": None, "tax": None})
+    return trades, cash_left
+
+
+def after_household(hh: Household, assets: list[Asset], trades: list[dict],
+                    cash_left: dict[str, float], today: _dt.date) -> Household:
+    """The household as it would be after the trades, for the check to measure."""
+    lot_sold: dict[tuple[int, int], float] = defaultdict(float)
+    sold: dict[int, float] = defaultdict(float)
+    bought: dict[int, float] = defaultdict(float)
+    for t in trades:
+        if t["action"] == "sell" and t["lot"] is not None:
+            lot_sold[(t["asset"], t["lot"])] += t["shares"]
+        elif t["action"] == "sell":
+            sold[t["asset"]] += t["dollars"]
+        else:
+            bought[t["asset"]] += t["dollars"]
+    pinned = _pinned_prices(hh)
+    accounts = []
+    for acct in hh.accounts:
+        holdings = []
+        for j, a in enumerate(assets):
+            if a.account is not acct:
+                continue
+            h, price = a.pos.holding, a.pos.price
+            if a.held:
+                nh = replace(h, lots=[replace(l) for l in h.lots])
+            else:
+                nh = Holding(symbol=h.symbol, shares=0.0, price=pinned.get(h.symbol))
+            if nh.lots and any(k == j for k, _ in lot_sold):
+                for k, l in enumerate(nh.lots):
+                    sh = min(l.shares, lot_sold.get((j, k), 0.0))
+                    if sh:
+                        l.cost, l.shares = l.cost * (l.shares - sh) / l.shares, l.shares - sh
+                nh.lots = [l for l in nh.lots if l.shares > 1e-9]
+                nh.shares = sum(l.shares for l in nh.lots)
+            change = bought.get(j, 0.0) - sold.get(j, 0.0)
+            if change:
+                if nh.value is not None:
+                    nh.value = max(0.0, nh.value + change)
+                if nh.shares is not None and price:
+                    nh.shares = max(0.0, nh.shares + change / price)
+                elif nh.value is None:
+                    nh.value = max(0.0, change)
+            if bought.get(j) and acct.taxable and price:
+                nh.lots.append(Lot(date=today, shares=bought[j] / price, cost=bought[j]))
+            amount = nh.value if nh.value is not None else (nh.shares or 0.0)
+            if amount > 1e-6:
+                holdings.append(nh)
+        if cash_left.get(acct.name):
+            cash = next((h for h in holdings if h.symbol == "CASH"), None)
+            if cash is None:
+                holdings.append(Holding(symbol="CASH", value=cash_left[acct.name]))
+            else:
+                cash.value = (cash.value or 0.0) + cash_left[acct.name]
+        accounts.append(replace(acct, holdings=holdings))
+    return replace(hh, accounts=accounts, warnings=[])
+
+
+def _pinned_prices(hh: Household) -> dict[str, float]:
+    return {h.symbol: h.price for a in hh.accounts for h in a.holdings if h.price}
+
+
+# --------------------------------------------------------------------------
+# reasons, new money and the wash-sale calendar
+# --------------------------------------------------------------------------
+def _kind(a: Asset) -> str:
+    if a.rec.kind == "stock":
+        return "stock"
+    st = a.rec.stock_share
+    if st >= 0.5:
+        return "stocks"
+    return "cash" if a.rec.split.keys() <= {"cash"} else "bonds"
+
+
+def _tax_text(t: dict, taxfree: bool) -> str:
+    if taxfree:
+        return "no tax in this account"
+    if not t.get("gain"):
+        return "no gain or loss"
+    term = "long-term" if t.get("long_term") else "short-term"
+    return f"{_money(t['tax'])} of tax on a {term} gain of {_money(t['gain'])}"
+
+
+def _is_stock(a: Asset) -> bool:
+    return _kind(a) in ("stock", "stocks")
+
+
+def _swap(a: Asset, buys: list[tuple[Asset, float]]) -> Asset | None:
+    """The largest stock-fund purchase among ``buys``: what takes a sold stock
+    holding's place."""
+    same = [(b, d) for b, d in buys if _is_stock(b)]
+    return max(same, key=lambda bd: bd[1])[0] if same else None
+
+
+def reason(t: dict, a: Asset, s, *, here: list[tuple[Asset, float]] = (),
+           everywhere: list[tuple[Asset, float]] = (), past_limit: bool = True,
+           binding: tuple[int, ...] = (), split: float | None = None) -> str:
+    """One line on why a trade is in the plan.
+
+    ``here`` / ``everywhere``: (fund, dollars) bought in this trade's account / in
+    the household; ``past_limit``: the household was past the loss limit before
+    the plan; ``binding``: the past years whose loss is at the limit after it.
+    """
+    kind, taxfree = _kind(a), not a.account.taxable
+    drag = T.after_tax(a.rec, s)["drag"]
+    if t["action"] == "sell":
+        if t.get("gain") is not None and t["gain"] < 0:
+            return f"sold at a {_money(-t['gain'])} loss, which lowers the tax due now"
+        tax = _tax_text(t, taxfree)
+        if kind == "cash":
+            return f"cash: the money goes into the funds bought in this account; {tax}"
+        if kind == "bonds":
+            if not taxfree:
+                return (f"its interest costs {drag:.2%} of its value a year in tax here; "
+                        f"bonds are held in an account without tax instead; {tax}")
+            return f"the money goes into the funds bought in this account; {tax}"
+        swap_here = _swap(a, list(here))
+        if swap_here is not None and not taxfree:
+            g_old, g_new = _growth(a, s), _growth(swap_here, s)
+            if g_new - g_old >= 0.005:
+                return (f"its payouts are taxed every year: after tax it grows about "
+                        f"{g_old:.1%} a year here, against {g_new:.1%} for "
+                        f"{swap_here.symbol}; {tax}")
+        swap = swap_here or _swap(a, list(everywhere))
+        if swap is not None:
+            gaps = {y: swap.pos.returns[y] - a.pos.returns[y] for y in binding
+                    if a.pos.returns.get(y) is not None
+                    and swap.pos.returns.get(y) is not None}
+            y = max(gaps, key=gaps.get) if gaps else None
+            if y is not None and gaps[y] >= 0.05:
+                return (f"fell {-a.pos.returns[y]:.0%} in {y}, against "
+                        f"{-swap.pos.returns[y]:.0%} for {swap.symbol}: without it the "
+                        f"household can hold more stocks within the loss limit; {tax}. "
+                        f'To hold on to it, list it under "keep" in the household file')
+        parts = []
+        if past_limit:
+            parts.append("lowers the household's loss in a bad year")
+        if (split is not None and a.rec.split.get("us_stocks", 0.0) >= 0.5
+                and any(b.rec.split.get("intl_stocks", 0.0) >= 0.5 for b, _ in here)):
+            parts.append(f"makes room for international stocks, which you set at "
+                         f"{split:.0%} of your stocks")
+        if parts:
+            return f"{' and '.join(parts)}; {tax}"
+        return f"the money goes into the funds bought in this account; {tax}"
+    intl = a.rec.split.get("intl_stocks", 0.0) >= 0.5
+    if taxfree and kind in ("bonds", "cash"):
+        return (f"its interest isn't taxed in this account; in a taxable account it would "
+                f"cost {drag:.2%} of its value each year")
+    if intl and split is not None:
+        where = ("its dividends aren't taxed in this account" if taxfree
+                 else f"its dividends cost {drag:.2%} of its value a year in tax here")
+        return f"keeps international stocks near the {split:.0%} of your stocks you set; {where}"
+    if not taxfree and kind in ("stock", "stocks"):
+        return (f"stocks pay little taxable income ({drag:.2%} of their value a year), so "
+                f"they cost the least tax here")
+    if taxfree:
+        return "uses the room left under the loss limit, at no tax cost in this account"
+    if kind in ("bonds", "cash"):
+        return (f"lowers the household's loss in a bad year; its interest costs {drag:.2%} "
+                f"of its value a year in tax here")
+    return "keeps the money invested in this account"
+
+
+def contribution_plan(hh: Household, assets: list[Asset], after: dict[int, float]
+                      ) -> list[dict[str, Any]]:
+    """Where each contribution should go: the account's planned mix of the
+    funds it can buy, with any fund getting less than 5% merged into the largest."""
+    out = []
+    for acct in hh.accounts:
+        if not acct.contributions:
+            continue
+        js = [j for j, a in enumerate(assets)
+              if a.account is acct and a.can_buy and after.get(j, 0.0) > 1.0]
+        total = sum(after[j] for j in js)
+        for c in acct.contributions:
+            if not js or total <= 0:
+                out.append({"account": acct.name, "amount": c["amount"], "every": c["every"],
+                            "now": c["symbol"], "split": {c["symbol"]: c["amount"]}})
+                continue
+            shares = {assets[j].symbol: after[j] / total for j in js}
+            big = max(shares, key=shares.get)
+            for sym in [k for k, v in shares.items() if v < CONTRIBUTION_MIN_SHARE and k != big]:
+                shares[big] += shares.pop(sym)
+            split = {k: float(round(c["amount"] * v)) for k, v in shares.items()}
+            split[big] += c["amount"] - sum(split.values())
+            out.append({"account": acct.name, "amount": c["amount"], "every": c["every"],
+                        "now": c["symbol"], "split": dict(sorted(split.items(),
+                                                                 key=lambda kv: -kv[1]))})
+    return out
+
+
+def wash_sale_calendar(hh: Household, assets: list[Asset], trades: list[dict],
+                       today: _dt.date, gids: dict[str, str],
+                       contributions: list[dict[str, Any]] = ()) -> list[dict[str, Any]]:
+    """For each holding sold at a loss: what not to buy, until when, which
+    automatic purchases to pause, and which planned purchases to check."""
+    planned = [(c["account"], sym, amount) for c in contributions
+               for sym, amount in c["split"].items() if sym != c["now"]]
+    out = []
+    loss_groups: dict[str, list[dict]] = defaultdict(list)
+    for t in trades:
+        if t["action"] == "sell" and t.get("gain") is not None and t["gain"] < 0:
+            loss_groups[assets[t["asset"]].group].append(t)
+    until = (today + _dt.timedelta(days=WASH_DAYS + 1)).isoformat()
+    for g, ts in loss_groups.items():
+        # held or allowed in an account first; then the rest of the fund list's group
+        mine = sorted({a.symbol for a in assets if a.group == g})
+        others = sorted({sym for sym, gg in gids.items() if "group " + gg == g} - set(mine))
+        # funds bought in this plan in the same Morningstar category: another share
+        # class of the same fund, or a fund on the same index, would count as the
+        # same holding, and the planner can't tell those apart yet
+        cats = {assets[t["asset"]].rec.category for t in ts} - {None}
+        buys = [(b["account"], b["symbol"]) for b in trades if b["action"] == "buy"]
+        buys += [(acc, sym) for acc, sym, _ in planned]
+        check = sorted({f"{sym} in {acc}" for acc, sym in buys
+                        if (a := _asset(assets, acc, sym)) is not None and a.group != g
+                        and a.rec.category in cats})
+        auto = [f"{acc}: the new contributions to {sym} ({_money(amount)} each time)"
+                for acc, sym, amount in planned
+                if (a := _asset(assets, acc, sym)) is not None and a.group == g]
+        for acct in hh.accounts:
+            for c in acct.contributions:
+                if _group_of(c["symbol"], assets, gids) == g:
+                    auto.append(f"{acct.name}: contributions to {c['symbol']} "
+                                f"({_money(c['amount'])} a {c['every']})")
+            for sym in acct.reinvest_dividends:
+                if _group_of(sym, assets, gids) == g:
+                    auto.append(f"{acct.name}: reinvested dividends of {sym}")
+            for b in acct.recent_buys:
+                if (_group_of(b["symbol"], assets, gids) == g
+                        and 0 <= (today - b["date"]).days <= WASH_DAYS):
+                    auto.append(f"{acct.name}: bought {b['symbol']} on {b['date']}, within "
+                                f"30 days before the sale")
+        out.append({"sold": sorted({t["symbol"] for t in ts}),
+                    "loss": -sum(t["gain"] for t in ts), "dont_buy": mine,
+                    "near_copies": others, "until": until, "automatic": auto,
+                    "check": check})
+    return out
+
+
+def _asset(assets: list[Asset], account: str, sym: str) -> Asset | None:
+    return next((a for a in assets if a.account.name == account and a.symbol == sym), None)
+
+
+def _group_of(sym: str, assets: list[Asset], gids: dict[str, str]) -> str:
+    for a in assets:
+        if a.symbol == sym:
+            return a.group
+    return "group " + gids.get(sym, sym)
+
+
+def _money(x: float) -> str:
+    return f"-${-x:,.0f}" if x < 0 else f"${x:,.0f}"
+
+
+# --------------------------------------------------------------------------
+# the plan
+# --------------------------------------------------------------------------
+def make_plan(hh: Household, market, *, today: _dt.date | None = None,
+              tax_budget: float | None = None, with_whatif: bool = True,
+              chains: dict | None = None) -> dict[str, Any]:
+    if not hh.limit_given:
+        raise PlanError("set your loss limit first: settings.limit in the household file, "
+                        "or --limit. It is the most your money may lose in a calendar year "
+                        "such as 2008 or 2022, for example 0.10 for 10%.")
+    today = today or _dt.date.today()
+    s = hh.settings
+    target = s.limit
+    chains = C.near_copy_chains() if chains is None else chains
+    gids = same_holding_groups(chains)
+
+    before = K.run_check(hh, market, today=today, with_whatif=with_whatif, chains=chains)
+    positions = K.build_positions(hh, market, today=today, chains=chains, warnings=[])
+    core, core_recs = core_recognitions(market, s)
+    cands = _candidate_positions(hh, positions, market, today, chains, core, core_recs)
+    assets = build_assets(hh, positions, cands, gids, core_recs)
+    weights = company_weights(assets, market) if s.company_cap is not None else None
+
+    def run(limit: float, budget: float | None, settings=None) -> dict[str, Any]:
+        return solve(hh, assets, limit=limit, tax_budget=budget, company_cap=s.company_cap,
+                     weights=weights, settings=settings)
+
+    limit_used, tries = target, []
+    while True:
+        sol = run(limit_used, tax_budget)
+        trades, cash_left = trades_from(assets, sol)
+        hh_after = after_household(hh, assets, trades, cash_left, today)
+        after = K.run_check(hh_after, market, today=today, with_whatif=with_whatif,
+                            chains=chains)
+        reachable = all(v < 1e-6 for v in sol["excess"].values())
+        yearly_ok = not [y for y in after["stress"]["years"]
+                         if y["judged"] and y["your_money"] < -target - 1e-9]
+        lf = _loss_floor(after)
+        daily_ok = lf.get("organic_pass") is not False
+        tries.append({"limit_used": limit_used, "yearly_ok": yearly_ok, "daily_ok": daily_ok,
+                      "daily_worst": lf.get("worst_gross_annual_loss")})
+        if not reachable or (yearly_ok and daily_ok) or len(tries) > MAX_RETRIES:
+            break
+        # aim lower by what was missed: 0.1 point for rounding, or how far what-if's
+        # daily data went past the limit, plus 0.1 point
+        step = ROUNDING_STEP
+        if not daily_ok and lf.get("worst_gross_annual_loss") is not None:
+            step = max(step, -lf["worst_gross_annual_loss"] - target + ROUNDING_STEP)
+        limit_used -= step
+        if limit_used <= 0:
+            break
+
+    past_limit = any(y["judged"] and y["your_money"] < -target - 1e-9
+                     for y in before["stress"]["years"])
+    binding = tuple(y["year"] for y in after["stress"]["years"]
+                    if y["judged"] and y["your_money"] <= -limit_used + 0.005)
+    bought: dict[str, list[tuple[Asset, float]]] = defaultdict(list)
+    for t in trades:
+        if t["action"] == "buy":
+            bought[t["account"]].append((assets[t["asset"]], t["dollars"]))
+    everywhere = [b for bs in bought.values() for b in bs]
+    for t in trades:
+        t["reason"] = reason(t, assets[t["asset"]], s, here=bought[t["account"]],
+                             everywhere=everywhere, past_limit=past_limit, binding=binding,
+                             split=s.international_share)
+    taxes = [t["tax"] for t in trades if t["action"] == "sell" and t.get("tax") is not None]
+    tax_now = T.net_sale_tax(taxes, s) if taxes else 0.0
+    net_gain = sum(t["gain"] for t in trades if t["action"] == "sell" and t.get("gain"))
+    carried = max(0.0, -net_gain - T.LOSS_OFFSET)
+    after_dollars = _after_dollars(assets, trades)
+    contributions = contribution_plan(hh, assets, after_dollars)
+
+    alternatives = []
+    if tax_budget is not None:
+        for b in (0.0, tax_budget, None):
+            alternatives.append(_alternative(assets, run(limit_used, b), s, b))
+    sensitivity = []
+    for er in (0.05, 0.09):
+        s2 = replace(s, expected_returns={**s.expected_returns, "stocks": er})
+        sol2 = run(limit_used, tax_budget, s2)
+        sensitivity.append({"stocks_return": er, **_alternative(assets, sol2, s, tax_budget)})
+    # the plan at other loss limits, each aimed as far below its limit as yours was
+    # (what-if's daily data and rounding), before rounding
+    # (your own row is the plan itself, after rounding)
+    margin = max(0.0, target - limit_used)
+    limit_table = []
+    for lim in sorted(set(LIMIT_TABLE) | {target}):
+        yours = abs(lim - target) < 1e-9
+        sol_l = ({**sol, "after": after_dollars, "tax_now": tax_now} if yours
+                 else run(max(0.0, lim - margin), tax_budget))
+        limit_table.append({"limit": lim, "aimed_at": max(0.0, lim - margin), "yours": yours,
+                            **_alternative(assets, sol_l, s, tax_budget)})
+    now = summary_numbers(assets, {j: a.value for j, a in enumerate(assets)}, s)
+    planned = summary_numbers(assets, after_dollars, s)
+
+    return {
+        "as_of": today.isoformat(),
+        "source": os.path.basename(hh.source) if hh.source else None,
+        "settings": before["settings"],
+        "limit": target, "limit_used": limit_used, "tax_budget": tax_budget,
+        "reachable": reachable, "tries": tries,
+        "excess": {str(y): v for y, v in sol["excess"].items()},
+        "trades": [_public(t) for t in trades],
+        "cash_left": cash_left,
+        "tax_now": tax_now,
+        "net_gain": net_gain, "loss_carried_forward": carried,
+        "taxable_stocks_sold": sum(t["dollars"] for t in trades
+                                   if t["action"] == "sell" and t["type"] == "taxable"
+                                   and assets[t["asset"]].rec.stock_share > 0.5),
+        "tax_now_parts": {"gains": sum(x for x in taxes if x > 0),
+                          "losses": sum(x for x in taxes if x < 0)},
+        "before": _view(before), "after": _view(after),
+        "accounts": _account_rows(hh, assets, after_dollars, cash_left),
+        "left_as_is": [{"account": a.account.name, "symbol": a.symbol, "why": a.note}
+                       for a in assets if a.note and a.held],
+        "candidates": sorted({(a.account.name, a.symbol) for a in assets
+                              if a.can_buy and not a.held}),
+        "contributions": contributions,
+        "wash_sales": wash_sale_calendar(hh, assets, trades, today, gids, contributions),
+        "alternatives": alternatives,
+        "sensitivity": sensitivity,
+        "company_cap": s.company_cap,
+        "horizon_years": HORIZON_YEARS, "trade_cost": TRADE_COST,
+        "expected_gain": {"before": now["expected_gain"], "after": planned["expected_gain"]},
+        "limit_table": limit_table, "limit_margin": margin,
+        "menu_missing": [{"account": a.name, "funds": [h.symbol for h in a.holdings]}
+                         for a in hh.accounts if a.employer_plan and not a.menu],
+        "international_share": s.international_share, "split_band": SPLIT_BAND,
+        "split_off": sol["split_off"],
+        "international": {"before": now["intl_share"], "after": planned["intl_share"]},
+    }
+
+
+def _loss_floor(res: dict[str, Any]) -> dict[str, Any]:
+    wi = res.get("whatif") or {}
+    return ((wi.get("result") or {}).get("loss_floor") or {}) if wi.get("performed") else {}
+
+
+def _after_dollars(assets: list[Asset], trades: list[dict]) -> dict[int, float]:
+    out = {j: a.value for j, a in enumerate(assets)}
+    for t in trades:
+        out[t["asset"]] += t["dollars"] if t["action"] == "buy" else -t["dollars"]
+    return out
+
+
+def _alternative(assets: list[Asset], sol: dict[str, Any], s, budget) -> dict[str, Any]:
+    after = sol["after"]
+    ls = losses(assets, after, sol["covered_total"])
+    judged = {y: v for y, v in ls.items() if y in sol["excess"] and v is not None}
+    worst_year = min(judged, key=judged.get) if judged else None
+    traded = sum(abs(after[j] - a.value) for j, a in enumerate(assets)) / 2
+    taxable_stock_sold = sum(a.value - after[j] for j, a in enumerate(assets)
+                             if a.account.taxable and a.rec.stock_share > 0.5
+                             and after[j] < a.value - 1)
+    return {"tax_budget": budget, "tax_now": sol["tax_now"],
+            "worst_year": worst_year, "worst": judged.get(worst_year),
+            "within": all(v < 1e-6 for v in sol["excess"].values()),
+            "traded": traded, "taxable_stocks_sold": taxable_stock_sold,
+            **summary_numbers(assets, after, s)}
+
+
+def _public(t: dict) -> dict:
+    return {k: v for k, v in t.items() if k not in ("asset", "lot")}
+
+
+def _view(res: dict[str, Any]) -> dict[str, Any]:
+    """The parts of a check result the plan report compares before and after."""
+    lf = _loss_floor(res)
+    comp = res["companies"]["rows"][:3]
+    return {"your_money": res["totals"]["your_money"], "broker": res["totals"]["broker"],
+            "mix": res["mix"], "years": res["stress"]["years"],
+            "yearly_tax": res["tax"]["total"],
+            "companies": [{"company": c["company"], "share": c["share"]} for c in comp],
+            "daily": {"performed": bool(lf.get("performed")),
+                      "worst": lf.get("worst_gross_annual_loss"),
+                      "worst_year": lf.get("worst_year"),
+                      "within": lf.get("organic_pass")}}
+
+
+def _account_rows(hh: Household, assets: list[Asset], after: dict[int, float],
+                  cash_left: dict[str, float]) -> list[dict[str, Any]]:
+    rows = []
+    for acct in hh.accounts:
+        items = []
+        for j, a in enumerate(assets):
+            if a.account is not acct or (a.value < 0.5 and after[j] < 0.5):
+                continue
+            items.append({"symbol": a.symbol, "before": a.value, "after": after[j],
+                          "kind": _kind(a), "note": a.note})
+        if cash_left.get(acct.name):
+            items.append({"symbol": "cash left over", "before": 0.0,
+                          "after": cash_left[acct.name], "kind": "cash", "note": None})
+        rows.append({"account": acct.name, "type": acct.type, "holdings": items,
+                     "total": sum(i["before"] for i in items)})
+    return rows
