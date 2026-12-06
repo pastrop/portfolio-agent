@@ -63,8 +63,8 @@ class Settings:
     company_cap: float | None = None    # planner: no company above this share of your money
     unrealised_gains_tax: bool = False  # deduct tax on taxable gains from "your money"
     international_qualified: float = 0.70  # share of foreign dividends that are qualified
-    international_share: float | None = 0.30  # planner: part of your stocks kept in
-                                              # international stocks (+-5 points); None: no rule
+    international_share: float | None = None  # planner: part of your stocks kept in
+                                              # international stocks (+-5 points); None: today's
 
     def __post_init__(self):
         if self.withdrawal_tax is None:
@@ -184,7 +184,8 @@ def parse(data: dict, *, today: _dt.date | None = None, source: str | None = Non
     for k in _SETTING_KEYS & set(raw_s):
         v = raw_s[k]
         if v is None:
-            # null: the default, except that these two can be switched off
+            # null: the default, except that the company cap can be switched off
+            # (international_share's default is null: keep today's share)
             if k in ("international_share", "company_cap"):
                 s_kwargs[k] = None
             continue
@@ -366,9 +367,10 @@ TEMPLATE: dict[str, Any] = {
         "A fund with no public ticker: give its value (or shares and price) and a similar public fund as proxy.",
         "Uninvested cash: symbol CASH with a value.",
         "settings.limit: the most your money may lose in one calendar year, such as 2008 or "
-        "2022 (0.10 is 10%). You choose it: `plan` needs it, and `check` uses 10% until you set it.",
+        "2022 (0.10 is 10%). You choose it: `plan` shows what each limit means and asks for "
+        "yours (Enter keeps this one), and `check` uses 10% until you set it.",
         "settings.international_share: the part of your stocks the planner keeps in "
-        "international stocks, give or take 5 points; null for no rule.",
+        "international stocks, give or take 5 points; null keeps today's share.",
         "A 401(k), 403(b) or 457 with no menu only buys funds it already holds: list its "
         "funds under menu.",
     ],
@@ -377,7 +379,7 @@ TEMPLATE: dict[str, Any] = {
         "federal_income": 0.24, "federal_gains": 0.15, "state": 0.05, "surtax": False,
         "withdrawal_tax": 0.29, "inflation": 0.025,
         "expected_returns": dict(DEFAULT_EXPECTED_RETURNS),
-        "company_warning": 0.10, "international_share": 0.30,
+        "company_warning": 0.10, "international_share": None,
     },
     "accounts": [
         {"name": "Brokerage", "type": "taxable",

@@ -2,9 +2,15 @@
 
     python -m household template [PATH]
     python -m household import lots.csv --account Brokerage [--into PATH]
-    python -m household check PATH [--out DIR] [--limit 0.15] [--no-whatif] [--refresh]
-    python -m household plan PATH [--out DIR] [--limit 0.15] [--tax-budget 5000]
+    python -m household check PATH [--out DIR] [--limit 15] [--no-whatif] [--refresh]
+    python -m household plan PATH [--out DIR] [--limit 15] [--tax-budget 5000]
                                   [--no-whatif] [--refresh]
+
+Before it plans, `plan` shows what the plan would look like at loss limits of 5%,
+10%, 15% and 20% (and at the household file's limit), then asks for yours; Enter
+keeps the household file's ``settings.limit``.  ``--limit`` skips the question, and
+so does running it without a terminal (it then needs the file's limit).  A limit can
+be written 15, 15% or 0.15.
 
 Your own household file and every report go to git-ignored places: by default
 ``household/private/``, and ``household_check.{md,json}`` or
@@ -20,6 +26,75 @@ from . import importer, schema
 
 DEFAULT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "private",
                             "household.json")
+
+
+def _parse_limit(text: str) -> float | None:
+    """A loss limit written 10, 10%, 12.5% or 0.1; None if it isn't one.  Numbers
+    of 1 and more, and any number with %, are percents."""
+    t = str(text).strip()
+    pct = t.endswith("%")
+    try:
+        v = float(t.rstrip("%").strip())
+    except ValueError:
+        return None
+    if pct or v >= 1:
+        v /= 100
+    return v if 0 < v < 1 else None
+
+
+def _limit_text(v: float) -> str:
+    """0.15 -> '15%', 0.125 -> '12.5%'."""
+    return f"{round(v * 100, 4):g}%"
+
+
+def _limit_arg(text: str) -> float:
+    v = _parse_limit(text)
+    if v is None:
+        raise argparse.ArgumentTypeError(f"{text!r} isn't a loss limit; write 15 or 0.15 "
+                                         f"for 15%")
+    return v
+
+
+def _interactive() -> bool:
+    """True when someone can answer a question: both ends are a terminal."""
+    return sys.stdin.isatty() and sys.stdout.isatty()
+
+
+def _ask_limit(hh, market, tax_budget: float | None) -> float | None:
+    """Show the plan at several loss limits, then ask for yours.  Enter keeps the
+    household file's limit.  None if the input ends before an answer."""
+    from .planner import loss_limit_choices
+    from .render import money
+
+    rows = loss_limit_choices(hh, market, tax_budget=tax_budget)
+    print("\nThe loss limit is the most your money may lose in one calendar year, such as "
+          "2008 or 2022.\nIt sets how much of your money goes into stocks. The plan at a few "
+          "limits\n(calendar years only; what-if's daily data can lower the stocks a little "
+          "more):\n")
+    print(f"  {'Limit':>6}  {'Stocks':>6}  {'Worst year and its loss':<30}"
+          f"{'Expected gain a year':>21}  {'Tax due now':>11}")
+    for r in rows:
+        loss = ("" if r["worst"] is None else
+                f"{r['worst_year']}: {r['worst']:.1%} ({money(-r['worst'] * r['your_money'])})")
+        mark = "  <- household file" if r["saved"] else ""
+        print(f"  {_limit_text(r['limit']):>6}  {r['stocks_share']:>6.1%}  {loss:<30}"
+              f"{money(r['expected_gain']):>21}  {money(r['tax_now']):>11}{mark}")
+    saved = hh.settings.limit if hh.limit_given else None
+    prompt = ("\nYour loss limit, e.g. 10 for 10%"
+              + (f" [Enter: {_limit_text(saved)} from the household file]" if saved else "")
+              + ": ")
+    while True:
+        try:
+            text = input(prompt).strip()
+        except EOFError:
+            print()
+            return None
+        if not text and saved:
+            return saved
+        v = _parse_limit(text)
+        if v is not None:
+            return v
+        print("  Type a number between 0 and 100, such as 10 for 10%.")
 
 
 def _check(args) -> int:
@@ -79,15 +154,22 @@ def _plan(args) -> int:
         for p in problems:
             print(f"  - {p}", file=sys.stderr)
         return 1
-    if args.limit is not None:
-        hh.settings.limit = args.limit
-        hh.limit_given = True
-    print("Planning trades across all accounts. Yahoo data is cached in household/.cache"
-          + ("" if args.no_whatif else "; what-if's daily-data checks take a few seconds more")
-          + " ...")
+    market = YahooMarket(refresh=args.refresh)
     try:
-        res = make_plan(hh, YahooMarket(refresh=args.refresh), tax_budget=args.tax_budget,
-                        with_whatif=not args.no_whatif)
+        if args.limit is not None:
+            hh.settings.limit, hh.limit_given = args.limit, True
+        elif _interactive():
+            print("Reading prices and fund data (cached in household/.cache) ...")
+            limit = _ask_limit(hh, market, args.tax_budget)
+            if limit is None:
+                print("No loss limit given; nothing planned.", file=sys.stderr)
+                return 1
+            hh.settings.limit, hh.limit_given = limit, True
+        if hh.limit_given:
+            print(f"Planning with a {_limit_text(hh.settings.limit)} loss limit"
+                  + ("" if args.no_whatif else
+                     "; what-if's daily-data checks take a few seconds more") + " ...")
+        res = make_plan(hh, market, tax_budget=args.tax_budget, with_whatif=not args.no_whatif)
     except (schema.InputError, PlanError) as exc:
         for p in getattr(exc, "problems", [str(exc)]):
             print(f"  - {p}", file=sys.stderr)
@@ -153,14 +235,15 @@ def main(argv: list[str] | None = None) -> int:
     c = sub.add_parser("check", help="measure the household (no trades)")
     c.add_argument("path", nargs="?", default=DEFAULT_PATH)
     c.add_argument("--out", help="folder for the report (default: next to the input file)")
-    c.add_argument("--limit", type=float, help="loss limit, e.g. 0.15 for 15%%")
+    c.add_argument("--limit", type=_limit_arg, help="loss limit, e.g. 15 or 0.15 for 15%%")
     c.add_argument("--no-whatif", action="store_true", help="skip what-if's daily-data checks")
     c.add_argument("--refresh", action="store_true", help="ignore the Yahoo cache")
     pl = sub.add_parser("plan", help="suggest trades that keep the household within the "
                                      "loss limit at the least tax")
     pl.add_argument("path", nargs="?", default=DEFAULT_PATH)
     pl.add_argument("--out", help="folder for the report (default: next to the input file)")
-    pl.add_argument("--limit", type=float, help="loss limit, e.g. 0.15 for 15%%")
+    pl.add_argument("--limit", type=_limit_arg,
+                    help="loss limit, e.g. 15 or 0.15 for 15%%; skips the question")
     pl.add_argument("--tax-budget", type=float,
                     help="most tax due now, in dollars; the report also shows $0 and no limit")
     pl.add_argument("--no-whatif", action="store_true", help="skip what-if's daily-data checks")

@@ -44,8 +44,9 @@ The report goes next to the input file as `household_check.md` and
 git-ignored.
 
 Options for `check`:
-- `--limit 0.15` sets the loss limit. If neither the file nor `--limit` sets
-  one, `check` uses 10% and says so in the report;
+- `--limit 15` sets the loss limit (15, 15% and 0.15 all mean 15%). If
+  neither the file nor `--limit` sets one, `check` uses 10% and says so in the
+  report;
 - `--no-whatif` skips what-if's daily-data checks;
 - `--refresh` ignores the Yahoo cache in `household/.cache/` (prices are kept
   1 day and fund data 7 days).
@@ -76,7 +77,7 @@ comments.
 
 | Part | Keys |
 |---|---|
-| `settings` | `limit` (yours to set: `plan` won't run without it), `federal_income` (0.24), `federal_gains` (0.15), `state` (0.05), `surtax` (false), `withdrawal_tax` (federal income + state), `inflation` (0.025), `expected_returns`, `company_warning` (0.10), `unrealised_gains_tax` (false), `company_cap` (none; planner only), `international_share` (0.30; planner only; `null` turns the rule off) |
+| `settings` | `limit` (yours to set: `plan` asks for it, and Enter keeps this one), `federal_income` (0.24), `federal_gains` (0.15), `state` (0.05), `surtax` (false), `withdrawal_tax` (federal income + state), `inflation` (0.025), `expected_returns`, `company_warning` (0.10), `unrealised_gains_tax` (false), `company_cap` (none; planner only), `international_share` (planner only; `null`, the default, keeps today's share) |
 | account | `name`, `type` (`taxable`, `traditional`, `roth`, `hsa`; `ira`, `401k`, `joint` and similar are accepted), `holdings`, `menu` (the funds a 401(k) can buy; without one, a 401(k), 403(b), 457 or TSP buys only the funds it holds), `contributions`, `reinvest_dividends`, `recent_buys` |
 | holding | `symbol`; `shares` or `lots` or `value`; optional `price`, `proxy`, `yield`, `cap_gain_payout`, `state_tax_free` |
 | lot (purchase) | `date`, `shares`, `cost` (total dollars). Needed in taxable accounts only. |
@@ -285,8 +286,10 @@ chooses what to sell (in a taxable account, which purchases) and what to buy
 with the money, so that:
 - the household's loss on your money in each of 2008, 2020 and 2022 stays
   within the limit you set;
-- international stocks stay at the share of your stocks you set (30% unless
-  you change it, give or take 5 points);
+- international stocks stay near their share of your stocks today, give or
+  take 5 points, unless you set `international_share`;
+- every sale is worth at least $1,000 over 10 years after its tax, moving
+  cash included; otherwise the holding stays as it is;
 - the tax due now is as small as possible and the expected growth over 10
   years as large as possible.
 
@@ -300,6 +303,9 @@ uv run python -m household plan household/private/household.json
 uv run python -m household plan household/private/household.json --tax-budget 5000
 ```
 
+Before it plans, `plan` shows the plan at several loss limits and asks for
+yours (see "The loss limit is your choice" below).
+
 The report goes next to the input file as `household_plan.md` and
 `household_plan.json`; both are git-ignored. It has:
 - each trade with a one-line reason. For a sale this is the planner's real
@@ -308,6 +314,14 @@ The report goes next to the input file as `household_plan.md` and
   larger fall in a past bad year than the fund that replaces it (with a
   pointer to `keep` if you want to hold on to it), or the household's loss
   limit;
+- what each sale is worth: the expected gain it adds over 10 years, after the
+  yearly tax, less the tax due now, compared with the best plan that keeps the
+  holding; or "needed for your loss limit" when no plan that keeps it is
+  within the limit;
+- when the plan moves cash into stocks, why: stocks are assumed to return 7%
+  a year against what the cash fund pays now (4.10% for VUSXX in December
+  2026), the loss limit sets how much, and the share in stocks if stocks
+  returned 5% instead;
 - the expected gain a year on your money, before and after;
 - the plan again at loss limits of 5%, 10%, 15% and 20% (and yours): stocks,
   the loss in the worst past year in percent and dollars, the expected gain a
@@ -319,7 +333,7 @@ The report goes next to the input file as `household_plan.md` and
 - the plan again with stocks returning 5% and 9% a year.
 
 Options for `plan`:
-- `--limit 0.15` sets the loss limit, if the file doesn't;
+- `--limit 15` sets the loss limit and skips the question;
 - `--tax-budget 5000` caps the tax due now, in dollars. The report then also
   shows the plan with a $0 cap and with no cap, side by side;
 - `--no-whatif`, `--refresh` and `--out DIR` work as for `check`.
@@ -331,10 +345,31 @@ counted through funds the same way the check counts it.
 
 The limit is the most your money may lose in a calendar year such as 2008 or
 2022. There is no right default: it trades a smaller loss in a bad year for a
-smaller gain in ordinary years. The template used to fill in 15%, copied from
-the plan document's made-up example; now it leaves `limit` empty, and `plan`
-stops until you set it. The report's table shows what each limit means. For
-the made-up household below (fixed data, $869,500 of your money):
+smaller gain in ordinary years, and it sets how much of your money goes into
+stocks. So `plan` asks for it before it plans. It first works out the plan at
+limits of 5%, 10%, 15% and 20%, and at the household file's `settings.limit`
+if it has one. For the made-up household below (fixed data):
+
+```text
+   Limit  Stocks  Worst year and its loss        Expected gain a year  Tax due now
+      5%   20.0%  2022: -5.0% ($43,475)                       $38,149      $18,909
+     10%   29.7%  2008: -10.0% ($86,950)                      $41,595       $5,957
+     15%   40.2%  2008: -15.0% ($130,425)                     $45,154        -$870  <- household file
+     20%   52.9%  2008: -20.0% ($173,900)                     $48,226        -$870
+
+Your loss limit, e.g. 10 for 10% [Enter: 15% from the household file]: 12.5
+Planning with a 12.5% loss limit ...
+```
+
+Enter keeps the file's limit; 10, 10% and 0.10 all mean 10%. A wrong answer
+is asked again. `--limit` skips the question, and so does running `plan`
+without a terminal, for example from a script; it then needs `settings.limit`
+in the file. The template leaves `limit` empty.
+
+These numbers are for calendar years, before rounding to whole shares. The
+report repeats the table after planning, with each limit aimed as far below
+itself as the plan had to be for what-if's daily data. For the same household
+(fixed data, $869,500 of your money):
 
 | Loss limit | Your money in stocks | Worst past year | Loss in that year | Expected gain a year | Tax due now |
 |---|---:|---:|---:|---:|---:|
@@ -349,8 +384,9 @@ account has to sell stocks with gains.
 
 ### Results: the plan's made-up household
 
-The example file sets `international_share` to `null`: the plan document's
-example has no international stocks, so the US/international rule is off.
+The example file leaves `international_share` as `null`, so the planner keeps
+today's share of international stocks: none, as in the plan document's
+example.
 
 **On fixed data** (the check's test data; `tests/test_planner.py`):
 
@@ -370,6 +406,9 @@ example has no international stocks, so the US/international rule is off.
 | AAPL, counting funds | 16.5% | 13.3% |
 | Expected gain a year on your money | $54,419 | $45,140 |
 
+- **What each sale is worth**, over 10 years against the best plan that keeps
+  the holding: BND $2,380, VFIAX $18,763, QQQ $20,985. A plan that keeps
+  VFIAX or QQQ has to meet the limit another way, which costs more.
 - **Tax due now: −$870**, a saving. The $6,000 loss reduces this year's other
   income by $3,000, which saves $870 at 29%. The other $3,000 carries forward
   to later years.
@@ -396,7 +435,8 @@ prices, so the values are the same):
     the room for stocks under the lower target, so BND isn't swapped for VOO.
     No tax is due, and the yearly tax stays $1,572.
 - **Result:** 38.2% of your money in stocks; 2008 −13.5%, 2020 +19.0%,
-  2022 −13.5%.
+  2022 −13.5%. The VFIAX sale is worth $19,546 over 10 years and the QQQ sale
+  $20,228.
 - **Run time:** 15 seconds, what-if's checks on both answers included.
 
 ### Compared with the hand search in the plan
@@ -438,12 +478,18 @@ and $1,081 of yearly tax. On the same fixed data the planner gets 40.2%,
     an option-income fund such as JEPI ("Derivative Income") doesn't stand in
     for an S&P 500 fund ("Large Blend");
   - no account buys individual stocks;
-  - international stocks stay within 5 points of `international_share` of
-    your stocks, counted on your money. Every stock fund is assumed to return
-    the same 7%, so without this rule the three past years would pick between
-    US and international funds. The rule gives way only where meeting it
-    would cost more than 25 cents per dollar moved (for example, tax on a
-    very large gain);
+  - international stocks stay within 5 points of their share of your stocks
+    today, or of `international_share` if you set it, counted on your money.
+    Every stock fund is assumed to return the same 7%, so without this rule
+    the three past years would pick between US and international funds. The
+    rule gives way only where meeting it would cost more than 25 cents per
+    dollar moved (for example, tax on a very large gain);
+  - a sale has to be worth at least $1,000 over the 10 years: the expected
+    gain it adds, after the yearly tax, less the tax due now. Otherwise the
+    holding stays as it is. This includes moving cash: in the tests, $2,500
+    of cash moved into stocks would add $690 over 10 years, so it stays. A
+    sale that the loss limit or the company cap needs is made anyway. In the
+    solver this is one yes/no choice per holding that may be sold;
   - `keep` amounts stay;
   - each year's loss on your money stays within the limit, using the same
     yearly numbers as the check;
@@ -490,7 +536,7 @@ under a second.
 
 ## Tests
 
-`tests/test_household.py` has 60 tests and `tests/test_planner.py` 32. Neither
+`tests/test_household.py` has 60 tests and `tests/test_planner.py` 52. Neither
 uses the network. Yahoo data is replaced by fixed data: the same returns,
 yields and fund weights that produced the plan's example. The check's tests
 reproduce:
@@ -525,12 +571,20 @@ also check:
 - an option-income fund doesn't block the S&P 500 fund, and its sale gives
   the after-tax growth of both;
 - international stocks stay within 5 points of the share you set (30% or
-  50%), and without the rule the fixed data buys none;
+  50%), or of today's share if you don't set one: none bought when the
+  household has none, and within 5 points of a held IDEV's share;
 - a 401(k) without a menu buys only its own funds; an IRA without one still
   gets the core funds; 401(k), 403(b), 457 and TSP accounts are recognised by
   type or name;
 - `plan` stops without a loss limit, `--limit` supplies one, and the template
   leaves it empty;
+- `plan` shows the plan at each limit and asks for yours: Enter keeps the
+  file's limit, a wrong answer is asked again, `--limit` skips the question,
+  and no answer plans nothing; 10, 10%, 12.5% and 0.1 are read as limits;
+- a sale must be worth $1,000: $2,500 of cash stays, and without the rule it
+  is spent;
+- what each sale is worth in the example, and a sale the loss limit needs;
+- why cash goes into stocks, shown only when the plan moves cash into stocks;
 - the table of other loss limits, including a limit between its rows;
 - a stock sold for its 2008 fall, and `keep` holding it;
 - a wash-sale flag only for a fund in the same category (none for SPYM after
@@ -539,7 +593,7 @@ also check:
 - cash already in an account is spent, not listed as a trade.
 
 ```bash
-uv run pytest -q      # 172 passed
+uv run pytest -q      # 192 passed
 ```
 
 ## Known limits
@@ -552,8 +606,8 @@ uv run pytest -q      # 172 passed
   fund list doesn't group, are phase H3. Until then the plan report flags any
   fund in the same Morningstar category bought while a loss is taken.
 - **Every stock fund is assumed to return the same:** the planner can't tell
-  a better stock fund from a worse one. The US/international split is your
-  setting, not a forecast.
+  a better stock fund from a worse one. The US/international split stays
+  near today's unless you set it; it is not a forecast.
 - **Between two taxable accounts** the planner may put most of one fund in
   one account and most of another fund in the other. For tax this makes no
   difference; buy them in whichever account you like.

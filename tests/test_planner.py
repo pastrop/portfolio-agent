@@ -270,17 +270,26 @@ def test_option_income_fund_does_not_stand_in_for_the_sp500_fund(market):
 
 
 def test_international_share_stays_where_you_set_it(market):
-    res = plan(two_accounts(jepi(110_000), ROTH_VOO), market)
-    assert res["international"]["before"] == 0
+    res = plan(two_accounts(jepi(110_000), ROTH_VOO, {"international_share": .3}), market)
+    assert res["international"]["before"] == 0 and res["international_share_set"]
     assert .25 - 1e-3 <= res["international"]["after"] <= .35 + 1e-3
     half = plan(two_accounts(jepi(110_000), ROTH_VOO, {"international_share": .5}), market)
     assert .45 - 1e-3 <= half["international"]["after"] <= .55 + 1e-3
-    # without the rule every stock fund returns the same 7%, so the past years pick
-    # the mix: here no international stocks at all
-    off = plan(two_accounts(jepi(110_000), ROTH_VOO, {"international_share": None}), market)
-    assert off["international"]["after"] == pytest.approx(0, abs=1e-6)
     assert "International stocks, as a share of your stocks:** 0.0% → 25.0%" in \
         plan_report.markdown(res)
+
+
+def test_international_share_stays_near_today_unless_you_set_it(market):
+    # none today, so none bought
+    res = plan(two_accounts(jepi(110_000), ROTH_VOO), market)
+    assert res["international_share"] == 0 and not res["international_share_set"]
+    assert res["international"]["after"] <= .05 + 1e-6 and "IDEV" not in buys(res)
+    # $30,000 of IDEV next to $150,000 of VOO, $114,000 of JEPI (all US) and cash
+    roth = ROTH_VOO + [{"symbol": "IDEV", "shares": 400, "price": 75}]
+    res = plan(two_accounts(jepi(110_000), roth), market)
+    today = res["international"]["before"]
+    assert res["international_share"] == pytest.approx(today) and today > .05
+    assert abs(res["international"]["after"] - today) <= .05 + 1e-3
 
 
 @pytest.mark.parametrize("type_, name, employer", [
@@ -293,7 +302,7 @@ def test_employer_plan_from_type_or_name(type_, name, employer):
 
 
 def test_employer_plan_without_menu_buys_only_its_own_funds(market):
-    hh = schema.parse({"settings": {"limit": .15}, "accounts": [
+    hh = schema.parse({"settings": {"limit": .15, "international_share": .3}, "accounts": [
         {"name": "Work 401k", "type": "traditional",
          "holdings": [{"symbol": "VFIAX", "shares": 400, "price": 700},
                       {"symbol": "VMFXX", "shares": 20000}]},
@@ -332,9 +341,9 @@ def test_template_leaves_the_limit_to_you(tmp_path):
     schema.write_template(p)
     with open(p) as f:
         raw = json.load(f)
-    assert raw["settings"]["limit"] is None and raw["settings"]["international_share"] == .3
+    assert raw["settings"]["limit"] is None and raw["settings"]["international_share"] is None
     hh = schema.load(p, today=th.TODAY)
-    assert not hh.limit_given and hh.settings.international_share == .3
+    assert not hh.limit_given and hh.settings.international_share is None
 
 
 def test_other_loss_limits(example):
@@ -393,11 +402,142 @@ def test_smallest_purchase_is_flat(market, monkeypatch):
 
 
 def test_cash_in_the_account_is_spent_not_traded(market):
-    holdings = jepi(110_000) + [{"symbol": "CASH", "value": 2500}]
+    holdings = jepi(110_000) + [{"symbol": "CASH", "value": 25_000}]
     res = plan(two_accounts(holdings, ROTH_VOO), market)
-    assert [t["dollars"] for t in res["trades"] if t["symbol"] == "CASH"] == [2500]
+    assert [t["dollars"] for t in res["trades"] if t["symbol"] == "CASH"] == [25_000]
     text = plan_report.markdown(res)
     assert "| Sell | CASH |" not in text
-    assert "The purchases also use the $2,500 of cash already in this account." in text
+    assert "The purchases also use the $25,000 of cash already in this account." in text
     n = len(plan_report.real_trades(res["trades"]))
     assert n == len(res["trades"]) - 1 and f"- **{n} trades in 2 accounts.**" in text
+
+
+# --------------------------------------------------------------------------
+# the $1,000 rule for sales, what each sale is worth, why cash goes into
+# stocks, and the question for your loss limit
+def test_a_sale_has_to_be_worth_1000_dollars(market, monkeypatch):
+    # $2,500 of cash moved into stocks adds about $690 over 10 years: it stays
+    holdings = jepi(110_000) + [{"symbol": "CASH", "value": 2500}]
+    res = plan(two_accounts(holdings, ROTH_VOO), market)
+    assert "CASH" not in {t["symbol"] for t in res["trades"]}
+    assert res["sale_values"] and all(v["worth"] >= planner.MIN_SALE_VALUE or v["needed_for"]
+                                      for v in res["sale_values"])
+    # without the rule it is spent
+    monkeypatch.setattr(planner, "MIN_SALE_VALUE", 0.0)
+    res = plan(two_accounts(holdings, ROTH_VOO), market)
+    assert [t["dollars"] for t in res["trades"] if t["symbol"] == "CASH"] == [2500]
+
+
+def test_what_each_sale_is_worth(example):
+    vals = {(v["account"], v["symbol"]): v for v in example["sale_values"]}
+    assert set(vals) == {("Brokerage", "BND"), ("401(k)", "VFIAX"), ("Roth IRA", "QQQ")}
+    assert all(v["worth"] >= 1000 and not v["needed_for"] for v in vals.values())
+    bnd = vals[("Brokerage", "BND")]
+    assert bnd["sold"] == 50_000 and bnd["tax"] == -1200
+    text = plan_report.markdown(example)
+    assert "## What each sale is worth" in text
+    assert f"| Brokerage | BND | $50,000 | -$1,200 | {render.money(bnd['worth'])} |" in text
+    assert "| 401(k) | VFIAX | $350,000 | — |" in text
+
+
+def test_a_sale_the_loss_limit_needs(market):
+    # all the stocks are in VOO: no plan that keeps it is within the limit
+    hh = taxable([{"symbol": "VOO", "price": 600,
+                   "lots": [{"date": "2020-01-02", "shares": 250, "cost": 75_000}]},
+                  {"symbol": "VUSXX", "shares": 50_000}])
+    res = plan(hh, market)
+    v = next(v for v in res["sale_values"] if v["symbol"] == "VOO")
+    assert v["worth"] is None and v["needed_for"] == "the loss limit"
+    # the cash that goes into AGG lets it keep more VOO: that is what it is worth
+    cash = next(v for v in res["sale_values"] if v["symbol"] == "VUSXX")
+    assert cash["worth"] >= 1000 and not cash["needed_for"]
+    assert "| Taxable | VOO |" in plan_report.markdown(res)
+    assert "| needed for your loss limit |" in plan_report.markdown(res)
+
+
+def test_why_cash_goes_into_stocks(market, example):
+    # SPYM, and AGG: bonds rose in 2008, so with them the limit allows more stocks
+    res = plan(taxable([{"symbol": "VUSXX", "shares": 200_000}]), market)
+    assert buys(res) == {"SPYM", "AGG"}
+    text = plan_report.markdown(res)
+    assert ("- **Why cash goes into stocks:** the plan assumes stocks return 7% a year, "
+            "against the 4.10% VUSXX pays now. Your 15% loss limit sets how much: with ") in text
+    assert "If stocks returned 5%, the plan would put" in text
+    # the example sells stocks: no such line
+    assert "Why cash goes into stocks" not in plan_report.markdown(example)
+
+
+def test_loss_limit_choices(market):
+    hh = schema.load(th.EXAMPLE, today=th.TODAY)
+    rows = planner.loss_limit_choices(hh, market, today=th.TODAY, chains=th.CHAINS)
+    assert [r["limit"] for r in rows] == [.05, .1, .15, .2]
+    assert [r["saved"] for r in rows] == [False, False, True, False]
+    assert all(r["within"] for r in rows)
+    assert [r["stocks_share"] for r in rows] == sorted(r["stocks_share"] for r in rows)
+    hh.settings.limit = .125
+    rows = planner.loss_limit_choices(hh, market, today=th.TODAY, chains=th.CHAINS)
+    assert [r["limit"] for r in rows] == [.05, .1, .125, .15, .2]
+
+
+@pytest.mark.parametrize("text, value", [
+    ("10", .1), ("10%", .1), ("12.5%", .125), ("0.15", .15), (" 15 ", .15), ("1", .01),
+    ("0.5%", .005), ("abc", None), ("0", None), ("100", None), ("-5", None), ("", None)])
+def test_reading_a_loss_limit(text, value):
+    got = cli._parse_limit(text)
+    assert got is None if value is None else got == pytest.approx(value)
+
+
+def test_plan_asks_for_the_loss_limit(market, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr("household.market.YahooMarket", lambda refresh=False: market)
+    monkeypatch.setattr(classify, "near_copy_chains", lambda: th.CHAINS)
+    monkeypatch.setattr(cli, "_interactive", lambda: True)
+    answers = []
+
+    def answer(prompt=""):
+        if not answers:
+            raise EOFError
+        return answers.pop(0)
+    monkeypatch.setattr("builtins.input", answer)
+    args = ["plan", th.EXAMPLE, "--out", str(tmp_path), "--no-whatif"]
+
+    # Enter keeps the household file's 15%
+    answers[:] = [""]
+    assert cli.main(args) == 0
+    out = capsys.readouterr().out
+    for row in ("     5%   20.0%", "    10%   29.7%", "    20%   52.9%"):
+        assert row in out
+    assert "<- household file" in out and "Planning with a 15% loss limit" in out
+    assert "6 trades. Tax due now -$870" in out
+
+    # a wrong answer is asked again; 12.5 means 12.5%
+    answers[:] = ["abc", "12.5"]
+    assert cli.main(args) == 0
+    out = capsys.readouterr().out
+    assert "Type a number between 0 and 100" in out and "Planning with a 12.5% loss limit" in out
+    assert json.loads((tmp_path / "household_plan.json").read_text())["limit"] == .125
+
+    # --limit skips the question
+    assert cli.main(args + ["--limit", "10"]) == 0
+    assert "<- household file" not in capsys.readouterr().out
+    assert json.loads((tmp_path / "household_plan.json").read_text())["limit"] == .1
+
+    # no answer: nothing planned
+    answers[:] = []
+    assert cli.main(args) == 1
+    assert "No loss limit given; nothing planned." in capsys.readouterr().err
+
+
+def test_plan_asks_when_the_file_has_no_limit(market, tmp_path, monkeypatch, capsys):
+    doc = {"accounts": [{"name": "Roth", "type": "roth",
+                         "holdings": [{"symbol": "QQQ", "shares": 250, "price": 600}]}]}
+    path = tmp_path / "household.json"
+    path.write_text(json.dumps(doc))
+    monkeypatch.setattr("household.market.YahooMarket", lambda refresh=False: market)
+    monkeypatch.setattr(classify, "near_copy_chains", lambda: th.CHAINS)
+    monkeypatch.setattr(cli, "_interactive", lambda: True)
+    answers = ["", "10"]
+    monkeypatch.setattr("builtins.input", lambda prompt="": answers.pop(0))
+    assert cli.main(["plan", str(path), "--out", str(tmp_path), "--no-whatif"]) == 0
+    out = capsys.readouterr().out
+    assert "<- household file" not in out and "Type a number between 0 and 100" in out
+    assert json.loads((tmp_path / "household_plan.json").read_text())["limit"] == .1

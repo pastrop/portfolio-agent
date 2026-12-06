@@ -3,7 +3,8 @@
     "Made-up household from review/HOUSEHOLD_PLAN.md section 3. Not anyone's real accounts.",
     "Prices are pinned so the values match the plan ($100k of AAPL and so on).",
     "Delete the \"price\" lines to value it at today's Yahoo prices.",
-    "international_share is null because the plan's example has no international stocks."
+    "international_share is null: the planner keeps today's share of international stocks,",
+    "which is none in the plan's example."
   ],
   "settings": {"limit": 0.15, "federal_income": 0.24, "federal_gains": 0.15,
                "state": 0.05, "withdrawal_tax": 0.29, "inflation": 0.025,

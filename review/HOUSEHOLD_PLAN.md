@@ -549,6 +549,17 @@ Each phase ends with tests passing and a short README section with results.
     5%, 10%, 15% and 20%;
   - sale reasons give the planner's actual reason, wash-sale flags cover only
     funds in the same category, and the smallest purchase is $1,000.
+- **Changed after the second run** (2026-12-06), which sold holdings for
+  small modelled gains and still bought about 30% international:
+  - a sale has to be worth at least $1,000 over 10 years after its tax,
+    moving cash included; the loss limit and the company cap come first;
+  - international stocks stay near today's share unless you set
+    `international_share`; the 30% default is gone;
+  - the report shows what each sale is worth in dollars, and why cash goes
+    into stocks: 7% assumed for stocks against what the cash fund pays, with
+    the loss limit setting how much;
+  - `plan` shows the plan at several loss limits and asks for yours before it
+    plans; `--limit` skips the question.
 
 **H3. Wash sales and realising losses.** About 300 lines plus tests.
 - **Builds:**

@@ -73,15 +73,20 @@ def markdown(res: dict[str, Any]) -> str:
     push(f"- **Losses in past bad years (your money):** {', '.join(parts)}: {verdict}.")
     push(f"- **Your money in stocks:** {pct(b['mix']['stocks']['your_share'])} → "
          f"{pct(a['mix']['stocks']['your_share'])}.")
+    why_cash = _why_cash(res)
+    if why_cash:
+        push(f"- **Why cash goes into stocks:** {why_cash}")
     intl = res.get("international") or {}
     if res.get("international_share") is not None and intl.get("after") is not None:
-        lo = max(0.0, res["international_share"] - res["split_band"])
-        hi = min(1.0, res["international_share"] + res["split_band"])
+        share, band = res["international_share"], res["split_band"]
+        lo, hi = max(0.0, share - band), min(1.0, share + band)
         off = intl["after"] < lo - 5e-4 or intl["after"] > hi + 5e-4
+        whose = (f"you set {pct(share, digits=0)}, give or take {band * 100:.0f} points"
+                 if res.get("international_share_set", True) else
+                 f"kept within {band * 100:.0f} points of today's share unless you set "
+                 f"settings.international_share")
         push(f"- **International stocks, as a share of your stocks:** "
-             f"{pct(intl['before'])} → {pct(intl['after'])} (you set "
-             f"{pct(res['international_share'], digits=0)}, give or take "
-             f"{res['split_band'] * 100:.0f} points)"
+             f"{pct(intl['before'])} → {pct(intl['after'])} ({whose})"
              + (": outside that range, because meeting it would cost more than 25 cents "
                 "per dollar moved." if off else "."))
     eg = res.get("expected_gain")
@@ -154,6 +159,32 @@ def markdown(res: dict[str, Any]) -> str:
         if left:
             push("")
             push(f"Rounding to whole shares leaves {money(left)} as cash in this account.")
+        push("")
+
+    # ---- what each sale is worth ---------------------------------------------
+    values = res.get("sale_values") or []
+    if values:
+        push("## What each sale is worth")
+        push("")
+        push(f"Each sale compared with the best plan that keeps the holding (a plan that "
+             f"still meets the loss limit, by selling something else): the expected gain "
+             f"the sale adds over {res['horizon_years']} years, after the yearly tax on "
+             f"payouts, less the tax it costs now. A sale has to be worth at least "
+             f"{money(res['min_sale_value'])} this way, or the holding stays as it is, "
+             f"unless the loss limit or the company cap needs it.")
+        push("")
+        push(f"| Account | Holding | Sold | Tax due now | Worth over "
+             f"{res['horizon_years']} years |")
+        push("|---|---|---:|---:|---:|")
+        for v in values:
+            sym = ("cash already in the account" if v["symbol"] in CASH_SYMBOLS
+                   else v["symbol"])
+            tax = money(v["tax"]) if v.get("taxable", True) else "—"
+            worth = money(v["worth"]) if v["worth"] is not None else ""
+            if v["needed_for"]:
+                needed = f"needed for {v['needed_for'].replace('the ', 'your ', 1)}"
+                worth = f"{worth}; {needed}" if worth else needed
+            push(f"| {v['account']} | {sym} | {money(v['sold'])} | {tax} | {worth} |")
         push("")
 
     # ---- accounts before and after -----------------------------------------
@@ -324,13 +355,17 @@ def markdown(res: dict[str, Any]) -> str:
          f"Ballpark returns: stocks {pct(s['expected_returns']['stocks'])}; bonds and cash "
          f"earn their current yield.")
     split = res.get("international_share")
+    whose = ("the share you set" if res.get("international_share_set", True)
+             else "today's share")
     push("- **Rules:** each account's total stays the same; no individual stocks are "
          "bought; \"keep\" amounts stay; each year's loss stays within the limit"
-         + (f"; international stocks stay at {pct(split, digits=0)} of your stocks, give or "
-            f"take {res['split_band'] * 100:.0f} points (every stock fund is assumed to "
-            f"return the same, so without this rule three past years would pick the mix; "
-            f"the rule gives way only where meeting it would cost more than 25 cents per "
-            f"dollar moved)" if split is not None else "")
+         + (f"; international stocks stay within {res['split_band'] * 100:.0f} points of "
+            f"{whose}, "
+            f"{pct(split, digits=0 if res.get('international_share_set', True) else 1)} of "
+            f"your stocks (every stock fund is assumed "
+            f"to return the same, so without this rule three past years would pick the "
+            f"mix; the rule gives way only where meeting it would cost more than 25 cents "
+            f"per dollar moved)" if split is not None else "")
          + (f"; no company above {pct(res['company_cap'])} of your money"
             if res["company_cap"] is not None else "")
          + (f"; tax due now at most {money(res['tax_budget'])}"
@@ -345,6 +380,11 @@ def markdown(res: dict[str, Any]) -> str:
          "sold but not bought. " + ("Not held now, but allowed: " + "; ".join(
              f"{acc} {sym}" for acc, sym in res["candidates"]) + "."
              if res["candidates"] else ""))
+    if res.get("min_sale_value"):
+        push(f"- **Sales:** a sale has to be worth at least {money(res['min_sale_value'])} "
+             f"over {res['horizon_years']} years, after its tax, or the holding stays as it "
+             f"is. This includes moving cash. The loss limit and the company cap come first: "
+             f"a sale they need is made even if it is worth less.")
     push("- **Smallest trade:** a purchase is at least $1,000 before rounding down to whole "
          "shares. A sale is at least $1,000, or 1% of the account if that is less, unless "
          "it sells a whole holding or purchase. ETFs are rounded down to whole shares when "
@@ -364,6 +404,35 @@ def markdown(res: dict[str, Any]) -> str:
          "plan for this goal and these rules exactly.")
     push("")
     return "\n".join(L)
+
+
+def _why_cash(res: dict[str, Any]) -> str:
+    """Why the plan moves cash into stocks: the assumed returns, and the loss limit
+    that sets how much.  Empty when it doesn't."""
+    b, a = res["before"], res["after"]
+    cy, er = res.get("cash_yield"), res.get("stocks_return")
+    up = a["mix"]["stocks"]["your_share"] > b["mix"]["stocks"]["your_share"] + 5e-3
+    if not (res.get("cash_sold", 0) >= 0.5 and up and cy and er is not None):
+        return ""
+    text = (f"the plan assumes stocks return {pct(er, digits=0)} a year, against the "
+            f"{pct(cy['yield'], digits=2)} {cy['symbol']} pays now.")
+    years = {y["year"]: y for y in a["years"]}
+    bind = [y for y in res.get("binding_years") or [] if y in years]
+    if bind:
+        y = min(bind, key=lambda y: years[y]["your_money"])
+        text += (f" Your {pct(res['limit'], digits=0)} loss limit sets how much: with "
+                 f"{pct(a['mix']['stocks']['your_share'])} of your money in stocks, it "
+                 f"would have lost {pct(-years[y]['your_money'])} in {y}")
+        d = a["daily"]
+        if d["performed"] and d["worst"] is not None and d["worst"] < years[y]["your_money"]:
+            text += (f" by calendar year, and {pct(-d['worst'])} in {d['worst_year']} by "
+                     f"what-if's daily data")
+        text += "."
+    low = next((x for x in res.get("sensitivity") or [] if x["stocks_return"] < er), None)
+    if low:
+        text += (f" If stocks returned {pct(low['stocks_return'], digits=0)}, the plan would "
+                 f"put {pct(low['stocks_share'])} of your money in stocks.")
+    return text
 
 
 def _tax_note(res: dict[str, Any]) -> str:

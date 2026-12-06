@@ -17,10 +17,13 @@ Rules it follows:
   * the household's loss on your money in each of 2008, 2020 and 2022 stays
     within the limit: each holding's own calendar-year return, with a
     stand-in for years it has no data (the same numbers as the check);
-  * international stocks stay at the share of your stocks you set (30% by
-    default, give or take 5 points).  Every stock fund is assumed to return
-    the same, so without this rule three past years would pick the mix.  The
-    rule gives way where meeting it costs more than 25 cents per dollar;
+  * international stocks stay within 5 points of their share of your stocks
+    today, or of the share you set.  Every stock fund is assumed to return the
+    same, so without this rule three past years would pick the mix.  The rule
+    gives way where meeting it costs more than 25 cents per dollar;
+  * a sale must be worth at least $1,000 over the 10 years, after its own
+    tax, or the holding stays as it is (cash included).  Staying within the
+    loss limit and the company cap comes first;
   * optionally, no company above a cap you set (counting the funds' top-10
     holdings) and no more tax now than a budget you set;
   * a holding sold at a loss is not bought in any account in the same plan
@@ -38,8 +41,9 @@ account, whichever is less, unless it sells a whole holding or purchase.
 
 Every rule and the goal are sums of dollar amounts times fixed numbers, so this
 is a linear program.  The wash-sale rule adds one yes/no choice for each
-holding with a loss, which makes it a mixed-integer program; scipy's HiGHS
-solver answers it exactly in well under a second.
+holding with a loss, and the $1,000 rule one for each holding that can be
+sold, which makes it a mixed-integer program; scipy's HiGHS solver answers it
+exactly in well under a second.
 
 After solving, trades are rounded to whole shares (ETFs and stocks) or dollars
 (mutual and money-market funds).  The planned household is then checked again:
@@ -82,6 +86,7 @@ WASH_DAYS = 30
 SPLIT_BAND = 0.05           # international stays within this of the share you set
 SPLIT_PENALTY = 0.25        # per dollar outside the band: past this cost the rule gives way
 LIMIT_TABLE = (0.05, 0.10, 0.15, 0.20)     # the report's table of other loss limits
+MIN_SALE_VALUE = 1000.0     # a sale must add this much over the 10 years, after its tax
 
 CORE_FALLBACK = {"us_equity": "SPYM", "intl_equity": "IDEV", "em_equity": "IEMG",
                  "bonds": "AGG", "cash": "SGOV"}
@@ -144,6 +149,22 @@ def _same_kind(r: C.Recognition, bucket: str | None,
     if core is None or not core.recognised or not core.category:
         return True                     # the core fund is unknown: any fund of the kind
     return r.category == core.category
+
+
+def today_international_share(assets) -> float | None:
+    """International stocks' share of your stocks today, counted on your money;
+    None if the household holds no stocks."""
+    us = sum(a.factor * a.value * a.rec.split.get("us_stocks", 0.0) for a in assets)
+    intl = sum(a.factor * a.value * a.rec.split.get("intl_stocks", 0.0) for a in assets)
+    return intl / (us + intl) if us + intl > 0 else None
+
+
+def split_target(s, assets) -> float:
+    """The international share the plan keeps: yours if you set one, else today's
+    (0 if the household holds no stocks)."""
+    if s.international_share is not None:
+        return s.international_share
+    return today_international_share(assets) or 0.0
 
 
 def _menu(acct: Account) -> list[str] | None:
@@ -399,8 +420,9 @@ class _LP:
 
 def solve(hh: Household, assets: list[Asset], *, limit: float, tax_budget: float | None,
           company_cap: float | None, weights: dict[str, dict[int, float]] | None,
-          settings=None) -> dict[str, Any]:
-    """Solve once; return each asset's dollars after trading and the trades (exact)."""
+          settings=None, hold: dict[tuple[str, str], float] | None = None) -> dict[str, Any]:
+    """Solve once; return each asset's dollars after trading and the trades (exact).
+    ``hold``: extra (account, symbol) -> at least, as if listed under "keep"."""
     s = settings or hh.settings
     lp = _LP()
     S = SCALE
@@ -409,6 +431,8 @@ def solve(hh: Household, assets: list[Asset], *, limit: float, tax_budget: float
     for a in assets:
         acct_total[id(a.account)] += a.value
     keep = {(k["account"], k["symbol"]): k["at_least"] for k in hh.keep}
+    for k, v in (hold or {}).items():
+        keep[k] = max(keep.get(k, 0.0), v)
     x, buy, sell, frac = {}, {}, {}, {}
     for j, a in enumerate(assets):
         lo = keep.get((a.account.name, a.symbol), 0.0)
@@ -432,6 +456,15 @@ def solve(hh: Household, assets: list[Asset], *, limit: float, tax_budget: float
                              either_zero_or_at_least=min(a.value, least) / S)
             coefs[sell[j]] = 1.0
         lp.row(coefs, a.value / S, a.value / S)
+        # selling any of a holding costs MIN_SALE_VALUE in the goal (one yes/no per
+        # holding), so a sale has to be worth that much after its tax
+        if a.can_sell and a.value > 0:
+            sold_any = lp.var(ub=1.0, integer=True, cost=MIN_SALE_VALUE / S)
+            if a.sells_by_purchase:
+                for k in range(len(a.pos.lots)):
+                    lp.row({frac[(j, k)]: 1.0, sold_any: -1.0}, ub=0.0)
+            else:
+                lp.row({sell[j]: 1.0, sold_any: -a.value / S}, ub=0.0)
     for acct in hh.accounts:
         js = [j for j, a in enumerate(assets) if a.account is acct]
         if js:
@@ -472,25 +505,25 @@ def solve(hh: Household, assets: list[Asset], *, limit: float, tax_budget: float
             u = acct_total[id(assets[j].account)] / S
             lp.row({buy[j]: 1.0, z: u}, ub=u)
 
-    # international stocks within SPLIT_BAND of the share you set, counted on your
-    # money; dollars outside the band cost SPLIT_PENALTY each, so the rule gives way
-    # only where meeting it would cost more than that
+    # international stocks within SPLIT_BAND of their share today (or the share you
+    # set), counted on your money; dollars outside the band cost SPLIT_PENALTY each,
+    # so the rule gives way only where meeting it would cost more than that
     split_off = []
-    if s.international_share is not None:
-        us = [a.factor * a.rec.split.get("us_stocks", 0.0) for a in assets]
-        intl = [a.factor * a.rec.split.get("intl_stocks", 0.0) for a in assets]
-        js = [j for j in range(len(assets)) if us[j] or intl[j]]
-        if js:
-            lo = max(0.0, s.international_share - SPLIT_BAND)
-            hi = min(1.0, s.international_share + SPLIT_BAND)
-            short, over = lp.var(cost=SPLIT_PENALTY), lp.var(cost=SPLIT_PENALTY)
-            row = {x[j]: intl[j] - lo * (us[j] + intl[j]) for j in js}
-            row[short] = 1.0
-            lp.row(row, lb=0.0)
-            row = {x[j]: intl[j] - hi * (us[j] + intl[j]) for j in js}
-            row[over] = -1.0
-            lp.row(row, ub=0.0)
-            split_off = [short, over]
+    share = split_target(s, assets)
+    us = [a.factor * a.rec.split.get("us_stocks", 0.0) for a in assets]
+    intl = [a.factor * a.rec.split.get("intl_stocks", 0.0) for a in assets]
+    js = [j for j in range(len(assets)) if us[j] or intl[j]]
+    if js:
+        lo = max(0.0, share - SPLIT_BAND)
+        hi = min(1.0, share + SPLIT_BAND)
+        short, over = lp.var(cost=SPLIT_PENALTY), lp.var(cost=SPLIT_PENALTY)
+        row = {x[j]: intl[j] - lo * (us[j] + intl[j]) for j in js}
+        row[short] = 1.0
+        lp.row(row, lb=0.0)
+        row = {x[j]: intl[j] - hi * (us[j] + intl[j]) for j in js}
+        row[over] = -1.0
+        lp.row(row, ub=0.0)
+        split_off = [short, over]
 
     if company_cap is not None and weights:
         for comp, ws in weights.items():
@@ -724,7 +757,8 @@ def _swap(a: Asset, buys: list[tuple[Asset, float]]) -> Asset | None:
 
 def reason(t: dict, a: Asset, s, *, here: list[tuple[Asset, float]] = (),
            everywhere: list[tuple[Asset, float]] = (), past_limit: bool = True,
-           binding: tuple[int, ...] = (), split: float | None = None) -> str:
+           binding: tuple[int, ...] = (), split: float | None = None,
+           split_set: bool = True) -> str:
     """One line on why a trade is in the plan.
 
     ``here`` / ``everywhere``: (fund, dollars) bought in this trade's account / in
@@ -768,6 +802,8 @@ def reason(t: dict, a: Asset, s, *, here: list[tuple[Asset, float]] = (),
         if (split is not None and a.rec.split.get("us_stocks", 0.0) >= 0.5
                 and any(b.rec.split.get("intl_stocks", 0.0) >= 0.5 for b, _ in here)):
             parts.append(f"makes room for international stocks, which you set at "
+                         f"{split:.0%} of your stocks" if split_set else
+                         f"makes room for international stocks, kept near today's "
                          f"{split:.0%} of your stocks")
         if parts:
             return f"{' and '.join(parts)}; {tax}"
@@ -779,7 +815,9 @@ def reason(t: dict, a: Asset, s, *, here: list[tuple[Asset, float]] = (),
     if intl and split is not None:
         where = ("its dividends aren't taxed in this account" if taxfree
                  else f"its dividends cost {drag:.2%} of its value a year in tax here")
-        return f"keeps international stocks near the {split:.0%} of your stocks you set; {where}"
+        near = (f"the {split:.0%} of your stocks you set" if split_set
+                else f"today's {split:.0%} of your stocks")
+        return f"keeps international stocks near {near}; {where}"
     if not taxfree and kind in ("stock", "stocks"):
         return (f"stocks pay little taxable income ({drag:.2%} of their value a year), so "
                 f"they cost the least tax here")
@@ -886,6 +924,38 @@ def _money(x: float) -> str:
 # --------------------------------------------------------------------------
 # the plan
 # --------------------------------------------------------------------------
+def _setup(hh: Household, market, today: _dt.date, chains: dict):
+    """What can be traded: every holding, and the funds each account may buy."""
+    s = hh.settings
+    gids = same_holding_groups(chains)
+    positions = K.build_positions(hh, market, today=today, chains=chains, warnings=[])
+    core, core_recs = core_recognitions(market, s)
+    cands = _candidate_positions(hh, positions, market, today, chains, core, core_recs)
+    assets = build_assets(hh, positions, cands, gids, core_recs)
+    weights = company_weights(assets, market) if s.company_cap is not None else None
+    return gids, assets, weights
+
+
+def loss_limit_choices(hh: Household, market, *, today: _dt.date | None = None,
+                       chains: dict | None = None,
+                       tax_budget: float | None = None) -> list[dict[str, Any]]:
+    """The plan at each loss limit of LIMIT_TABLE, and at the household file's if it
+    has one: what `plan` shows before it asks for your limit.  Calendar-year
+    numbers, before rounding and what-if's daily check."""
+    today = today or _dt.date.today()
+    chains = C.near_copy_chains() if chains is None else chains
+    s = hh.settings
+    _, assets, weights = _setup(hh, market, today, chains)
+    limits = set(LIMIT_TABLE) | ({s.limit} if hh.limit_given else set())
+    rows = []
+    for lim in sorted(limits):
+        sol = solve(hh, assets, limit=lim, tax_budget=tax_budget, company_cap=s.company_cap,
+                    weights=weights)
+        rows.append({"limit": lim, "saved": hh.limit_given and abs(lim - s.limit) < 1e-9,
+                     **_alternative(assets, sol, s, tax_budget)})
+    return rows
+
+
 def make_plan(hh: Household, market, *, today: _dt.date | None = None,
               tax_budget: float | None = None, with_whatif: bool = True,
               chains: dict | None = None) -> dict[str, Any]:
@@ -897,18 +967,13 @@ def make_plan(hh: Household, market, *, today: _dt.date | None = None,
     s = hh.settings
     target = s.limit
     chains = C.near_copy_chains() if chains is None else chains
-    gids = same_holding_groups(chains)
 
     before = K.run_check(hh, market, today=today, with_whatif=with_whatif, chains=chains)
-    positions = K.build_positions(hh, market, today=today, chains=chains, warnings=[])
-    core, core_recs = core_recognitions(market, s)
-    cands = _candidate_positions(hh, positions, market, today, chains, core, core_recs)
-    assets = build_assets(hh, positions, cands, gids, core_recs)
-    weights = company_weights(assets, market) if s.company_cap is not None else None
+    gids, assets, weights = _setup(hh, market, today, chains)
 
-    def run(limit: float, budget: float | None, settings=None) -> dict[str, Any]:
+    def run(limit: float, budget: float | None, settings=None, hold=None) -> dict[str, Any]:
         return solve(hh, assets, limit=limit, tax_budget=budget, company_cap=s.company_cap,
-                     weights=weights, settings=settings)
+                     weights=weights, settings=settings, hold=hold)
 
     limit_used, tries = target, []
     while True:
@@ -935,6 +1000,7 @@ def make_plan(hh: Household, market, *, today: _dt.date | None = None,
         if limit_used <= 0:
             break
 
+    share = split_target(s, assets)
     past_limit = any(y["judged"] and y["your_money"] < -target - 1e-9
                      for y in before["stress"]["years"])
     binding = tuple(y["year"] for y in after["stress"]["years"]
@@ -947,7 +1013,7 @@ def make_plan(hh: Household, market, *, today: _dt.date | None = None,
     for t in trades:
         t["reason"] = reason(t, assets[t["asset"]], s, here=bought[t["account"]],
                              everywhere=everywhere, past_limit=past_limit, binding=binding,
-                             split=s.international_share)
+                             split=share, split_set=s.international_share is not None)
     taxes = [t["tax"] for t in trades if t["action"] == "sell" and t.get("tax") is not None]
     tax_now = T.net_sale_tax(taxes, s) if taxes else 0.0
     net_gain = sum(t["gain"] for t in trades if t["action"] == "sell" and t.get("gain"))
@@ -977,6 +1043,10 @@ def make_plan(hh: Household, market, *, today: _dt.date | None = None,
                             **_alternative(assets, sol_l, s, tax_budget)})
     now = summary_numbers(assets, {j: a.value for j, a in enumerate(assets)}, s)
     planned = summary_numbers(assets, after_dollars, s)
+    sale_values = _sale_values(assets, trades, sol, run, limit_used, tax_budget, s)
+    mm = [a for a in assets if a.held and a.rec.kind == "money_market"]
+    ref = (max(mm, key=lambda a: a.value) if mm
+           else next((a for a in assets if a.bucket == "cash"), None))
 
     return {
         "as_of": today.isoformat(),
@@ -1010,10 +1080,50 @@ def make_plan(hh: Household, market, *, today: _dt.date | None = None,
         "limit_table": limit_table, "limit_margin": margin,
         "menu_missing": [{"account": a.name, "funds": [h.symbol for h in a.holdings]}
                          for a in hh.accounts if a.employer_plan and not a.menu],
-        "international_share": s.international_share, "split_band": SPLIT_BAND,
+        "international_share": share, "split_band": SPLIT_BAND,
+        "international_share_set": s.international_share is not None,
         "split_off": sol["split_off"],
+        "sale_values": sale_values, "min_sale_value": MIN_SALE_VALUE,
+        "stocks_return": s.expected_returns.get("stocks"),
+        "cash_sold": sum(t["dollars"] for t in trades
+                         if t["action"] == "sell" and assets[t["asset"]].bucket == "cash"),
+        "binding_years": list(binding),
+        "cash_yield": {"symbol": ref.symbol, "yield": ref.rec.yield_} if ref else None,
         "international": {"before": now["intl_share"], "after": planned["intl_share"]},
     }
+
+
+def _sale_values(assets: list[Asset], trades: list[dict], sol: dict[str, Any], run,
+                 limit: float, budget: float | None, s) -> list[dict[str, Any]]:
+    """For each holding the plan sells: the plan solved again with the holding kept.
+    Its worth is the expected gain it adds over the 10 years less the tax it costs
+    now; or, where keeping it breaks a rule, the rule that needs the sale (the loss
+    limit, the company cap, or the international share)."""
+    base_gain = summary_numbers(assets, sol["after"], s)["expected_gain"]
+    out = []
+    keys = dict.fromkeys((t["account"], t["symbol"]) for t in trades if t["action"] == "sell")
+    for acc, sym in keys:
+        a = next(a for a in assets if a.account.name == acc and a.symbol == sym)
+        ts = [t for t in trades
+              if t["action"] == "sell" and (t["account"], t["symbol"]) == (acc, sym)]
+        row = {"account": acc, "symbol": sym, "taxable": a.account.taxable,
+               "sold": sum(t["dollars"] for t in ts),
+               "tax": sum(t["tax"] or 0.0 for t in ts), "worth": None, "needed_for": None}
+        try:
+            alt = run(limit, budget, hold={(acc, sym): a.value})
+        except PlanError:
+            row["needed_for"] = "the company cap"
+            out.append(row)
+            continue
+        if sum(alt["excess"].values()) > sum(sol["excess"].values()) + 1e-6:
+            row["needed_for"] = "the loss limit"
+        else:
+            gain = summary_numbers(assets, alt["after"], s)["expected_gain"]
+            row["worth"] = HORIZON_YEARS * (base_gain - gain) - (sol["tax_now"] - alt["tax_now"])
+            if row["worth"] < MIN_SALE_VALUE and alt["split_off"] > sol["split_off"] + 1.0:
+                row["needed_for"] = "the international share"
+        out.append(row)
+    return out
 
 
 def _loss_floor(res: dict[str, Any]) -> dict[str, Any]:
