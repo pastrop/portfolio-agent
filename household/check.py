@@ -174,10 +174,23 @@ def _values(positions: list[Position], px: pd.DataFrame, s, today, warnings) -> 
                 g = T.lot_gain(lot, p.price, today, s)
                 p.lots.append({"date": lot.date.isoformat(), "shares": lot.shares,
                                "cost": lot.cost, "value": lot.shares * p.price, **g})
-            if s.unrealised_gains_tax:
-                p.your_value -= sum(l["tax"] for l in p.lots)
     if problems:
         raise InputError(problems)
+    if s.unrealised_gains_tax:
+        _deduct_gains_tax(positions, s)
+
+
+def _deduct_gains_tax(positions: list[Position], s) -> None:
+    """Take the tax on selling every taxable purchase off "your money".  Gains and
+    losses net across the household.  Losses beyond the gains count only up to
+    the $3,000 a year that can reduce other income, so each loss's tax saving is
+    scaled down by the same fraction to fit."""
+    taxes = [l["tax"] for p in positions for l in p.lots]
+    gains = sum(t for t in taxes if t > 0)
+    losses = sum(t for t in taxes if t < 0)
+    scale = (T.net_sale_tax(taxes, s) - gains) / losses if losses < 0 else 1.0
+    for p in positions:
+        p.your_value -= sum(t if t > 0 else t * scale for t in (l["tax"] for l in p.lots))
 
 
 def _history(positions, market, px, chains, warnings) -> None:

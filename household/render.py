@@ -280,6 +280,10 @@ def markdown(res: dict[str, Any]) -> str:
     push("- **Capital-gain payouts:** index mutual funds 0.3% of the stock part a year, "
          "active stock mutual funds 3%, ETFs 0%.")
     push("- **Yields:** Yahoo's, unless the table says ballpark or your file.")
+    if s.get("unrealised_gains_tax"):
+        push("- **Your money is after the tax on selling every taxable purchase:** gains and "
+             "losses net across the household, and a net loss counts only for the $3,000 a "
+             "year that can reduce other income.")
     if res["stand_ins"]:
         push("- **Stand-ins:**")
         for x in res["stand_ins"]:

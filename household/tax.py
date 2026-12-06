@@ -16,6 +16,7 @@ from .classify import RETURN_KEY, Recognition
 from .schema import Lot, Settings
 
 SURTAX = 0.038
+LOSS_OFFSET = 3000.0        # a year's net capital loss that can reduce other income
 
 
 def rates(s: Settings) -> dict[str, float]:
@@ -75,3 +76,10 @@ def lot_gain(lot: Lot, price: float, today: _dt.date, s: Settings) -> dict[str, 
     rate = rates(s)["long_term" if long_term else "short_term"]
     return {"gain": gain, "long_term": long_term, "rate": rate, "tax": gain * rate,
             "long_term_from": becomes_long.isoformat()}
+
+
+def net_sale_tax(taxes: list[float], s: Settings) -> float:
+    """Tax for one year in which purchases with these taxes are all sold.
+    Gains and losses net against each other.  A net loss saves tax on at most
+    $3,000 of other income; the rest carries forward and isn't counted here."""
+    return max(sum(taxes), -LOSS_OFFSET * rates(s)["ordinary"])
