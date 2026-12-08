@@ -34,6 +34,8 @@ _EMPLOYER_NAME = re.compile(r"\b(401|403)\s*\(?[kb]\)?|\b457\b|\btsp\b|thrift sa
 CASH_SYMBOLS = frozenset({"CASH", "$CASH", "USD"})
 # Share counts may differ from the purchase total by rounding in a broker export.
 SHARE_TOLERANCE = 0.001
+# settings.near_term_limit written "none": the accounts have no loss limit of their own
+NO_LIMIT = 1.0
 
 DEFAULT_EXPECTED_RETURNS = {"stocks": 0.07, "bonds": 0.045, "cash": 0.04,
                             "real_estate": 0.06, "commodities": 0.04, "other": 0.05}
@@ -65,6 +67,11 @@ class Settings:
     international_qualified: float = 0.70  # share of foreign dividends that are qualified
     international_share: float | None = None  # planner: part of your stocks kept in
                                               # international stocks (+-5 points); None: today's
+    near_term_accounts: list[str] | None = None  # planner: accounts whose money you may need
+                                                 # soon; None: every taxable account; []: none
+    near_term_limit: float | None = None    # planner: the most those accounts may lose together
+                                            # in a calendar year; None: the same as limit;
+                                            # NO_LIMIT ("none" in the file): no limit of their own
 
     def __post_init__(self):
         if self.withdrawal_tax is None:
@@ -191,6 +198,14 @@ def parse(data: dict, *, today: _dt.date | None = None, source: str | None = Non
             continue
         if k in ("surtax", "unrealised_gains_tax"):
             s_kwargs[k] = bool(v)
+        elif k == "near_term_accounts":
+            if isinstance(v, list):
+                s_kwargs[k] = [str(x).strip() for x in v]
+            else:
+                problems.append("settings.near_term_accounts: give a list of account names, "
+                                "such as [\"Brokerage\"], or [] for none")
+        elif k == "near_term_limit" and str(v).strip().lower() == "none":
+            s_kwargs[k] = NO_LIMIT
         elif k == "expected_returns":
             er = dict(DEFAULT_EXPECTED_RETURNS)
             for kk, vv in _clean(v or {}).items():
@@ -205,7 +220,7 @@ def parse(data: dict, *, today: _dt.date | None = None, source: str | None = Non
         else:
             x = _number(v, f"settings.{k}", problems)
             if x is not None:
-                top = 1.0 if k == "international_share" else 1.0 - 1e-12
+                top = 1.0 if k in ("international_share", "near_term_limit") else 1.0 - 1e-12
                 if x > top:
                     problems.append(f"settings.{k}: {x:g} looks like a percent; "
                                     f"write 15% as 0.15")
@@ -268,6 +283,10 @@ def parse(data: dict, *, today: _dt.date | None = None, source: str | None = Non
             if sym and d is not None:
                 acct.recent_buys.append({"symbol": sym, "date": d, "shares": sh})
         accounts.append(acct)
+
+    for n in settings.near_term_accounts or []:
+        if n not in names:
+            problems.append(f"settings.near_term_accounts: no account named '{n}'")
 
     keep: list[dict[str, Any]] = []
     for rk in data.get("keep") or []:
@@ -371,6 +390,10 @@ TEMPLATE: dict[str, Any] = {
         "yours (Enter keeps this one), and `check` uses 10% until you set it.",
         "settings.international_share: the part of your stocks the planner keeps in "
         "international stocks, give or take 5 points; null keeps today's share.",
+        "settings.near_term_limit: the most the accounts whose money you may need soon may "
+        "lose together in a calendar year (null: the same as limit; \"none\": no limit of "
+        "their own). `plan` shows what each choice means and asks. Those accounts are "
+        "settings.near_term_accounts (null: every taxable account; []: none).",
         "A 401(k), 403(b) or 457 with no menu only buys funds it already holds: list its "
         "funds under menu.",
     ],
@@ -380,6 +403,7 @@ TEMPLATE: dict[str, Any] = {
         "withdrawal_tax": 0.29, "inflation": 0.025,
         "expected_returns": dict(DEFAULT_EXPECTED_RETURNS),
         "company_warning": 0.10, "international_share": None,
+        "near_term_accounts": None, "near_term_limit": None,
     },
     "accounts": [
         {"name": "Brokerage", "type": "taxable",

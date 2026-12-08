@@ -17,13 +17,20 @@ Rules it follows:
   * the household's loss on your money in each of 2008, 2020 and 2022 stays
     within the limit: each holding's own calendar-year return, with a
     stand-in for years it has no data (the same numbers as the check);
+  * so does the loss of the accounts whose money you may need soon (every
+    taxable account unless the file lists them), on their own money, within
+    a limit of their own: the household's unless you set another or "none".
+    Without it, the stocks go where they cost the least tax, the taxable
+    accounts, while a 401(k) of cash meets the household's limit;
   * international stocks stay within 5 points of their share of your stocks
     today, or of the share you set.  Every stock fund is assumed to return the
     same, so without this rule three past years would pick the mix.  The rule
     gives way where meeting it costs more than 25 cents per dollar;
   * a sale must be worth at least $1,000 over the 10 years, after its own
     tax, or the holding stays as it is (cash included).  Staying within the
-    loss limit and the company cap comes first;
+    loss limits and the company cap comes first.  Each holding sold costs
+    $1,000 in the goal, so a sale that spares selling another holding can be
+    worth less;
   * optionally, no company above a cap you set (counting the funds' top-10
     holdings) and no more tax now than a budget you set;
   * a holding sold at a loss is not bought in any account in the same plan
@@ -46,11 +53,14 @@ sold, which makes it a mixed-integer program; scipy's HiGHS solver answers it
 exactly in well under a second.
 
 After solving, trades are rounded to whole shares (ETFs and stocks) or dollars
-(mutual and money-market funds).  The planned household is then checked again:
-with the same yearly losses, and with what-if's daily data.  If either check
-breaks the limit, the planner aims lower by what was missed (0.1 point for
-rounding; for the daily data, how far it went past the limit plus 0.1 point)
-and solves again, up to 4 times.
+(mutual and money-market funds).  The planned household is then checked again,
+and the accounts you may need soon on their own: with the same yearly losses,
+and with what-if's daily data.  If a check breaks its limit, the planner aims
+that limit lower by what was missed (0.1 point for rounding; for the daily
+data, how far it went past the limit plus 0.1 point) and solves again, up to 4
+times.  If aiming a limit lower can't be met (a holding you keep, say), that
+limit is held at the last aim that could be met, and the other is still aimed
+lower.
 """
 from __future__ import annotations
 
@@ -70,7 +80,7 @@ from scipy.optimize import Bounds, LinearConstraint, milp
 from . import check as K
 from . import classify as C
 from . import tax as T
-from .schema import Account, Holding, Household, Lot
+from .schema import NO_LIMIT, Account, Holding, Household, Lot
 
 HORIZON_YEARS = 10          # the goal counts this many years of expected growth
 TRADE_COST = 0.001          # per dollar bought or sold: spreads, and a reason not to churn
@@ -86,6 +96,8 @@ WASH_DAYS = 30
 SPLIT_BAND = 0.05           # international stays within this of the share you set
 SPLIT_PENALTY = 0.25        # per dollar outside the band: past this cost the rule gives way
 LIMIT_TABLE = (0.05, 0.10, 0.15, 0.20)     # the report's table of other loss limits
+NEAR_TABLE = (0.01, 0.02, 0.03, 0.04, 0.05)  # ... and of limits for the near-term accounts,
+                            # in 1% steps; the household's limit, yours and none are added
 MIN_SALE_VALUE = 1000.0     # a sale must add this much over the 10 years, after its tax
 
 CORE_FALLBACK = {"us_equity": "SPYM", "intl_equity": "IDEV", "em_equity": "IEMG",
@@ -165,6 +177,34 @@ def split_target(s, assets) -> float:
     if s.international_share is not None:
         return s.international_share
     return today_international_share(assets) or 0.0
+
+
+def limit_text(v: float) -> str:
+    """0.15 -> '15%', 0.125 -> '12.5%'."""
+    return f"{round(v * 100, 4):g}%"
+
+
+def names_text(names: list[str]) -> str:
+    """'Brokerage', 'Brokerage and Joint', 'A, B and C'."""
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def near_term(hh: Household) -> dict[str, Any] | None:
+    """The accounts whose money you may need soon (every taxable account unless the
+    file lists them) and their own loss limit: the file's, else the household's;
+    NO_LIMIT when you chose none.  None when there are no such accounts, or when
+    they are the whole household and their limit is no stricter than its."""
+    s = hh.settings
+    want = ([a.name for a in hh.accounts if a.taxable] if s.near_term_accounts is None
+            else s.near_term_accounts)
+    names = [a.name for a in hh.accounts if a.name in set(want)]
+    if not names:
+        return None
+    limit = s.limit if s.near_term_limit is None else s.near_term_limit
+    if len(names) == len(hh.accounts) and limit >= s.limit:
+        return None
+    return {"accounts": names, "label": names_text(names), "limit": limit,
+            "set": s.near_term_limit is not None}
 
 
 def _menu(acct: Account) -> list[str] | None:
@@ -420,9 +460,12 @@ class _LP:
 
 def solve(hh: Household, assets: list[Asset], *, limit: float, tax_budget: float | None,
           company_cap: float | None, weights: dict[str, dict[int, float]] | None,
-          settings=None, hold: dict[tuple[str, str], float] | None = None) -> dict[str, Any]:
+          settings=None, hold: dict[tuple[str, str], float] | None = None,
+          near: tuple[frozenset[str], float] | None = None) -> dict[str, Any]:
     """Solve once; return each asset's dollars after trading and the trades (exact).
-    ``hold``: extra (account, symbol) -> at least, as if listed under "keep"."""
+    ``hold``: extra (account, symbol) -> at least, as if listed under "keep".
+    ``near``: (account names, limit): those accounts together also stay within
+    their own loss limit in each stress year."""
     s = settings or hh.settings
     lp = _LP()
     S = SCALE
@@ -492,6 +535,22 @@ def solve(hh: Household, assets: list[Asset], *, limit: float, tax_budget: float
         row[excess[y]] = y_cov / S
         lp.row(row, lb=-limit * y_cov / S)
 
+    # the near-term accounts on their own: the same rows, on their money only
+    near_excess = {}
+    if near is not None and near[1] < NO_LIMIT:
+        names, n_limit = near
+        mine = [j for j, a in enumerate(assets) if a.account.name in names]
+        n_total = sum(assets[j].factor * assets[j].value for j in mine)
+        for y in K.STRESS_YEARS:
+            cov = [j for j in mine if assets[j].pos.returns.get(y) is not None]
+            n_cov = sum(assets[j].factor * assets[j].value for j in cov)
+            if n_cov < K.MIN_COVERAGE * n_total or n_cov <= 0:
+                continue
+            near_excess[y] = lp.var(cost=EXCESS_PENALTY * n_cov / S)
+            row = {x[j]: assets[j].factor * assets[j].pos.returns[y] for j in cov}
+            row[near_excess[y]] = n_cov / S
+            lp.row(row, lb=-n_limit * n_cov / S)
+
     loss_groups = {assets[j].group for (j, k) in frac if assets[j].pos.lots[k]["gain"] < 0}
     for g in sorted(loss_groups):
         buys = [j for j in buy if assets[j].group == g]
@@ -542,6 +601,7 @@ def solve(hh: Household, assets: list[Asset], *, limit: float, tax_budget: float
         "tax_on_sales": sol[t] * S,
         "tax_now": max(sol[t] * S, floor),
         "excess": {y: sol[v] for y, v in excess.items()},
+        "near_excess": {y: sol[v] for y, v in near_excess.items()},
         "split_off": sum(sol[v] for v in split_off) * S,
         "covered_total": covered_total,
         "your_total": your_total,
@@ -575,6 +635,24 @@ def summary_numbers(assets: list[Asset], after: dict[int, float], s) -> dict[str
     return {"stocks_share": stocks / your if your else 0.0, "yearly_tax": yearly,
             "expected_gain": gain, "your_money": your,
             "intl_share": intl / (us + intl) if us + intl > 0 else None}
+
+
+def group_numbers(assets: list[Asset], after: dict[int, float], names) -> dict[str, Any]:
+    """Some accounts on their own: their money, stocks' share of it, and each stress
+    year's loss on it (None for a year with too little data)."""
+    js = [j for j, a in enumerate(assets) if a.account.name in names]
+    your = sum(assets[j].factor * after[j] for j in js)
+    stocks = sum(assets[j].factor * after[j] * assets[j].rec.stock_share for j in js)
+    years: dict[int, float | None] = {}
+    for y in K.STRESS_YEARS:
+        cov = [j for j in js if assets[j].pos.returns.get(y) is not None]
+        tot = sum(assets[j].factor * after[j] for j in cov)
+        years[y] = (sum(assets[j].factor * after[j] * assets[j].pos.returns[y] for j in cov)
+                    / tot if tot > 0 and tot >= K.MIN_COVERAGE * your else None)
+    judged = {y: v for y, v in years.items() if v is not None}
+    worst = min(judged, key=judged.get) if judged else None
+    return {"your_money": your, "stocks_share": stocks / your if your else 0.0,
+            "years": years, "worst_year": worst, "worst": judged.get(worst)}
 
 
 # --------------------------------------------------------------------------
@@ -755,24 +833,40 @@ def _swap(a: Asset, buys: list[tuple[Asset, float]]) -> Asset | None:
     return max(same, key=lambda bd: bd[1])[0] if same else None
 
 
+def _within_own(near: dict[str, Any]) -> str:
+    own = "its own" if len(near["accounts"]) == 1 else "their own"
+    return f"{near['label']} within {own} {limit_text(near['limit'])} limit"
+
+
 def reason(t: dict, a: Asset, s, *, here: list[tuple[Asset, float]] = (),
            everywhere: list[tuple[Asset, float]] = (), past_limit: bool = True,
            binding: tuple[int, ...] = (), split: float | None = None,
-           split_set: bool = True) -> str:
+           split_set: bool = True, near: dict[str, Any] | None = None) -> str:
     """One line on why a trade is in the plan.
 
     ``here`` / ``everywhere``: (fund, dollars) bought in this trade's account / in
     the household; ``past_limit``: the household was past the loss limit before
-    the plan; ``binding``: the past years whose loss is at the limit after it.
+    the plan; ``binding``: the past years whose loss is at the limit after it;
+    ``near``: the near-term accounts, their limit, and the past years whose loss
+    is at that limit after the plan ("binding").
     """
     kind, taxfree = _kind(a), not a.account.taxable
     drag = T.after_tax(a.rec, s)["drag"]
+    near_binds = (near is not None and a.account.name in near["accounts"]
+                  and bool(near.get("binding")))
     if t["action"] == "sell":
         if t.get("gain") is not None and t["gain"] < 0:
             return f"sold at a {_money(-t['gain'])} loss, which lowers the tax due now"
         tax = _tax_text(t, taxfree)
         if kind == "cash":
             return f"cash: the money goes into the funds bought in this account; {tax}"
+        if near_binds and kind in ("stock", "stocks"):
+            fell = {y: a.pos.returns[y] for y in near["binding"]
+                    if a.pos.returns.get(y) is not None and a.pos.returns[y] < 0}
+            if fell:
+                y = min(fell, key=fell.get)
+                return (f"fell {-fell[y]:.0%} in {y}: selling it keeps {_within_own(near)}; "
+                        f'{tax}. To hold on to it, list it under "keep" in the household file')
         if kind == "bonds":
             if not taxfree:
                 return (f"its interest costs {drag:.2%} of its value a year in tax here; "
@@ -809,6 +903,10 @@ def reason(t: dict, a: Asset, s, *, here: list[tuple[Asset, float]] = (),
             return f"{' and '.join(parts)}; {tax}"
         return f"the money goes into the funds bought in this account; {tax}"
     intl = a.rec.split.get("intl_stocks", 0.0) >= 0.5
+    if near_binds and kind in ("bonds", "cash"):
+        return (f"keeps {_within_own(near)}"
+                + ("" if taxfree else
+                   f"; its interest costs {drag:.2%} of its value a year in tax here"))
     if taxfree and kind in ("bonds", "cash"):
         return (f"its interest isn't taxed in this account; in a taxable account it would "
                 f"cost {drag:.2%} of its value each year")
@@ -936,24 +1034,90 @@ def _setup(hh: Household, market, today: _dt.date, chains: dict):
     return gids, assets, weights
 
 
+def _near_for(nt: dict[str, Any] | None, limit: float | None
+              ) -> tuple[frozenset[str], float] | None:
+    """What solve() takes for the near-term accounts at this limit (None: no rows)."""
+    if nt is None or limit is None or limit >= NO_LIMIT:
+        return None
+    return frozenset(nt["accounts"]), limit
+
+
 def loss_limit_choices(hh: Household, market, *, today: _dt.date | None = None,
                        chains: dict | None = None,
                        tax_budget: float | None = None) -> list[dict[str, Any]]:
     """The plan at each loss limit of LIMIT_TABLE, and at the household file's if it
-    has one: what `plan` shows before it asks for your limit.  Calendar-year
-    numbers, before rounding and what-if's daily check."""
+    has one: what `plan` shows before it asks for your limit.  The near-term
+    accounts keep their own limit if the file sets one, else the row's.
+    Calendar-year numbers, before rounding and what-if's daily check."""
     today = today or _dt.date.today()
     chains = C.near_copy_chains() if chains is None else chains
     s = hh.settings
     _, assets, weights = _setup(hh, market, today, chains)
+    nt = near_term(hh)
     limits = set(LIMIT_TABLE) | ({s.limit} if hh.limit_given else set())
     rows = []
     for lim in sorted(limits):
+        n_lim = None if nt is None else (nt["limit"] if nt["set"] else lim)
         sol = solve(hh, assets, limit=lim, tax_budget=tax_budget, company_cap=s.company_cap,
-                    weights=weights)
+                    weights=weights, near=_near_for(nt, n_lim))
         rows.append({"limit": lim, "saved": hh.limit_given and abs(lim - s.limit) < 1e-9,
-                     **_alternative(assets, sol, s, tax_budget)})
+                     **_alternative(assets, sol, s, tax_budget, nt)})
     return rows
+
+
+def near_term_choices(hh: Household, market, *, today: _dt.date | None = None,
+                      chains: dict | None = None,
+                      tax_budget: float | None = None) -> list[dict[str, Any]]:
+    """The plan at several limits for the near-term accounts, the household at its
+    own limit: what `plan` shows before it asks for theirs.  Rows for NEAR_TABLE,
+    the household's limit, the file's, and none (limit None).  Calendar-year
+    numbers, before rounding and what-if's daily check.  Empty without such
+    accounts."""
+    today = today or _dt.date.today()
+    chains = C.near_copy_chains() if chains is None else chains
+    s = hh.settings
+    nt = near_term(hh)
+    if nt is None:
+        return []
+    _, assets, weights = _setup(hh, market, today, chains)
+    saved = s.near_term_limit
+    limits = sorted(set(NEAR_TABLE) | {s.limit}
+                    | ({saved} if saved is not None and saved < NO_LIMIT else set()))
+    rows = []
+    for lim in [*limits, None]:
+        sol = solve(hh, assets, limit=s.limit, tax_budget=tax_budget,
+                    company_cap=s.company_cap, weights=weights, near=_near_for(nt, lim))
+        mine = (saved is not None and ((lim is None and saved >= NO_LIMIT)
+                                       or (lim is not None and abs(lim - saved) < 1e-9)))
+        rows.append({"limit": lim, "saved": mine,
+                     "household": lim is not None and abs(lim - s.limit) < 1e-9,
+                     **_alternative(assets, sol, s, tax_budget, nt)})
+    return rows
+
+
+def _near_check(hh_now: Household, nt: dict[str, Any], limit: float, market, today,
+                with_whatif: bool, chains) -> dict[str, Any]:
+    """The check on the near-term accounts alone, judged against their own limit."""
+    sub = replace(hh_now, accounts=[a for a in hh_now.accounts if a.name in nt["accounts"]],
+                  settings=replace(hh_now.settings, limit=min(limit, NO_LIMIT)), warnings=[])
+    return K.run_check(sub, market, today=today, chains=chains,
+                       with_whatif=with_whatif and limit < NO_LIMIT)
+
+
+def _rest_check(hh_now: Household, nt: dict[str, Any], market, today, chains
+                ) -> dict[str, Any] | None:
+    """The check on the other accounts alone (calendar years only)."""
+    rest = [a for a in hh_now.accounts if a.name not in nt["accounts"]]
+    if not rest:
+        return None
+    return K.run_check(replace(hh_now, accounts=rest, warnings=[]), market, today=today,
+                       chains=chains, with_whatif=False)
+
+
+def _past(res: dict[str, Any], limit: float) -> list[int]:
+    """The judged stress years a check result puts past a limit."""
+    return [y["year"] for y in res["stress"]["years"]
+            if y["judged"] and y["your_money"] < -limit - 1e-9]
 
 
 def make_plan(hh: Household, market, *, today: _dt.date | None = None,
@@ -967,44 +1131,122 @@ def make_plan(hh: Household, market, *, today: _dt.date | None = None,
     s = hh.settings
     target = s.limit
     chains = C.near_copy_chains() if chains is None else chains
+    nt = near_term(hh)
+    near_target = nt["limit"] if nt else None
+    near_on = nt is not None and near_target < NO_LIMIT
 
     before = K.run_check(hh, market, today=today, with_whatif=with_whatif, chains=chains)
     gids, assets, weights = _setup(hh, market, today, chains)
 
-    def run(limit: float, budget: float | None, settings=None, hold=None) -> dict[str, Any]:
+    def run(limit: float, budget: float | None, settings=None, hold=None,
+            near_limit: float | None = None) -> dict[str, Any]:
         return solve(hh, assets, limit=limit, tax_budget=budget, company_cap=s.company_cap,
-                     weights=weights, settings=settings, hold=hold)
+                     weights=weights, settings=settings, hold=hold,
+                     near=_near_for(nt, near_limit))
 
-    limit_used, tries = target, []
-    while True:
-        sol = run(limit_used, tax_budget)
+    # solve, round, check (the household, and the near-term accounts on their own);
+    # where a check breaks its limit, aim that limit lower by what was missed (0.1
+    # point for rounding, or how far what-if's daily data went past it, plus 0.1
+    # point) and solve again.  If aiming a limit lower makes it impossible (a holding
+    # you keep, say), go back to the last aim that could be met for that limit, hold
+    # it there, and carry on with the other.
+    def attempt(limit_used: float, near_used: float | None) -> dict[str, Any]:
+        sol = run(limit_used, tax_budget, near_limit=near_used)
         trades, cash_left = trades_from(assets, sol)
         hh_after = after_household(hh, assets, trades, cash_left, today)
         after = K.run_check(hh_after, market, today=today, with_whatif=with_whatif,
                             chains=chains)
-        reachable = all(v < 1e-6 for v in sol["excess"].values())
-        yearly_ok = not [y for y in after["stress"]["years"]
-                         if y["judged"] and y["your_money"] < -target - 1e-9]
         lf = _loss_floor(after)
-        daily_ok = lf.get("organic_pass") is not False
-        tries.append({"limit_used": limit_used, "yearly_ok": yearly_ok, "daily_ok": daily_ok,
-                      "daily_worst": lf.get("worst_gross_annual_loss")})
-        if not reachable or (yearly_ok and daily_ok) or len(tries) > MAX_RETRIES:
+        near_after = (_near_check(hh_after, nt, near_target, market, today, with_whatif,
+                                  chains) if nt else None)
+        n_lf = _loss_floor(near_after) if near_on else {}
+        st = {"limits": (limit_used, near_used), "sol": sol, "trades": trades,
+              "cash_left": cash_left, "hh_after": hh_after, "after": after,
+              "near_after": near_after, "lf": lf, "n_lf": n_lf,
+              "reachable": all(v < 1e-6 for v in sol["excess"].values()),
+              "near_reachable": all(v < 1e-6 for v in sol["near_excess"].values()),
+              "yearly_ok": not _past(after, target),
+              "daily_ok": lf.get("organic_pass") is not False,
+              "near_yearly_ok": not near_on or not _past(near_after, near_target),
+              "near_daily_ok": not near_on or n_lf.get("organic_pass") is not False}
+        tries.append({"limit_used": limit_used, "yearly_ok": st["yearly_ok"],
+                      "daily_ok": st["daily_ok"], "daily_worst": lf.get("worst_gross_annual_loss"),
+                      "reachable": st["reachable"] and st["near_reachable"],
+                      "near_limit_used": near_used if near_on else None,
+                      "near_yearly_ok": st["near_yearly_ok"],
+                      "near_daily_ok": st["near_daily_ok"],
+                      "near_daily_worst": n_lf.get("worst_gross_annual_loss")})
+        return st
+
+    def step(worst: float | None, daily_ok: bool, limit: float) -> float:
+        if not daily_ok and worst is not None:
+            return max(ROUNDING_STEP, -worst - limit + ROUNDING_STEP)
+        return ROUNDING_STEP
+
+    limit_used, near_used, tries = target, near_target, []
+    kept, held = None, []
+    while True:
+        if kept is not None and (limit_used, near_used) == kept["limits"]:
+            st = kept
+        else:
+            st = attempt(limit_used, near_used)
+            if not (st["reachable"] and st["near_reachable"]):
+                if kept is None:
+                    break           # the limits themselves can't be met: as close as it gets
+                lowered = {"household": limit_used < kept["limits"][0],
+                           "near": near_on and near_used < kept["limits"][1]}
+                broke = {"household": not st["reachable"], "near": not st["near_reachable"]}
+                # hold each limit that broke when aimed lower; if one broke that wasn't,
+                # hold every limit that was aimed lower
+                hold = [k for k in ("household", "near") if broke[k] and lowered[k]]
+                if any(broke[k] and not lowered[k] for k in broke):
+                    hold = [k for k in ("household", "near") if lowered[k]]
+                held += hold
+                if "household" in hold:
+                    limit_used = kept["limits"][0]
+                if "near" in hold:
+                    near_used = kept["limits"][1]
+                continue            # solve again with the other limit still aimed lower
+            kept = st
+        if len(tries) > MAX_RETRIES:
             break
-        # aim lower by what was missed: 0.1 point for rounding, or how far what-if's
-        # daily data went past the limit, plus 0.1 point
-        step = ROUNDING_STEP
-        if not daily_ok and lf.get("worst_gross_annual_loss") is not None:
-            step = max(step, -lf["worst_gross_annual_loss"] - target + ROUNDING_STEP)
-        limit_used -= step
-        if limit_used <= 0:
+        moved = False
+        if not (st["yearly_ok"] and st["daily_ok"]) and "household" not in held:
+            limit_used -= step(st["lf"].get("worst_gross_annual_loss"), st["daily_ok"], target)
+            moved = True
+        if near_on and not (st["near_yearly_ok"] and st["near_daily_ok"]) \
+                and "near" not in held:
+            near_used -= step(st["n_lf"].get("worst_gross_annual_loss"), st["near_daily_ok"],
+                              near_target)
+            moved = True
+        if not moved or limit_used <= 0 or (near_on and near_used <= 0):
             break
+    limit_used, near_used = st["limits"]
+    sol, trades, cash_left = st["sol"], st["trades"], st["cash_left"]
+    hh_after, after, near_after = st["hh_after"], st["after"], st["near_after"]
+    reachable, near_reachable = st["reachable"], st["near_reachable"]
+    fell_back = bool(held)
 
     share = split_target(s, assets)
-    past_limit = any(y["judged"] and y["your_money"] < -target - 1e-9
-                     for y in before["stress"]["years"])
+    past_limit = bool(_past(before, target))
     binding = tuple(y["year"] for y in after["stress"]["years"]
                     if y["judged"] and y["your_money"] <= -limit_used + 0.005)
+    near = None
+    if nt:
+        near_before = _near_check(hh, nt, near_target, market, today, with_whatif, chains)
+        rest_before = _rest_check(hh, nt, market, today, chains)
+        rest_after = _rest_check(hh_after, nt, market, today, chains)
+        near_binding = tuple(y["year"] for y in near_after["stress"]["years"]
+                             if near_on and y["judged"]
+                             and y["your_money"] <= -near_used + 0.005)
+        near = {"accounts": nt["accounts"], "label": nt["label"],
+                "limit": near_target if near_on else None,
+                "limit_used": near_used if near_on else None, "set": nt["set"],
+                "reachable": near_reachable, "binding": list(near_binding),
+                "before": _view(near_before), "after": _view(near_after),
+                "rest": None if rest_before is None else {
+                    "accounts": [a.name for a in hh.accounts if a.name not in nt["accounts"]],
+                    "before": _view(rest_before), "after": _view(rest_after)}}
     bought: dict[str, list[tuple[Asset, float]]] = defaultdict(list)
     for t in trades:
         if t["action"] == "buy":
@@ -1013,7 +1255,8 @@ def make_plan(hh: Household, market, *, today: _dt.date | None = None,
     for t in trades:
         t["reason"] = reason(t, assets[t["asset"]], s, here=bought[t["account"]],
                              everywhere=everywhere, past_limit=past_limit, binding=binding,
-                             split=share, split_set=s.international_share is not None)
+                             split=share, split_set=s.international_share is not None,
+                             near=near if near_on else None)
     taxes = [t["tax"] for t in trades if t["action"] == "sell" and t.get("tax") is not None]
     tax_now = T.net_sale_tax(taxes, s) if taxes else 0.0
     net_gain = sum(t["gain"] for t in trades if t["action"] == "sell" and t.get("gain"))
@@ -1021,29 +1264,59 @@ def make_plan(hh: Household, market, *, today: _dt.date | None = None,
     after_dollars = _after_dollars(assets, trades)
     contributions = contribution_plan(hh, assets, after_dollars)
 
+    def run_now(limit, budget, settings=None, hold=None):
+        """Solved again as this plan was, with the near-term accounts' limit used."""
+        return run(limit, budget, settings, hold, near_limit=near_used if near_on else None)
+
     alternatives = []
     if tax_budget is not None:
         for b in (0.0, tax_budget, None):
-            alternatives.append(_alternative(assets, run(limit_used, b), s, b))
+            alternatives.append(_alternative(assets, run_now(limit_used, b), s, b, nt))
     sensitivity = []
     for er in (0.05, 0.09):
         s2 = replace(s, expected_returns={**s.expected_returns, "stocks": er})
-        sol2 = run(limit_used, tax_budget, s2)
-        sensitivity.append({"stocks_return": er, **_alternative(assets, sol2, s, tax_budget)})
+        sol2 = run_now(limit_used, tax_budget, s2)
+        sensitivity.append({"stocks_return": er, **_alternative(assets, sol2, s, tax_budget, nt)})
     # the plan at other loss limits, each aimed as far below its limit as yours was
-    # (what-if's daily data and rounding), before rounding
-    # (your own row is the plan itself, after rounding)
+    # (what-if's daily data and rounding), before rounding (your own row is the plan
+    # itself, after rounding); the near-term accounts keep their own limit if you set
+    # one, else they follow the row's
     margin = max(0.0, target - limit_used)
+    near_margin = max(0.0, near_target - near_used) if near_on else 0.0
     limit_table = []
     for lim in sorted(set(LIMIT_TABLE) | {target}):
         yours = abs(lim - target) < 1e-9
+        n_lim = None
+        if near_on:
+            n_lim = max(0.0, (near_target if nt["set"] else lim) - near_margin)
         sol_l = ({**sol, "after": after_dollars, "tax_now": tax_now} if yours
-                 else run(max(0.0, lim - margin), tax_budget))
+                 else run(max(0.0, lim - margin), tax_budget, near_limit=n_lim))
         limit_table.append({"limit": lim, "aimed_at": max(0.0, lim - margin), "yours": yours,
-                            **_alternative(assets, sol_l, s, tax_budget)})
+                            **_alternative(assets, sol_l, s, tax_budget, nt)})
+    # the plan at other limits for the near-term accounts, the household as planned
+    near_table = []
+    if nt:
+        n_limits = sorted(set(NEAR_TABLE) | {target} | ({near_target} if near_on else set()))
+        for n_lim in [*n_limits, None]:
+            yours = (n_lim is None) if not near_on else (
+                n_lim is not None and abs(n_lim - near_target) < 1e-9)
+            sol_n = ({**sol, "after": after_dollars, "tax_now": tax_now} if yours
+                     else run(limit_used, tax_budget,
+                              near_limit=None if n_lim is None else max(0.0, n_lim - near_margin)))
+            near_table.append({"limit": n_lim, "yours": yours,
+                               "household": n_lim is not None and abs(n_lim - target) < 1e-9,
+                               **_alternative(assets, sol_n, s, tax_budget, nt)})
+    # the plan's own rows: what the checks found after rounding, the cash left over
+    # included, so they match the summary
+    for row in limit_table:
+        if row["yours"]:
+            row.update(_checked(after))
+    for row in limit_table + near_table:
+        if row["yours"] and nt:
+            row["near"] = {**row["near"], **_checked(near_after)}
     now = summary_numbers(assets, {j: a.value for j, a in enumerate(assets)}, s)
     planned = summary_numbers(assets, after_dollars, s)
-    sale_values = _sale_values(assets, trades, sol, run, limit_used, tax_budget, s)
+    sale_values = _sale_values(assets, trades, sol, run_now, limit_used, tax_budget, s, near)
     mm = [a for a in assets if a.held and a.rec.kind == "money_market"]
     ref = (max(mm, key=lambda a: a.value) if mm
            else next((a for a in assets if a.bucket == "cash"), None))
@@ -1053,8 +1326,9 @@ def make_plan(hh: Household, market, *, today: _dt.date | None = None,
         "source": os.path.basename(hh.source) if hh.source else None,
         "settings": before["settings"],
         "limit": target, "limit_used": limit_used, "tax_budget": tax_budget,
-        "reachable": reachable, "tries": tries,
+        "reachable": reachable, "tries": tries, "fell_back": fell_back, "held": held,
         "excess": {str(y): v for y, v in sol["excess"].items()},
+        "near": near, "near_table": near_table,
         "trades": [_public(t) for t in trades],
         "cash_left": cash_left,
         "tax_now": tax_now,
@@ -1094,12 +1368,17 @@ def make_plan(hh: Household, market, *, today: _dt.date | None = None,
 
 
 def _sale_values(assets: list[Asset], trades: list[dict], sol: dict[str, Any], run,
-                 limit: float, budget: float | None, s) -> list[dict[str, Any]]:
+                 limit: float, budget: float | None, s,
+                 near: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     """For each holding the plan sells: the plan solved again with the holding kept.
     Its worth is the expected gain it adds over the 10 years less the tax it costs
     now; or, where keeping it breaks a rule, the rule that needs the sale (the loss
-    limit, the company cap, or the international share)."""
+    limit, the near-term accounts' own limit, the company cap, or the international
+    share). "instead" lists the holdings the plan that keeps it sells and this plan
+    doesn't: each costs MIN_SALE_VALUE in the goal too, so a sale that saves them is
+    made even if it is worth less than MIN_SALE_VALUE."""
     base_gain = summary_numbers(assets, sol["after"], s)["expected_gain"]
+    base_sold = _sold(assets, sol["after"])
     out = []
     keys = dict.fromkeys((t["account"], t["symbol"]) for t in trades if t["action"] == "sell")
     for acc, sym in keys:
@@ -1108,15 +1387,22 @@ def _sale_values(assets: list[Asset], trades: list[dict], sol: dict[str, Any], r
               if t["action"] == "sell" and (t["account"], t["symbol"]) == (acc, sym)]
         row = {"account": acc, "symbol": sym, "taxable": a.account.taxable,
                "sold": sum(t["dollars"] for t in ts),
-               "tax": sum(t["tax"] or 0.0 for t in ts), "worth": None, "needed_for": None}
+               "tax": sum(t["tax"] or 0.0 for t in ts), "worth": None, "needed_for": None,
+               "instead": []}
         try:
             alt = run(limit, budget, hold={(acc, sym): a.value})
         except PlanError:
             row["needed_for"] = "the company cap"
             out.append(row)
             continue
+        row["instead"] = [{"account": assets[j].account.name, "symbol": assets[j].symbol,
+                           "dollars": assets[j].value - alt["after"][j]}
+                          for j in sorted(_sold(assets, alt["after"]) - base_sold)]
         if sum(alt["excess"].values()) > sum(sol["excess"].values()) + 1e-6:
             row["needed_for"] = "the loss limit"
+        elif (near is not None
+              and sum(alt["near_excess"].values()) > sum(sol["near_excess"].values()) + 1e-6):
+            row["needed_for"] = f"the limit for {near['label']}"
         else:
             gain = summary_numbers(assets, alt["after"], s)["expected_gain"]
             row["worth"] = HORIZON_YEARS * (base_gain - gain) - (sol["tax_now"] - alt["tax_now"])
@@ -1124,6 +1410,20 @@ def _sale_values(assets: list[Asset], trades: list[dict], sol: dict[str, Any], r
                 row["needed_for"] = "the international share"
         out.append(row)
     return out
+
+
+def _checked(res: dict[str, Any]) -> dict[str, Any]:
+    """Stocks' share, your money and the worst judged year, as a check found them."""
+    judged = [y for y in res["stress"]["years"] if y["judged"]]
+    w = min(judged, key=lambda y: y["your_money"]) if judged else None
+    return {"stocks_share": res["mix"]["stocks"]["your_share"],
+            "your_money": res["totals"]["your_money"],
+            "worst_year": w["year"] if w else None, "worst": w["your_money"] if w else None}
+
+
+def _sold(assets: list[Asset], after: dict[int, float]) -> set[int]:
+    """The holdings a solution sells some of (the ones charged MIN_SALE_VALUE)."""
+    return {j for j, a in enumerate(assets) if a.held and after[j] < a.value - 1.0}
 
 
 def _loss_floor(res: dict[str, Any]) -> dict[str, Any]:
@@ -1138,7 +1438,8 @@ def _after_dollars(assets: list[Asset], trades: list[dict]) -> dict[int, float]:
     return out
 
 
-def _alternative(assets: list[Asset], sol: dict[str, Any], s, budget) -> dict[str, Any]:
+def _alternative(assets: list[Asset], sol: dict[str, Any], s, budget,
+                 nt: dict[str, Any] | None = None) -> dict[str, Any]:
     after = sol["after"]
     ls = losses(assets, after, sol["covered_total"])
     judged = {y: v for y, v in ls.items() if y in sol["excess"] and v is not None}
@@ -1150,7 +1451,9 @@ def _alternative(assets: list[Asset], sol: dict[str, Any], s, budget) -> dict[st
     return {"tax_budget": budget, "tax_now": sol["tax_now"],
             "worst_year": worst_year, "worst": judged.get(worst_year),
             "within": all(v < 1e-6 for v in sol["excess"].values()),
+            "near_within": all(v < 1e-6 for v in sol.get("near_excess", {}).values()),
             "traded": traded, "taxable_stocks_sold": taxable_stock_sold,
+            "near": group_numbers(assets, after, set(nt["accounts"])) if nt else None,
             **summary_numbers(assets, after, s)}
 
 

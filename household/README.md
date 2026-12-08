@@ -77,7 +77,7 @@ comments.
 
 | Part | Keys |
 |---|---|
-| `settings` | `limit` (yours to set: `plan` asks for it, and Enter keeps this one), `federal_income` (0.24), `federal_gains` (0.15), `state` (0.05), `surtax` (false), `withdrawal_tax` (federal income + state), `inflation` (0.025), `expected_returns`, `company_warning` (0.10), `unrealised_gains_tax` (false), `company_cap` (none; planner only), `international_share` (planner only; `null`, the default, keeps today's share) |
+| `settings` | `limit` (yours to set: `plan` asks for it, and Enter keeps this one), `federal_income` (0.24), `federal_gains` (0.15), `state` (0.05), `surtax` (false), `withdrawal_tax` (federal income + state), `inflation` (0.025), `expected_returns`, `company_warning` (0.10), `unrealised_gains_tax` (false), `company_cap` (none; planner only), `international_share` (planner only; `null`, the default, keeps today's share), `near_term_accounts` (planner only; `null`, the default, means every taxable account; `[]` means none), `near_term_limit` (planner only; `null`, the default, means the household's limit; `"none"` means no limit of their own; `plan` asks for it) |
 | account | `name`, `type` (`taxable`, `traditional`, `roth`, `hsa`; `ira`, `401k`, `joint` and similar are accepted), `holdings`, `menu` (the funds a 401(k) can buy; without one, a 401(k), 403(b), 457 or TSP buys only the funds it holds), `contributions`, `reinvest_dividends`, `recent_buys` |
 | holding | `symbol`; `shares` or `lots` or `value`; optional `price`, `proxy`, `yield`, `cap_gain_payout`, `state_tax_free` |
 | lot (purchase) | `date`, `shares`, `cost` (total dollars). Needed in taxable accounts only. |
@@ -286,6 +286,9 @@ chooses what to sell (in a taxable account, which purchases) and what to buy
 with the money, so that:
 - the household's loss on your money in each of 2008, 2020 and 2022 stays
   within the limit you set;
+- the loss on the money you may need soon (every taxable account, unless the
+  file lists others) stays within a limit of its own: the household's, unless
+  you set another;
 - international stocks stay near their share of your stocks today, give or
   take 5 points, unless you set `international_share`;
 - every sale is worth at least $1,000 over 10 years after its tax, moving
@@ -304,7 +307,8 @@ uv run python -m household plan household/private/household.json --tax-budget 50
 ```
 
 Before it plans, `plan` shows the plan at several loss limits and asks for
-yours (see "The loss limit is your choice" below).
+yours (see "The loss limit is your choice" below). Then it does the same for
+the money you may need soon (see "The money you may need soon").
 
 The report goes next to the input file as `household_plan.md` and
 `household_plan.json`; both are git-ignored. It has:
@@ -316,8 +320,11 @@ The report goes next to the input file as `household_plan.md` and
   limit;
 - what each sale is worth: the expected gain it adds over 10 years, after the
   yearly tax, less the tax due now, compared with the best plan that keeps the
-  holding; or "needed for your loss limit" when no plan that keeps it is
-  within the limit;
+  holding; or "needed for your loss limit" (or the limit for the money you may
+  need soon) when no plan that keeps it is within the limit. When keeping it
+  would mean selling another holding instead, the report names that holding:
+  the other sale counts $1,000 too, so such a sale can be worth less than
+  $1,000 and still be made;
 - when the plan moves cash into stocks, why: stocks are assumed to return 7%
   a year against what the cash fund pays now (4.10% for VUSXX in December
   2026), the loss limit sets how much, and the share in stocks if stocks
@@ -326,6 +333,9 @@ The report goes next to the input file as `household_plan.md` and
 - the plan again at loss limits of 5%, 10%, 15% and 20% (and yours): stocks,
   the loss in the worst past year in percent and dollars, the expected gain a
   year and the tax due now;
+- the losses of the money you may need soon on its own, and of your other
+  accounts, before and after; and the plan again at other limits for that
+  money (1% to 5% in 1% steps, the household's limit, yours and none);
 - each account before and after;
 - the tax due now, and the losses and the mix before and after;
 - a wash-sale calendar;
@@ -334,6 +344,8 @@ The report goes next to the input file as `household_plan.md` and
 
 Options for `plan`:
 - `--limit 15` sets the loss limit and skips the question;
+- `--near-limit 10` sets the limit for the money you may need soon (`none`
+  for no limit of its own) and skips that question;
 - `--tax-budget 5000` caps the tax due now, in dollars. The report then also
   shows the plan with a $0 cap and with no cap, side by side;
 - `--no-whatif`, `--refresh` and `--out DIR` work as for `check`.
@@ -368,25 +380,91 @@ in the file. The template leaves `limit` empty.
 
 These numbers are for calendar years, before rounding to whole shares. The
 report repeats the table after planning, with each limit aimed as far below
-itself as the plan had to be for what-if's daily data. For the same household
-(fixed data, $869,500 of your money):
+itself as the plan had to be for what-if's daily data; your own row is the
+plan itself, after rounding, with the same numbers as the report's summary.
+For the same household (fixed data, $869,500 of your money):
 
 | Loss limit | Your money in stocks | Worst past year | Loss in that year | Expected gain a year | Tax due now |
 |---|---:|---:|---:|---:|---:|
 | 5% | 20.0% | −5.0% (2008) | −$43,475 | $38,149 | $18,909 |
 | 10% | 29.7% | −10.0% (2022) | −$86,950 | $41,595 | $5,957 |
-| 15% | 40.2% | −15.0% (2008) | −$130,371 | $45,140 | −$870 |
+| 15% | 40.2% | −15.0% (2008) | −$130,364 | $45,140 | −$870 |
 | 20% | 52.9% | −20.0% (2008) | −$173,900 | $48,226 | −$870 |
 
-Going from 15% to 10% gives up $3,545 of expected gain a year to lose $43,421
+Going from 15% to 10% gives up $3,545 of expected gain a year to lose $43,414
 less in a year like 2008, and costs $5,957 of tax now because the taxable
 account has to sell stocks with gains.
+
+### The money you may need soon
+
+The household's limit is judged on all your money together. With only that
+limit, the planner puts the stocks where they cost the least tax: in the
+taxable accounts. A 401(k) full of cash can then meet the household's limit
+while a taxable account is all stocks. That is a problem if you may need the
+taxable money in the next few years.
+
+So the taxable accounts get a loss limit of their own, judged on their money
+alone. By default it is the household's limit. `settings.near_term_accounts`
+lists other accounts instead (`[]` for none), and `settings.near_term_limit`
+sets another limit (`"none"` for no limit of their own). `plan` asks for it
+after the household's limit. A made-up household has $100,000 of cash in a
+taxable account and $400,000 in a traditional IRA (fixed data, from the
+tests):
+
+```text
+Brokerage is the account whose money you may need soon (your taxable account). With only the
+household's limit, the planner may put most of the stocks in it, where they often cost
+the least tax. A limit of its own keeps it safer; the stocks then go to your other accounts.
+The plan at a few limits for Brokerage, the household at 15% (calendar years only):
+
+   Limit  Stocks  Worst year and its loss        Household gain a year  Tax due now  Stocks sold
+      1%    9.7%  2008: -1.0% ($1,000)                         $20,352           $0           $0
+      2%   12.7%  2022: -2.0% ($2,000)                         $20,395           $0           $0
+      3%   15.6%  2022: -3.0% ($3,000)                         $20,435           $0           $0
+      4%   18.5%  2022: -4.0% ($4,000)                         $20,476           $0           $0
+      5%   21.5%  2022: -5.0% ($5,000)                         $20,516           $0           $0
+     15%   49.3%  2008: -15.0% ($15,000)                       $20,882           $0           $0  <- the household's limit
+    none  100.0%  2008: -36.8% ($36,800)                       $21,347           $0           $0
+
+Most Brokerage may lose in a year like 2008, e.g. 10 for 10%, or none [Enter: 15%, the household's limit]: 10
+Planning with a 15% loss limit, Brokerage 10% on its own ...
+```
+
+The table goes from 1% to 5% in 1% steps, then the household's limit, the
+file's `near_term_limit` if it sets one, and none. Any number is an answer,
+such as 10 here.
+
+With no limit of its own, Brokerage would be all stocks (SPYM) and would have
+lost $36,800 in 2008, while the household as a whole stayed within 15%. At
+10%, Brokerage holds 36.0% in stocks and loses 10.0% in 2008 and in 2022. The
+IRA holds more of the stocks: 55.2%, against 33.4% with no limit of
+Brokerage's own. The household's expected gain is $20,709 a year, against
+$21,343. So the answer 10 costs $634 a year of expected gain, and in a year
+like 2008 Brokerage would lose about $10,000 instead of $36,800.
+
+The report then adds:
+- a summary line, "Brokerage on its own: 2008 +2.8% → −10.0%, 2020 +0.8% →
+  +9.1%, 2022 +0.9% → −10.0%: within its own 10% limit in every judged year";
+- "Losses by group of accounts": each group's loss on its own money;
+- "Other limits for Brokerage": the table above, after planning;
+- the reason on each trade the limit needs, for example "keeps Brokerage
+  within its own 10% limit; its interest costs 1.22% of its value a year in
+  tax here" for AGG.
+
+If what-if's daily data shows a larger loss for the group, the planner aims
+its limit lower and solves again, as for the household. If aiming lower can't
+be met (a holding you keep, for example), the group's limit is held at the
+last aim that could be met, while the household's is still aimed lower where
+it needs to be, and the report says so.
 
 ### Results: the plan's made-up household
 
 The example file leaves `international_share` as `null`, so the planner keeps
 today's share of international stocks: none, as in the plan document's
-example.
+example. It sets `near_term_accounts` to `[]`, so the household is one pool,
+also as in the plan document. Without that line the taxable account would get
+a 15% limit of its own, and the planner would sell all its AAPL ($17,000 of
+tax) and $13,000 of MSFT ($1,560): AAPL fell 56.9% in 2008 and MSFT 44%.
 
 **On fixed data** (the check's test data; `tests/test_planner.py`):
 
@@ -488,11 +566,16 @@ and $1,081 of yearly tax. On the same fixed data the planner gets 40.2%,
     gain it adds, after the yearly tax, less the tax due now. Otherwise the
     holding stays as it is. This includes moving cash: in the tests, $2,500
     of cash moved into stocks would add $690 over 10 years, so it stays. A
-    sale that the loss limit or the company cap needs is made anyway. In the
-    solver this is one yes/no choice per holding that may be sold;
+    sale that a loss limit or the company cap needs is made anyway. In the
+    solver this is one yes/no choice per holding that may be sold, which
+    costs $1,000 in the goal. So between two plans the one with fewer sales
+    wins unless the other is worth $1,000 more for each extra sale: in the
+    tests, moving $39,128 of cash into AGG is worth $670 and is made, because
+    keeping the cash would mean selling a $2,500 JEPI holding instead;
   - `keep` amounts stay;
   - each year's loss on your money stays within the limit, using the same
-    yearly numbers as the check;
+    yearly numbers as the check; so does the loss on the money you may need
+    soon, on its own money, within its own limit;
   - if set, no company above `company_cap` and no more tax now than
     `--tax-budget`;
   - a holding sold at a loss is not bought in any account. "The same holding"
@@ -521,9 +604,11 @@ and $1,081 of yearly tax. On the same fixed data the planner gets 40.2%,
   dollars. Each account buys with what it sold, and any cash left over is
   shown.
 - **Checks after rounding:** the planned holdings go through the check again,
-  with the yearly numbers and with what-if's daily data. If either is past the
-  limit, the planner aims lower by what was missed, plus 0.1 point, and solves
-  again (at most 4 times).
+  with the yearly numbers and with what-if's daily data, for the household and
+  for the money you may need soon on its own. If either is past its limit, the
+  planner aims that limit lower by what was missed, plus 0.1 point, and solves
+  again (at most 4 times). If aiming a limit lower can't be met, that limit is
+  held at the last aim that could be met, and the other is still aimed lower.
 - **When the limit can't be met** with these rules (for example, a taxable
   account alone with a tax cap), it gets as close as it can and the report
   says so.
@@ -536,7 +621,7 @@ under a second.
 
 ## Tests
 
-`tests/test_household.py` has 60 tests and `tests/test_planner.py` 52. Neither
+`tests/test_household.py` has 60 tests and `tests/test_planner.py` 70. Neither
 uses the network. Yahoo data is replaced by fixed data: the same returns,
 yields and fund weights that produced the plan's example. The check's tests
 reproduce:
@@ -582,7 +667,8 @@ also check:
   file's limit, a wrong answer is asked again, `--limit` skips the question,
   and no answer plans nothing; 10, 10%, 12.5% and 0.1 are read as limits;
 - a sale must be worth $1,000: $2,500 of cash stays, and without the rule it
-  is spent;
+  is spent; a sale worth less is made when keeping the holding would mean
+  selling another one instead, and the report names it;
 - what each sale is worth in the example, and a sale the loss limit needs;
 - why cash goes into stocks, shown only when the plan moves cash into stocks;
 - the table of other loss limits, including a limit between its rows;
@@ -590,10 +676,18 @@ also check:
 - a wash-sale flag only for a fund in the same category (none for SPYM after
   a JEPI loss);
 - the smallest purchase is a flat amount;
-- cash already in an account is spent, not listed as a trade.
+- cash already in an account is spent, not listed as a trade;
+- the money you may need soon: by default the taxable account keeps the
+  household's 15% on its own (all SPYM as one pool; SPYM and AGG with its
+  own limit), "none" shows it without a limit, 5% holds it to 5%, and the
+  report's group sections and tables; which accounts form the group, and
+  the file's settings checked; a sale its limit needs; a limit that can't be
+  aimed lower is held while the household's is still aimed lower; and `plan`'s
+  second question (Enter follows the household's limit, "none", a wrong
+  answer asked again, `--near-limit`, no answer plans nothing).
 
 ```bash
-uv run pytest -q      # 192 passed
+uv run pytest -q      # 210 passed
 ```
 
 ## Known limits
@@ -614,6 +708,10 @@ uv run pytest -q      # 192 passed
 - **Planner returns are ballpark:** at 9% a year for stocks the example plan
   sells AAPL for $17,000 of tax; at 5% or 7% it doesn't. The report shows both
   so you can see how much the answer depends on this.
+- **The money you may need soon is whole accounts:** if you may need
+  $20,000 of a $100,000 taxable account, the whole account gets the limit.
+  List the accounts with `near_term_accounts`, or set the limit to what the
+  whole account may lose.
 - **One date:** the planner plans today's trades only. It doesn't spread gains
   over several tax years.
 - **Three past years:** the loss check says nothing about a different kind of

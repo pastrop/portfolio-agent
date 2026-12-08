@@ -14,7 +14,8 @@ TYPE_LABEL = {"taxable": "taxable", "traditional": "traditional, tax due on with
 def money(x: float | None) -> str:
     if x is None:
         return "—"
-    return f"-${-x:,.0f}" if x < 0 else f"${x:,.0f}"
+    r = round(x)                    # whole dollars; a tiny negative is $0, not -$0
+    return f"-${-r:,}" if r < 0 else f"${r:,}"
 
 
 def pct(x: float | None, signed: bool = False, digits: int = 1) -> str:

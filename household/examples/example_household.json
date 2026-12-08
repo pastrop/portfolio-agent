@@ -4,11 +4,14 @@
     "Prices are pinned so the values match the plan ($100k of AAPL and so on).",
     "Delete the \"price\" lines to value it at today's Yahoo prices.",
     "international_share is null: the planner keeps today's share of international stocks,",
-    "which is none in the plan's example."
+    "which is none in the plan's example.",
+    "near_term_accounts is empty: the plan's example treats all the accounts as one pool.",
+    "Delete that line to give the Brokerage a loss limit of its own (the same 15%):",
+    "the plan then sells all the AAPL to meet it."
   ],
   "settings": {"limit": 0.15, "federal_income": 0.24, "federal_gains": 0.15,
                "state": 0.05, "withdrawal_tax": 0.29, "inflation": 0.025,
-               "international_share": null},
+               "international_share": null, "near_term_accounts": []},
   "accounts": [
     {"name": "Brokerage", "type": "taxable",
      "holdings": [

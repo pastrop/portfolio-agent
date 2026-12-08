@@ -24,19 +24,43 @@ def _year_row(before: dict, after: dict, limit: float) -> str:
     return f"| {after['year']} | {pct(b, True)} | {pct(a, True)} | {ok} |"
 
 
+def _lim(v: float) -> str:
+    """0.15 -> '15%', 0.125 -> '12.5%'."""
+    return f"{round(v * 100, 4):g}%"
+
+
+def _own(near: dict[str, Any]) -> str:
+    return "its own" if len(near["accounts"]) == 1 else "their own"
+
+
+def _near_limit_text(near: dict[str, Any]) -> str:
+    """'10% (the household's)', '12% (your setting)' or 'none (your choice)'."""
+    if near["limit"] is None:
+        return "none (your choice)"
+    return _lim(near["limit"]) + (" (your setting)" if near["set"] else " (the household's)")
+
+
 def markdown(res: dict[str, Any]) -> str:
     L: list[str] = []
     push = L.append
     s, limit = res["settings"], res["limit"]
     b, a = res["before"], res["after"]
+    near = res.get("near")
     trades = res["trades"]
     sale_tax = sum(t["tax"] for t in trades if t["action"] == "sell" and t.get("tax"))
     floored = abs(sale_tax - res["tax_now"]) > 0.5
     push("# Household plan")
     push("")
+    own = ""
+    if near:
+        own = (f" {near['label']}, the money you may need soon, "
+               + (f"{'has' if len(near['accounts']) == 1 else 'have'} no limit of "
+                  f"{_own(near)} (your choice)." if near["limit"] is None else
+                  f"{'has' if len(near['accounts']) == 1 else 'have'} a limit of "
+                  f"{_own(near)}: {_near_limit_text(near)}."))
     push(f"{res.get('source') or 'household file'} · {res['as_of']} · loss limit "
-         f"{pct(limit, digits=0)} in a calendar year (your setting), judged on your money. "
-         f"These are "
+         f"{pct(limit, digits=0)} in a calendar year (your setting), judged on your money."
+         f"{own} These are "
          f"suggested trades, worked out from ballpark returns and tax rates: check them "
          f"before you make them. Not tax advice.")
     push("")
@@ -71,6 +95,8 @@ def markdown(res: dict[str, Any]) -> str:
         verdict = (f"the {pct(limit, digits=0)} limit can't be reached with these rules; the "
                    f"closest is {pct(worst['your_money'], True)} in {worst['year']}")
     push(f"- **Losses in past bad years (your money):** {', '.join(parts)}: {verdict}.")
+    if near:
+        push(f"- **{near['label']} on {_own(near)}:** {_near_summary(near)}")
     push(f"- **Your money in stocks:** {pct(b['mix']['stocks']['your_share'])} → "
          f"{pct(a['mix']['stocks']['your_share'])}.")
     why_cash = _why_cash(res)
@@ -108,9 +134,18 @@ def markdown(res: dict[str, Any]) -> str:
         was = f"{pct(before_c['share'])} → " if before_c else ""
         push(f"- **Largest company:** {c0['company']}, {was}{pct(c0['share'])} of your money, "
              f"counting funds.")
-    if res["limit_used"] < limit - 1e-9:
-        push(f"- **Limit used for solving: {pct(res['limit_used'])}.** "
-             f"{_tightened(res)}")
+    near_on = bool(near and near["limit"] is not None)
+    tight = res["limit_used"] < limit - 1e-9
+    near_tight = near_on and near["limit_used"] < near["limit"] - 1e-9
+    if tight or near_tight or res.get("fell_back"):
+        if near_on:
+            used = (f"{pct(res['limit_used'])} for the household"
+                    + ("" if tight else " (the limit itself)") + " and "
+                    + f"{pct(near['limit_used'])} for {near['label']}"
+                    + ("" if near_tight else f" ({_own(near).split()[0]} limit itself)"))
+        else:
+            used = pct(res["limit_used"]) if tight else "the limit itself"
+        push(f"- **Limit used for solving: {used}.** {_tightened(res)}")
     for m in res.get("menu_missing", []):
         push(f"- **{m['account']} has no fund menu in the household file**, so it may only "
              f"buy the funds it holds ({', '.join(m['funds']) or 'none'}). Add its menu "
@@ -166,16 +201,22 @@ def markdown(res: dict[str, Any]) -> str:
     if values:
         push("## What each sale is worth")
         push("")
+        instead = any(v.get("instead") and not v["needed_for"] for v in values)
+        floor = money(res["min_sale_value"])
         push(f"Each sale compared with the best plan that keeps the holding (a plan that "
              f"still meets the loss limit, by selling something else): the expected gain "
              f"the sale adds over {res['horizon_years']} years, after the yearly tax on "
              f"payouts, less the tax it costs now. A sale has to be worth at least "
-             f"{money(res['min_sale_value'])} this way, or the holding stays as it is, "
-             f"unless the loss limit or the company cap needs it.")
+             f"{floor} this way, or the holding stays as it is, unless the loss limit or "
+             f"the company cap needs it."
+             + (f" Where keeping a holding means selling others instead (last column), "
+                f"each of those counts {floor} against that plan too, so the sale can be "
+                f"worth less than {floor} and still be made." if instead else ""))
         push("")
         push(f"| Account | Holding | Sold | Tax due now | Worth over "
-             f"{res['horizon_years']} years |")
-        push("|---|---|---:|---:|---:|")
+             f"{res['horizon_years']} years |" + (" If kept, the plan sells instead |"
+                                                    if instead else ""))
+        push("|---|---|---:|---:|---:|" + ("---|" if instead else ""))
         for v in values:
             sym = ("cash already in the account" if v["symbol"] in CASH_SYMBOLS
                    else v["symbol"])
@@ -184,7 +225,12 @@ def markdown(res: dict[str, Any]) -> str:
             if v["needed_for"]:
                 needed = f"needed for {v['needed_for'].replace('the ', 'your ', 1)}"
                 worth = f"{worth}; {needed}" if worth else needed
-            push(f"| {v['account']} | {sym} | {money(v['sold'])} | {tax} | {worth} |")
+            line = f"| {v['account']} | {sym} | {money(v['sold'])} | {tax} | {worth} |"
+            if instead:
+                others = [] if v["needed_for"] else v.get("instead") or []
+                line += (" " + ", ".join(f"{o['account']} {o['symbol']} ({money(o['dollars'])})"
+                                         for o in others) + " |") if others else " — |"
+            push(line)
         push("")
 
     # ---- accounts before and after -----------------------------------------
@@ -231,6 +277,8 @@ def markdown(res: dict[str, Any]) -> str:
     for yb_, ya in zip(b["years"], a["years"]):
         push(_year_row(yb_, ya, limit))
     push("")
+    if near:
+        _push_groups(push, near)
     rows = res.get("limit_table") or []
     if rows:
         push("## Other loss limits")
@@ -239,23 +287,37 @@ def markdown(res: dict[str, Any]) -> str:
              "like 2008 and a smaller expected gain in ordinary years. The same rules, "
              "solved again at each limit:")
         push("")
+        with_near = bool(near and near["limit"] is not None)
         push("| Loss limit | Your money in stocks | Worst past year | Loss in that year | "
-             "Expected gain a year | Tax due now |")
-        push("|---|---:|---:|---:|---:|---:|")
+             + (f"{near['label']}: worst year | " if with_near else "")
+             + "Expected gain a year | Tax due now |")
+        push("|---|---:|---:|---:|" + ("---:|" if with_near else "") + "---:|---:|")
         for x in rows:
             lim = pct(x["limit"], digits=0) + (" (yours)" if x["yours"] else "")
             worst = x.get("worst")
             loss = None if worst is None else worst * x["your_money"]
             year = f"{pct(worst, True)} ({x['worst_year']})" if worst is not None else "—"
+            g = x.get("near") or {}
+            g_year = (f"{pct(g['worst'], True)} ({g['worst_year']})"
+                      if g.get("worst") is not None else "—")
             push(f"| {lim} | {pct(x['stocks_share'])} | {year} | {money(loss)} | "
-                 f"{money(x['expected_gain'])} | {money(x['tax_now'])} |")
+                 + (f"{g_year} | " if with_near else "")
+                 + f"{money(x['expected_gain'])} | {money(x['tax_now'])} |")
         push("")
         note = ("Your row is this plan; the others are before rounding to whole shares.")
+        if with_near:
+            sv = "s" if len(near["accounts"]) == 1 else ""
+            note += (f" {near['label']} keep{sv} {_own(near)} limit of "
+                     f"{_lim(near['limit'])} in every row." if near["set"] else
+                     f" {near['label']} follow{sv} each row's limit, as {_own(near)} limit "
+                     f"follows yours.")
         if res.get("limit_margin", 0) > 5e-4:
             note += (f" Each was aimed {res['limit_margin'] * 100:.1f} points below its limit, "
                      f"as this plan was.")
         push(note + " The dollar loss is on your money as it is today.")
         push("")
+    if near and res.get("near_table"):
+        _push_near_table(push, res, near)
     push("## Mix of your money, before and after")
     push("")
     push("| Asset class | Before | After |")
@@ -359,6 +421,8 @@ def markdown(res: dict[str, Any]) -> str:
              else "today's share")
     push("- **Rules:** each account's total stays the same; no individual stocks are "
          "bought; \"keep\" amounts stay; each year's loss stays within the limit"
+         + (f", for the household and, on {_own(near)}, for {near['label']} "
+            f"({_lim(near['limit'])})" if near and near["limit"] is not None else "")
          + (f"; international stocks stay within {res['split_band'] * 100:.0f} points of "
             f"{whose}, "
             f"{pct(split, digits=0 if res.get('international_share_set', True) else 1)} of "
@@ -383,8 +447,11 @@ def markdown(res: dict[str, Any]) -> str:
     if res.get("min_sale_value"):
         push(f"- **Sales:** a sale has to be worth at least {money(res['min_sale_value'])} "
              f"over {res['horizon_years']} years, after its tax, or the holding stays as it "
-             f"is. This includes moving cash. The loss limit and the company cap come first: "
-             f"a sale they need is made even if it is worth less.")
+             f"is. This includes moving cash. The loss limits and the company cap come first: "
+             f"a sale they need is made even if it is worth less. Each holding sold counts "
+             f"as {money(res['min_sale_value'])} against a plan, so between two plans the "
+             f"one with fewer sales wins unless the other is worth "
+             f"{money(res['min_sale_value'])} more for each extra sale.")
     push("- **Smallest trade:** a purchase is at least $1,000 before rounding down to whole "
          "shares. A sale is at least $1,000, or 1% of the account if that is less, unless "
          "it sells a whole holding or purchase. ETFs are rounded down to whole shares when "
@@ -398,8 +465,11 @@ def markdown(res: dict[str, Any]) -> str:
          "share classes of one fund, and funds that follow the same index, are not matched "
          "yet.")
     push("- **Checks after solving:** the planned holdings are measured again with the "
-         "yearly losses above and with what-if's daily data. If either breaks the limit, "
-         "the planner aims lower by what was missed, plus 0.1 point, and solves again.")
+         "yearly losses above and with what-if's daily data"
+         + (f", for the household and for {near['label']} on {_own(near)}"
+            if near and near["limit"] is not None else "")
+         + ". If either breaks the limit, the planner aims lower by what was missed, plus "
+           "0.1 point, and solves again.")
     push("- **Solver:** scipy's HiGHS, mixed-integer linear program; it finds the best "
          "plan for this goal and these rules exactly.")
     push("")
@@ -453,17 +523,136 @@ def _tax_detail(res: dict[str, Any], s: dict[str, Any]) -> str:
 
 
 def _tightened(res: dict[str, Any]) -> str:
-    earlier = res["tries"][:-1]
     why = []
-    if any(not t["yearly_ok"] for t in earlier):
+    tries = res["tries"]
+    if any(not (t["yearly_ok"] and t.get("near_yearly_ok", True)) for t in tries):
         why.append("rounding to whole shares went past the limit")
-    if any(not t["daily_ok"] for t in earlier):
+    if any(not (t["daily_ok"] and t.get("near_daily_ok", True)) for t in tries):
         why.append("what-if's daily data showed a larger loss than the calendar-year returns")
-    return (" and ".join(why) or "an earlier try went past the limit").capitalize() + \
+    text = (" and ".join(why) or "an earlier try went past the limit").capitalize() + \
         ", so the planner aimed lower and solved again."
+    held = res.get("held") or []
+    if held:
+        near = res.get("near") or {}
+        names = {"household": "the household's limit",
+                 "near": f"the limit for {near.get('label')}"}
+        text += (f" Aiming {' and '.join(names[h] for h in held)} lower couldn't be met "
+                 f"with these rules (a holding you keep, for example), so the plan meets "
+                 f"{'it' if len(held) == 1 else 'them'} by calendar years only; the daily "
+                 f"data's result is in the summary above.")
+    return text
 
 
 def _list(items: list[str]) -> str:
     if len(items) <= 1:
         return "".join(items)
     return ", ".join(items[:-1]) + " or " + items[-1]
+
+
+def _near_summary(near: dict[str, Any]) -> str:
+    """The near-term accounts' own losses before and after, against their limit."""
+    nb, na = near["before"], near["after"]
+    yb = {y["year"]: y for y in nb["years"]}
+    parts = [f"{y['year']} {pct(yb[y['year']]['your_money'], True)} → "
+             f"{pct(y['your_money'], True)}" for y in na["years"] if y["judged"]]
+    lim = near["limit"]
+    if lim is None:
+        verdict = f"no limit of {_own(near)}"
+    else:
+        bad = [y for y in na["years"] if y["judged"] and y["your_money"] < -lim - 1e-9]
+        verdict = (f"within {_own(near)} {_lim(lim)} limit in every judged year" if not bad
+                   else f"{', '.join(str(y['year']) for y in bad)} past {_own(near)} "
+                        f"{_lim(lim)} limit"
+                        + ("" if near["reachable"] else "; it can't be reached with these rules"))
+    text = (f"{', '.join(parts)}: {verdict}. In stocks: "
+            f"{pct(nb['mix']['stocks']['your_share'])} → "
+            f"{pct(na['mix']['stocks']['your_share'])}.")
+    d = na["daily"]
+    if lim is not None and d["performed"] and d["worst"] is not None:
+        text += (f" What-if's daily data: worst year {pct(d['worst'], True)} "
+                 f"({d['worst_year']})"
+                 + ("" if d["within"] is None else ": within it" if d["within"]
+                    else ": **past it**") + ".")
+    return text
+
+
+def _push_groups(push, near: dict[str, Any]) -> None:
+    """Each group of accounts on its own: the near-term accounts and the rest."""
+    rest = near.get("rest")
+    push("## Losses by group of accounts")
+    push("")
+    push(f"The household's limit is judged on all your money together. {near['label']}, "
+         f"the money you may need soon, "
+         + (f"{'has' if len(near['accounts']) == 1 else 'have'} no limit of {_own(near)}."
+            if near["limit"] is None else
+            f"also {'has' if len(near['accounts']) == 1 else 'have'} a limit of "
+            f"{_own(near)}: {_near_limit_text(near)}.")
+         + " Each group's loss on its own money:")
+    push("")
+    head = f"| Year | {near['label']}: before | after |"
+    line = "|---|---:|---:|"
+    if rest:
+        head += " Your other accounts: before | after |"
+        line += "---:|---:|"
+    push(head)
+    push(line)
+    rb = {y["year"]: y for y in rest["before"]["years"]} if rest else {}
+    ra = {y["year"]: y for y in rest["after"]["years"]} if rest else {}
+    for yb, ya in zip(near["before"]["years"], near["after"]["years"]):
+        row = (f"| {ya['year']} | {pct(yb['your_money'], True)} | "
+               f"{pct(ya['your_money'], True)} |")
+        if rest:
+            row += (f" {pct(rb[ya['year']]['your_money'], True)} | "
+                    f"{pct(ra[ya['year']]['your_money'], True)} |")
+        push(row)
+    st = (f"| Stocks | {pct(near['before']['mix']['stocks']['your_share'])} | "
+          f"{pct(near['after']['mix']['stocks']['your_share'])} |")
+    if rest:
+        st += (f" {pct(rest['before']['mix']['stocks']['your_share'])} | "
+               f"{pct(rest['after']['mix']['stocks']['your_share'])} |")
+    push(st)
+    push("")
+    if rest:
+        push(f"Your other accounts: {', '.join(rest['accounts'])}. Traditional accounts "
+             f"count after the withdrawal tax, as everywhere in this report.")
+        push("")
+
+
+def _push_near_table(push, res: dict[str, Any], near: dict[str, Any]) -> None:
+    """The plan at other limits for the near-term accounts."""
+    push(f"## Other limits for {near['label']}")
+    push("")
+    their = "its" if len(near["accounts"]) == 1 else "their"
+    push(f"A lower limit for {near['label']} keeps more of {their} money in bonds and "
+         f"cash; the stocks go to your other accounts, where the household's "
+         f"{_lim(res['limit'])} limit still holds. The same rules, solved again with only "
+         f"this limit changed:")
+    push("")
+    push(f"| Limit for {near['label']} | {their.title()} stocks | {their.title()} worst past "
+         f"year | {their.title()} loss in that year | Household's expected gain a year | "
+         f"Tax due now | Taxable stocks sold |")
+    push("|---|---:|---:|---:|---:|---:|---:|")
+    for x in res["near_table"]:
+        g = x["near"]
+        lim = ("none" if x["limit"] is None else _lim(x["limit"]))
+        if x["yours"]:
+            lim += " (yours)"
+        elif x["household"] and not near["set"]:
+            lim += " (the household's)"
+        year = (f"{pct(g['worst'], True)} ({g['worst_year']})" if g["worst"] is not None
+                else "—")
+        loss = None if g["worst"] is None else g["worst"] * g["your_money"]
+        push(f"| {lim} | {pct(g['stocks_share'])} | {year} | {money(loss)} | "
+             f"{money(x['expected_gain'])} | {money(x['tax_now'])} | "
+             f"{money(x['taxable_stocks_sold'])} |")
+    push("")
+    note = "Your row is this plan; the others are before rounding to whole shares."
+    if near.get("limit") is not None and near.get("limit_used") is not None:
+        margin = near["limit"] - near["limit_used"]
+        if margin > 5e-4:
+            note += (f" Each was aimed {margin * 100:.1f} points below its limit, "
+                     f"as this plan was.")
+    push(note + " To change the limit, answer the question `plan` asks, or set "
+         "settings.near_term_limit in the household file (\"none\" for no limit of "
+         f"{_own(near)}).")
+    push("")
