@@ -31,6 +31,11 @@ TAX_FREE_TYPES = ("traditional", "roth", "hsa")       # no tax on trades or inco
 EMPLOYER_TYPES = {"401k", "401(k)", "403b", "403(b)", "457", "tsp", "roth_401k",
                   "roth 401(k)", "roth_401(k)"}
 _EMPLOYER_NAME = re.compile(r"\b(401|403)\s*\(?[kb]\)?|\b457\b|\btsp\b|thrift savings", re.I)
+# A type or a name that says IRA or rollover ("Rollover from old 401k") is an IRA,
+# even when the name mentions an employer plan.
+IRA_TYPES = {"ira", "rollover", "rollover_ira", "traditional_ira", "roth_ira", "sep",
+             "sep_ira", "simple_ira"}
+_IRA_NAME = re.compile(r"\bira\b|\brollover\b", re.I)
 CASH_SYMBOLS = frozenset({"CASH", "$CASH", "USD"})
 # Share counts may differ from the purchase total by rounding in a broker export.
 SHARE_TOLERANCE = 0.001
@@ -171,10 +176,16 @@ def account_type(raw: str) -> str | None:
 
 
 def employer_plan(raw_type: str, name: str) -> bool:
-    """A 401(k), 403(b), 457 or TSP, from its type or its name."""
+    """A 401(k), 403(b), 457 or TSP: from its type, or from its name when the type
+    doesn't say (traditional, roth).  An IRA type, or a name that also says IRA or
+    rollover, is an IRA, which can buy almost any fund."""
     t = str(raw_type or "").strip().lower()
-    return (t in EMPLOYER_TYPES or t.replace(" ", "_") in EMPLOYER_TYPES
-            or bool(_EMPLOYER_NAME.search(name or "")))
+    if t in EMPLOYER_TYPES or t.replace(" ", "_") in EMPLOYER_TYPES:
+        return True
+    if t in IRA_TYPES or t.replace(" ", "_") in IRA_TYPES:
+        return False
+    name = name or ""
+    return bool(_EMPLOYER_NAME.search(name)) and not _IRA_NAME.search(name)
 
 
 def parse(data: dict, *, today: _dt.date | None = None, source: str | None = None) -> Household:

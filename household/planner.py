@@ -434,10 +434,15 @@ class _LP:
 
     def var(self, lb: float = 0.0, ub: float = math.inf, cost: float = 0.0,
             integer: bool = False, either_zero_or_at_least: float | None = None) -> int:
-        """``either_zero_or_at_least``: the variable is 0, or between that and ``ub``."""
+        """``either_zero_or_at_least``: the variable is 0, or between that and ``ub``;
+        0 or ``ub`` itself when that is ``ub`` or more (a lot or holding worth less
+        than the smallest sale is sold whole or not at all)."""
         kind = 1 if integer else 0
-        if either_zero_or_at_least is not None and 0 < either_zero_or_at_least < ub:
-            lb, kind = either_zero_or_at_least, 2          # HiGHS semi-continuous
+        if either_zero_or_at_least is not None and 0 < either_zero_or_at_least:
+            if either_zero_or_at_least < ub:
+                lb, kind = either_zero_or_at_least, 2      # HiGHS semi-continuous
+            elif 0 < ub < math.inf:
+                lb, kind = ub, 2                           # 0 or ub
         self.lb.append(lb)
         self.ub.append(ub)
         self.cost.append(cost)

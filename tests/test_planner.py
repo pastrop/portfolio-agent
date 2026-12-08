@@ -299,9 +299,27 @@ def test_international_share_stays_near_today_unless_you_set_it(market):
     ("401k", "Work", True), ("traditional", "My 401(k)", True), ("traditional", "403b", True),
     ("traditional", "457 plan", True), ("traditional", "TSP", True),
     ("roth", "Roth 401k", True), ("traditional", "IRA", False), ("roth", "Roth IRA", False),
-    ("taxable", "Brokerage", False)])
+    ("taxable", "Brokerage", False),
+    # an IRA named after the plan it came from is still an IRA
+    ("traditional", "Rollover from old 401k", False),
+    ("traditional", "IRA (from my 403b)", False), ("rollover_ira", "Old 401k", False),
+    ("Roth IRA", "Roth 401(k) money", False), ("401k", "Rollover", True)])
 def test_employer_plan_from_type_or_name(type_, name, employer):
     assert schema.employer_plan(type_, name) is employer
+
+
+def test_a_lot_smaller_than_the_smallest_sale_is_sold_whole_or_not_at_all():
+    # 0 or at least the whole lot: a rule allowing 40% of it leaves it unsold
+    for cap, sold in ((.4, 0.0), (1.0, 1.0)):
+        lp = planner._LP()
+        v = lp.var(ub=1.0, cost=-1.0, either_zero_or_at_least=1.0)
+        lp.row({v: 1.0}, ub=cap)
+        assert lp.solve()[v] == pytest.approx(sold)
+    # between the smallest sale and the whole: as before
+    lp = planner._LP()
+    v = lp.var(ub=1.0, cost=-1.0, either_zero_or_at_least=.25)
+    lp.row({v: 1.0}, ub=.4)
+    assert lp.solve()[v] == pytest.approx(.4)
 
 
 def test_employer_plan_without_menu_buys_only_its_own_funds(market):

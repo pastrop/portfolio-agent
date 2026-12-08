@@ -547,7 +547,8 @@ and $1,081 of yearly tax. On the same fixed data the planner gets 40.2%,
   - an account with a menu buys only from it. A 401(k), 403(b), 457 or TSP
     without a menu buys only the funds it already holds, and the report asks
     for the menu: most of these plans can't buy any ETF. It is recognised by
-    its type or its name;
+    its type or its name; an IRA type, or a name that also says IRA or
+    rollover ("Rollover from old 401k"), is an IRA;
   - any other account buys, for each kind of holding (US stocks,
     developed-market stocks, emerging-market stocks, bonds, T-bills), the
     largest fund it holds in the same Morningstar category as the fund list's
