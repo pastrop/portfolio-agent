@@ -225,6 +225,8 @@ def markdown(res: dict[str, Any]) -> str:
             if v["needed_for"]:
                 needed = f"needed for {v['needed_for'].replace('the ', 'your ', 1)}"
                 worth = f"{worth}; {needed}" if worth else needed
+            elif v.get("unsolved"):
+                worth = "unknown: the solver couldn't finish the plan that keeps it"
             line = f"| {v['account']} | {sym} | {money(v['sold'])} | {tax} | {worth} |"
             if instead:
                 others = [] if v["needed_for"] else v.get("instead") or []

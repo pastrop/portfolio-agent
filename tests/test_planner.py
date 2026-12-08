@@ -458,6 +458,36 @@ def test_a_sale_the_loss_limit_needs(market):
     assert "| needed for your loss limit |" in plan_report.markdown(res)
 
 
+def test_a_sale_whose_plan_without_it_cant_be_solved(market):
+    # only the hard rules you set can make keeping a holding impossible; a solver that
+    # stops for another reason (its time limit, say) leaves the sale's worth unknown
+    hh = taxable([{"symbol": "VOO", "price": 600,
+                   "lots": [{"date": "2020-01-02", "shares": 250, "cost": 75_000}]},
+                  {"symbol": "VUSXX", "shares": 50_000}])
+    res = plan(hh, market)
+    _, assets, _ = planner._setup(hh, market, th.TODAY, th.CHAINS)
+    sol = {"after": {j: a.value for j, a in enumerate(assets)}}
+    trades = [{"action": "sell", "account": "Taxable", "symbol": "VOO",
+               "dollars": 150_000.0, "tax": 0.0}]
+
+    def row(infeasible=True, cap=None, budget=None):
+        def run(*args, **kw):
+            raise planner.PlanError("no plan", infeasible=infeasible)
+        hh.settings.company_cap = cap
+        (v,) = planner._sale_values(assets, trades, sol, run, .15, budget, hh.settings)
+        return v
+
+    assert row(cap=.1)["needed_for"] == "the company cap"
+    assert row(cap=.1, budget=5000)["needed_for"] == "the company cap and tax budget"
+    assert row(budget=5000)["needed_for"] == "the tax budget"
+    assert row()["needed_for"] == "a rule you set"
+    v = row(infeasible=False, cap=.1)
+    assert (v["needed_for"], v["worth"], v["unsolved"]) == (None, None, True)
+    text = plan_report.markdown({**res, "sale_values": [v]})
+    assert ("| Taxable | VOO | $150,000 | $0 | unknown: the solver couldn't finish the "
+            "plan that keeps it |") in text
+
+
 def test_why_cash_goes_into_stocks(market, example):
     # SPYM, and AGG: bonds rose in 2008, so with them the limit allows more stocks
     res = plan(taxable([{"symbol": "VUSXX", "shares": 200_000}]), market)
@@ -793,6 +823,7 @@ def test_plan_asks_for_the_limit_of_the_money_you_may_need_soon(market, tmp_path
     answers[:] = ["", ""]
     assert cli.main(args) == 0
     out = capsys.readouterr().out
+    assert out.count("Reading prices and fund data") == 1
     assert "Brokerage is the account whose money you may need soon (your taxable account)." \
         in out
     assert "<- the household's limit" in out
@@ -818,6 +849,13 @@ def test_plan_asks_for_the_limit_of_the_money_you_may_need_soon(market, tmp_path
     answers[:] = [""]
     assert cli.main(args + ["--near-limit", "10"]) == 0
     assert "<- the household's limit" not in capsys.readouterr().out
+
+    # --limit skips only the first question: prices are read before the second
+    answers[:] = ["10"]
+    assert cli.main(args + ["--limit", "15"]) == 0
+    out = capsys.readouterr().out
+    assert out.count("Reading prices and fund data") == 1
+    assert "Planning with a 15% loss limit, Brokerage 10% on its own" in out
     assert saved()["limit"] == .1
 
     # no answer: nothing planned

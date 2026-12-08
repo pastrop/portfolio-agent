@@ -16,9 +16,9 @@ would look like at several answers:
     keeps the file's ``settings.near_term_limit``, or else uses the household's
     limit; "none" gives them no limit of their own.
 
-``--limit`` and ``--near-limit`` skip the questions, and so does running it without
-a terminal (it then uses the file's settings and needs its limit).  A limit can be
-written 15, 15% or 0.15.
+``--limit`` skips the first question and ``--near-limit`` the second.  Running it
+without a terminal skips both (it then uses the file's settings and needs its
+limit).  A limit can be written 15, 15% or 0.15.
 
 Your own household file and every report go to git-ignored places: by default
 ``household/private/``, and ``household_check.{md,json}`` or
@@ -238,11 +238,13 @@ def _plan(args) -> int:
             print(f"  - {p}", file=sys.stderr)
         return 1
     market = YahooMarket(refresh=args.refresh)
+    reading = "Reading prices and fund data (cached in household/.cache) ..."
     try:
         if args.limit is not None:
             hh.settings.limit, hh.limit_given = args.limit, True
         elif _interactive():
-            print("Reading prices and fund data (cached in household/.cache) ...")
+            print(reading)
+            reading = None
             limit = _ask_limit(hh, market, args.tax_budget)
             if limit is None:
                 print("No loss limit given; nothing planned.", file=sys.stderr)
@@ -251,6 +253,8 @@ def _plan(args) -> int:
         if args.near_limit is not None:
             hh.settings.near_term_limit = args.near_limit
         elif _interactive() and hh.limit_given and near_term(hh) is not None:
+            if reading:     # --limit skipped the first question, not this one
+                print(reading)
             near = _ask_near_limit(hh, market, args.tax_budget)
             if near is NO_ANSWER:
                 print("No limit given for the accounts you may need soon; nothing planned.",

@@ -112,7 +112,12 @@ EVERY_PER_YEAR = {"month": 12, "year": 1, "quarter": 4, "week": 52, "paycheck": 
 
 
 class PlanError(RuntimeError):
-    pass
+    """No plan.  ``infeasible`` is True when the solver proved that the hard rules
+    can't all be met, rather than stopping for another reason (its time limit, say)."""
+
+    def __init__(self, message: str, infeasible: bool = False):
+        super().__init__(message)
+        self.infeasible = infeasible
 
 
 def core_funds() -> dict[str, str]:
@@ -454,7 +459,8 @@ class _LP:
                    constraints=LinearConstraint(A, np.array(self.row_lb), np.array(self.row_ub)),
                    options={"disp": False, "time_limit": 60.0, "mip_rel_gap": 1e-7})
         if res.x is None:
-            raise PlanError(f"the solver found no plan ({res.message})")
+            raise PlanError(f"the solver found no plan ({res.message})",
+                            infeasible=res.status == 2)
         return res.x
 
 
@@ -1373,10 +1379,13 @@ def _sale_values(assets: list[Asset], trades: list[dict], sol: dict[str, Any], r
     """For each holding the plan sells: the plan solved again with the holding kept.
     Its worth is the expected gain it adds over the 10 years less the tax it costs
     now; or, where keeping it breaks a rule, the rule that needs the sale (the loss
-    limit, the near-term accounts' own limit, the company cap, or the international
-    share). "instead" lists the holdings the plan that keeps it sells and this plan
-    doesn't: each costs MIN_SALE_VALUE in the goal too, so a sale that saves them is
-    made even if it is worth less than MIN_SALE_VALUE."""
+    limit, the near-term accounts' own limit, the international share, or the hard
+    rules you set: the company cap and the tax budget).  "unsolved" marks a sale
+    where the solver couldn't finish the plan that keeps the holding (its time
+    limit, say), so its worth is unknown.  "instead" lists the holdings the plan
+    that keeps it sells and this plan doesn't: each costs MIN_SALE_VALUE in the
+    goal too, so a sale that saves them is made even if it is worth less than
+    MIN_SALE_VALUE."""
     base_gain = summary_numbers(assets, sol["after"], s)["expected_gain"]
     base_sold = _sold(assets, sol["after"])
     out = []
@@ -1388,11 +1397,14 @@ def _sale_values(assets: list[Asset], trades: list[dict], sol: dict[str, Any], r
         row = {"account": acc, "symbol": sym, "taxable": a.account.taxable,
                "sold": sum(t["dollars"] for t in ts),
                "tax": sum(t["tax"] or 0.0 for t in ts), "worth": None, "needed_for": None,
-               "instead": []}
+               "unsolved": False, "instead": []}
         try:
             alt = run(limit, budget, hold={(acc, sym): a.value})
-        except PlanError:
-            row["needed_for"] = "the company cap"
+        except PlanError as exc:
+            if exc.infeasible:
+                row["needed_for"] = _hard_rules(s, budget)
+            else:
+                row["unsolved"] = True
             out.append(row)
             continue
         row["instead"] = [{"account": assets[j].account.name, "symbol": assets[j].symbol,
@@ -1410,6 +1422,17 @@ def _sale_values(assets: list[Asset], trades: list[dict], sol: dict[str, Any], r
                 row["needed_for"] = "the international share"
         out.append(row)
     return out
+
+
+def _hard_rules(s, budget: float | None) -> str:
+    """What makes keeping a holding impossible.  The loss limits and the
+    international share give way at a cost, so only the hard rules you set can:
+    the company cap and the tax budget (a sale the cap forces elsewhere can cost
+    more tax than the budget allows).  Without either, a rule you set, such as a
+    "keep" amount."""
+    rules = [name for name, on in (("company cap", s.company_cap is not None),
+                                   ("tax budget", budget is not None)) if on]
+    return "the " + " and ".join(rules) if rules else "a rule you set"
 
 
 def _checked(res: dict[str, Any]) -> dict[str, Any]:
