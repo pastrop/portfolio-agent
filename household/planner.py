@@ -58,9 +58,9 @@ and the accounts you may need soon on their own: with the same yearly losses,
 and with what-if's daily data.  If a check breaks its limit, the planner aims
 that limit lower by what was missed (0.1 point for rounding; for the daily
 data, how far it went past the limit plus 0.1 point) and solves again, up to 4
-times.  If aiming a limit lower can't be met (a holding you keep, say), that
-limit is held at the last aim that could be met, and the other is still aimed
-lower.
+times, never aiming below 0.1%.  If aiming a limit lower can't be met (a holding
+you keep, say), that limit is held at the last aim that could be met, and the
+other is still aimed lower.
 """
 from __future__ import annotations
 
@@ -89,6 +89,7 @@ SCALE = 1000.0              # the solver works in thousands of dollars
 ROUNDING_STEP = 0.001       # limit tightening when rounding breaks it; also the margin
                             # added when what-if's daily data breaks it by some amount
 MAX_RETRIES = 4
+AIM_FLOOR = 0.001           # the lowest a limit is aimed when a check fails: 0.1%
 MIN_TRADE = 1000.0          # smallest trade: $1,000, or 1% of the account if that's less
 MIN_TRADE_SHARE = 0.01
 CONTRIBUTION_MIN_SHARE = 0.05   # a fund getting less of a contribution than this is merged
@@ -1189,6 +1190,11 @@ def make_plan(hh: Household, market, *, today: _dt.date | None = None,
             return max(ROUNDING_STEP, -worst - limit + ROUNDING_STEP)
         return ROUNDING_STEP
 
+    def lower(aim: float, worst: float | None, daily_ok: bool, limit: float) -> float:
+        """The next aim: lower by step(), but not below AIM_FLOOR, so a large miss
+        still gets one more try at the floor; an aim already there stays."""
+        return min(aim, max(AIM_FLOOR, aim - step(worst, daily_ok, limit)))
+
     limit_used, near_used, tries = target, near_target, []
     kept, held = None, []
     while True:
@@ -1218,14 +1224,15 @@ def make_plan(hh: Household, market, *, today: _dt.date | None = None,
             break
         moved = False
         if not (st["yearly_ok"] and st["daily_ok"]) and "household" not in held:
-            limit_used -= step(st["lf"].get("worst_gross_annual_loss"), st["daily_ok"], target)
-            moved = True
+            new = lower(limit_used, st["lf"].get("worst_gross_annual_loss"), st["daily_ok"],
+                        target)
+            moved, limit_used = moved or new < limit_used, new
         if near_on and not (st["near_yearly_ok"] and st["near_daily_ok"]) \
                 and "near" not in held:
-            near_used -= step(st["n_lf"].get("worst_gross_annual_loss"), st["near_daily_ok"],
-                              near_target)
-            moved = True
-        if not moved or limit_used <= 0 or (near_on and near_used <= 0):
+            new = lower(near_used, st["n_lf"].get("worst_gross_annual_loss"),
+                        st["near_daily_ok"], near_target)
+            moved, near_used = moved or new < near_used, new
+        if not moved:
             break
     limit_used, near_used = st["limits"]
     sol, trades, cash_left = st["sol"], st["trades"], st["cash_left"]

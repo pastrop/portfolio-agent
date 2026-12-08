@@ -220,10 +220,14 @@ def parse(data: dict, *, today: _dt.date | None = None, source: str | None = Non
         else:
             x = _number(v, f"settings.{k}", problems)
             if x is not None:
-                top = 1.0 if k in ("international_share", "near_term_limit") else 1.0 - 1e-12
+                # 1 is a whole share for international_share, but for a limit it
+                # looks like 1%, and near_term_limit 1 would mean no limit at all
+                top = 1.0 if k == "international_share" else 1.0 - 1e-12
                 if x > top:
                     problems.append(f"settings.{k}: {x:g} looks like a percent; "
-                                    f"write 15% as 0.15")
+                                    f"write 15% as 0.15"
+                                    + (', or "none" for no limit of their own'
+                                       if k == "near_term_limit" else ""))
                 s_kwargs[k] = x
     settings = Settings(**s_kwargs)
 

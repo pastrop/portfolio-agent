@@ -688,6 +688,9 @@ def test_which_accounts_and_limit(market):
     ({"near_term_accounts": ["Brokrage"]},
      "settings.near_term_accounts: no account named 'Brokrage'"),
     ({"near_term_limit": 10}, "settings.near_term_limit: 10 looks like a percent"),
+    # 1 would otherwise mean no limit at all, not 1%
+    ({"near_term_limit": 1}, 'settings.near_term_limit: 1 looks like a percent; write 15% '
+                             'as 0.15, or "none" for no limit of their own'),
     ({"near_term_limit": "ten"}, "settings.near_term_limit: 'ten' is not a number")])
 def test_near_term_settings_are_checked(settings, problem):
     with pytest.raises(schema.InputError) as e:
@@ -789,6 +792,30 @@ def test_a_limit_that_cant_be_aimed_lower_is_held(market, monkeypatch):
     assert ("Aiming the limit for Brokerage lower couldn't be met with these rules (a "
             "holding you keep, for example), so the plan meets it by calendar years only") \
         in text
+
+
+def test_a_large_miss_is_tried_once_more_at_the_floor(market, monkeypatch):
+    # what-if's daily data, made up here: the taxable account loses 5% whatever it
+    # holds, against its own 2% limit.  Aiming 3.1 points lower would go below zero;
+    # the planner tries 0.1% instead, and stops there because it can't go lower
+    real_near = planner._near_check
+
+    def near_check(*args, **kw):
+        res = real_near(*args, **kw)
+        res["whatif"] = daily(-.05, .02)
+        return res
+    monkeypatch.setattr(planner, "_near_check", near_check)
+    res = plan(soon_and_later({"near_term_limit": .02}), market)
+    # (a rounding miss on the household's side may add a try; the aim stays put)
+    near = [t["near_limit_used"] for t in res["tries"]]
+    assert near[0] == .02 and len(near) >= 2
+    assert near[1:] == [pytest.approx(.001)] * (len(near) - 1)
+    assert res["near"]["limit_used"] == pytest.approx(.001)
+    assert worst(res["near"]["after"]) >= -.001 - 1e-6
+
+
+def test_whole_years_are_not_read_as_a_percent():
+    assert soon_and_later({"horizon_years": 10}).settings.horizon_years == 10
 
 
 @pytest.mark.parametrize("text, value", [
