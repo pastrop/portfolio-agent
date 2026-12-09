@@ -1,7 +1,8 @@
 # Household planner: plan (needs your approval)
 
-Status: H1 (the check) is built on branch `claude/household-check`; see
-`household/README.md`. H2–H4 are not started and each needs your go-ahead.
+Status: H1 (the check) is merged into main. H2 (the planner) is built on
+branch `claude/household-planner`; see `household/README.md`. H3–H4 are not
+started and each needs your go-ahead.
 
 ## Bottom line
 
@@ -388,6 +389,9 @@ after trading, and how much of each taxable purchase to sell.
 - holdings you mark "keep" stay, such as $50k of VUSXX as a cash reserve;
 - the household's loss in each of 2008, 2020 and 2022, on your money, stays
   within the limit;
+- so does the loss of the accounts whose money you may need soon (by default
+  every taxable account), on their own money, within a limit of their own
+  (added after the third run, see section 6);
 - optionally, no company above a cap you set, counting overlap;
 - no purchase that would cancel a loss under the wash-sale rule (4.7);
 - it never buys individual stocks. It may sell them to meet the limit or a
@@ -531,6 +535,55 @@ Each phase ends with tests passing and a short README section with results.
   - the limit is still met after rounding;
   - the tax-limit mode works;
   - the example plan is reproduced: 40.7% stocks, −14.9% / −14.9%, $1,081 a year.
+- **Result:** on the same fixed data the planner gets 40.2% stocks,
+  −15.0% / −13.4% and $1,081 a year. The Roth holds T-bills instead of IUSB,
+  because the fund list puts IUSB in BND's near-copy group. The 401(k) buys
+  VBTLX at once, and the report asks you to check it, because share classes
+  are H3. `household/README.md` has the details and a live-data run.
+- **Changed after the first run on a real household** (2026-12-06), which put
+  all new stock money into one international fund:
+  - an S&P 500 fund is offered in any account that can buy ETFs, unless the
+    account holds a fund in the same category; an option-income fund such as
+    JEPI no longer blocks it;
+  - US and international stocks keep a split you set (`international_share`,
+    30% ± 5 points), because every stock fund is assumed to return the same;
+  - a 401(k), 403(b), 457 or TSP without a menu buys only the funds it holds;
+  - the loss limit has no default for `plan`; the report shows the plan at
+    5%, 10%, 15% and 20%;
+  - sale reasons give the planner's actual reason, wash-sale flags cover only
+    funds in the same category, and the smallest purchase is $1,000.
+- **Changed after the second run** (2026-12-06), which sold holdings for
+  small modelled gains and still bought about 30% international:
+  - a sale has to be worth at least $1,000 over 10 years after its tax,
+    moving cash included; the loss limit and the company cap come first;
+  - international stocks stay near today's share unless you set
+    `international_share`; the 30% default is gone;
+  - the report shows what each sale is worth in dollars, and why cash goes
+    into stocks: 7% assumed for stocks against what the cash fund pays, with
+    the loss limit setting how much;
+  - `plan` shows the plan at several loss limits and asks for yours before it
+    plans; `--limit` skips the question.
+- **Changed after the third run** (2026-12-07), which put all the cash in the
+  taxable accounts into one S&P 500 fund and left the 401(k) mostly cash. With
+  one household-wide limit, the 401(k)'s cash met the limit while the taxable
+  accounts, the money that may be needed in the next few years, went all
+  stocks because stocks cost the least tax there:
+  - the accounts whose money you may need soon (every taxable account unless
+    the file lists them) get a loss limit of their own, judged on their own
+    money: the household's unless you set another, or "none". `plan` shows
+    the plan at several limits for them and asks; `--near-limit` skips the
+    question;
+  - they are checked on their own after rounding, with what-if's daily data
+    too, and the planner aims lower when a check fails. If aiming lower can't
+    be met (a holding you keep, for example), their limit is held at the last
+    aim that could be met, and the household's is still aimed lower;
+  - the report shows each group's losses before and after, the plan at other
+    limits for the group, and the group's worst year at each household limit;
+  - what each sale is worth now names the holding a sale spares, when keeping
+    it would mean selling another one instead;
+  - this is a goal you set for a group of accounts, not another rule: every
+    stock fund is still assumed to return 7%. Replacing that with each fund's
+    history is being tried separately before it goes into the planner.
 
 **H3. Wash sales and realising losses.** About 300 lines plus tests.
 - **Builds:**

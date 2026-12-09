@@ -14,7 +14,8 @@ TYPE_LABEL = {"taxable": "taxable", "traditional": "traditional, tax due on with
 def money(x: float | None) -> str:
     if x is None:
         return "—"
-    return f"-${-x:,.0f}" if x < 0 else f"${x:,.0f}"
+    r = round(x)                    # whole dollars; a tiny negative is $0, not -$0
+    return f"-${-r:,}" if r < 0 else f"${r:,}"
 
 
 def pct(x: float | None, signed: bool = False, digits: int = 1) -> str:
@@ -41,7 +42,10 @@ def markdown(res: dict[str, Any]) -> str:
     push("# Household check")
     push("")
     push(f"{res.get('source') or 'household file'} · {res['as_of']} · loss limit "
-         f"{pct(limit, digits=0)} in a calendar year, judged on your money. No trades are "
+         f"{pct(limit, digits=0)}"
+         + ("" if res.get("limit_given", True) else " (the default: set settings.limit to "
+            "your own)")
+         + f" in a calendar year, judged on your money. No trades are "
          f"proposed; this is measurement only. Not tax advice.")
     push("")
 
@@ -280,6 +284,10 @@ def markdown(res: dict[str, Any]) -> str:
     push("- **Capital-gain payouts:** index mutual funds 0.3% of the stock part a year, "
          "active stock mutual funds 3%, ETFs 0%.")
     push("- **Yields:** Yahoo's, unless the table says ballpark or your file.")
+    if s.get("unrealised_gains_tax"):
+        push("- **Your money is after the tax on selling every taxable purchase:** gains and "
+             "losses net across the household, and a net loss counts only for the $3,000 a "
+             "year that can reduce other income.")
     if res["stand_ins"]:
         push("- **Stand-ins:**")
         for x in res["stand_ins"]:
@@ -291,12 +299,13 @@ def markdown(res: dict[str, Any]) -> str:
     return "\n".join(L)
 
 
-def write(res: dict[str, Any], out_dir: str, stem: str = "household_check") -> tuple[str, str]:
+def write(res: dict[str, Any], out_dir: str, stem: str = "household_check",
+          text: str | None = None) -> tuple[str, str]:
     os.makedirs(out_dir, exist_ok=True)
     md_path = os.path.join(out_dir, f"{stem}.md")
     json_path = os.path.join(out_dir, f"{stem}.json")
     with open(md_path, "w") as f:
-        f.write(markdown(res))
+        f.write(markdown(res) if text is None else text)
     with open(json_path, "w") as f:
         json.dump(res, f, indent=1, default=str)
     return md_path, json_path

@@ -94,11 +94,12 @@ def _blend_return(px: pd.DataFrame, tickers: dict[str, float], year: int) -> flo
 # --------------------------------------------------------------------------
 # the check
 # --------------------------------------------------------------------------
-def run_check(hh: Household, market, *, today: _dt.date | None = None,
-              with_whatif: bool = True, chains: dict | None = None) -> dict[str, Any]:
-    today = today or _dt.date.today()
+def build_positions(hh: Household, market, *, today: _dt.date, chains: dict | None = None,
+                    warnings: list[str] | None = None) -> list[Position]:
+    """Every holding in every account, recognised, valued, and with its return
+    (or a stand-in's) in each stress year."""
     s = hh.settings
-    warnings: list[str] = list(hh.warnings)
+    warnings = [] if warnings is None else warnings
     recs: dict[tuple, C.Recognition] = {}
     positions: list[Position] = []
     for acct in hh.accounts:
@@ -107,12 +108,20 @@ def run_check(hh: Household, market, *, today: _dt.date | None = None,
             if key not in recs:
                 recs[key] = C.recognise(h, market, international_qualified=s.international_qualified)
             positions.append(Position(account=acct, holding=h, rec=recs[key]))
-
     own = sorted({p.symbol for p in positions
                   if p.rec.meta_symbol == p.symbol and p.rec.kind != "money_market"})
     px = market.prices(own)
     _values(positions, px, s, today, warnings)
     _history(positions, market, px, chains, warnings)
+    return positions
+
+
+def run_check(hh: Household, market, *, today: _dt.date | None = None,
+              with_whatif: bool = True, chains: dict | None = None) -> dict[str, Any]:
+    today = today or _dt.date.today()
+    s = hh.settings
+    warnings: list[str] = list(hh.warnings)
+    positions = build_positions(hh, market, today=today, chains=chains, warnings=warnings)
 
     total_broker = sum(p.value for p in positions)
     total_your = sum(p.your_value for p in positions)
@@ -123,6 +132,7 @@ def run_check(hh: Household, market, *, today: _dt.date | None = None,
         "as_of": today.isoformat(),
         "source": os.path.basename(hh.source) if hh.source else None,
         "settings": asdict(s),
+        "limit_given": hh.limit_given,
         "rates": T.rates(s),
         "totals": _totals(hh, positions, total_broker, total_your),
         "positions": [_position_row(p) for p in positions],
@@ -174,10 +184,23 @@ def _values(positions: list[Position], px: pd.DataFrame, s, today, warnings) -> 
                 g = T.lot_gain(lot, p.price, today, s)
                 p.lots.append({"date": lot.date.isoformat(), "shares": lot.shares,
                                "cost": lot.cost, "value": lot.shares * p.price, **g})
-            if s.unrealised_gains_tax:
-                p.your_value -= sum(l["tax"] for l in p.lots)
     if problems:
         raise InputError(problems)
+    if s.unrealised_gains_tax:
+        _deduct_gains_tax(positions, s)
+
+
+def _deduct_gains_tax(positions: list[Position], s) -> None:
+    """Take the tax on selling every taxable purchase off "your money".  Gains and
+    losses net across the household.  Losses beyond the gains count only up to
+    the $3,000 a year that can reduce other income, so each loss's tax saving is
+    scaled down by the same fraction to fit."""
+    taxes = [l["tax"] for p in positions for l in p.lots]
+    gains = sum(t for t in taxes if t > 0)
+    losses = sum(t for t in taxes if t < 0)
+    scale = (T.net_sale_tax(taxes, s) - gains) / losses if losses < 0 else 1.0
+    for p in positions:
+        p.your_value -= sum(t if t > 0 else t * scale for t in (l["tax"] for l in p.lots))
 
 
 def _history(positions, market, px, chains, warnings) -> None:

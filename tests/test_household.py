@@ -92,12 +92,14 @@ META = {
 CHAINS = {"VOO": ("SPY", "IVV", "VOO"), "BND": ("AGG", "BND"), "QQQ": ("QQQ",)}
 
 
-def make_prices() -> pd.DataFrame:
-    """Year-end closes that reproduce RETURNS, plus a last close on 2026-12-04."""
-    tickers = sorted({t for y in RETURNS.values() for t in y} | set(FIRST))
+def make_prices(first: dict[str, str] | None = None) -> pd.DataFrame:
+    """Year-end closes that reproduce RETURNS, plus a last close on 2026-12-04.
+    ``first``: each ticker's first trading day, if later than 2007."""
+    first = FIRST if first is None else first
+    tickers = sorted({t for y in RETURNS.values() for t in y} | set(first))
     rows: dict[pd.Timestamp, dict[str, float]] = {}
     for t in tickers:
-        start = pd.Timestamp(FIRST.get(t, "2007-01-01"))
+        start = pd.Timestamp(first.get(t, "2007-01-01"))
         pts = {pd.Timestamp("2007-12-31"): 100.0}
         for y in (2008, 2020, 2022):
             r = RETURNS[y].get(t)
@@ -411,6 +413,23 @@ def test_option_income_fund_is_taxed_as_ordinary_income(market):
     assert tax.yearly_tax(r, 10_000, schema.Settings())["total"] == pytest.approx(232)
 
 
+def test_unrealised_gains_tax_nets_losses_and_caps_them(market):
+    voo = {"symbol": "VOO", "price": 600,
+           "lots": [{"date": "2016-03-01", "shares": 100, "cost": 40_000}]}     # $20k gain
+    bnd = {"symbol": "BND", "price": 80,
+           "lots": [{"date": "2021-08-02", "shares": 625, "cost": 56_000}]}     # $6k loss
+
+    def your_money(holdings):
+        hh = schema.parse({"settings": {"unrealised_gains_tax": True}, "accounts": [
+            {"name": "B", "type": "taxable", "holdings": holdings}]}, today=TODAY)
+        res = check.run_check(hh, market, today=TODAY, with_whatif=False, chains=CHAINS)
+        return res["totals"]["your_money"]
+    # the loss offsets the gain: 20% of ($20,000 - $6,000)
+    assert your_money([voo, bnd]) == pytest.approx(110_000 - 0.20 * 14_000)
+    # a loss alone saves tax on at most $3,000 of income: 29% of $3,000, not 20% of $6,000
+    assert your_money([bnd]) == pytest.approx(50_000 + 870)
+
+
 def test_yearly_tax_includes_capital_gain_payouts(market):
     r = classify.recognise(holding("FCNTX", shares=1), market)
     t = tax.yearly_tax(r, 100_000, schema.Settings())
@@ -597,6 +616,24 @@ def test_import_cost_per_share_flag(tmp_path):
     assert importer.read_lots(str(csv_path))[0]["VTI"][0]["cost"] == 15000
     assert importer.read_lots(str(csv_path), cost_per_share=True)[0]["VTI"][0]["cost"] \
         == pytest.approx(14800)
+
+
+def test_import_skips_columns_that_hold_something_else(tmp_path):
+    header = ["Security Type", "Symbol/CUSIP", "Date Acquired", "Quantity", "Cost Basis Method",
+              "Cost Basis Per Share", "Cost Basis Amount"]
+    assert importer._find(header) == {"symbol": 1, "date": 2, "shares": 3, "cost": 6,
+                                      "cost_per_share": 5}
+    csv_path = tmp_path / "lots.csv"
+    csv_path.write_text(",".join(header) + "\nETF,VTI,2019-03-01,100,FIFO,148.00,\"14,800.00\"\n")
+    lots, notes = importer.read_lots(str(csv_path))
+    assert lots == {"VTI": [{"date": "2019-03-01", "shares": 100, "cost": 14800}]} and notes == []
+    # a column picked by the start of its name must also hold the right kind of values
+    csv_path.write_text("Symbol,Date Acquired,Quantity,Cost Basis Note,Cost Basis Amt\n"
+                        "VTI,2019-03-01,100,see statement,14800\n")
+    assert importer.read_lots(str(csv_path))[0]["VTI"][0]["cost"] == 14800
+    csv_path.write_text("Symbol,Acquired By,Quantity,Cost Basis\nVTI,broker,100,14800\n")
+    with pytest.raises(schema.InputError, match="date column"):
+        importer.read_lots(str(csv_path))
 
 
 def test_import_notes_say_why_rows_are_skipped(tmp_path):

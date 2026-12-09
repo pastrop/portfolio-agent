@@ -13,6 +13,7 @@ from __future__ import annotations
 import datetime as _dt
 import json
 import os
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -26,9 +27,20 @@ TYPE_ALIASES = {
     "roth_ira": "roth", "roth_401k": "roth", "roth 401(k)": "roth", "roth_401(k)": "roth",
 }
 TAX_FREE_TYPES = ("traditional", "roth", "hsa")       # no tax on trades or income inside
+# Employer plans offer a fixed list of funds; an IRA can buy almost any fund.
+EMPLOYER_TYPES = {"401k", "401(k)", "403b", "403(b)", "457", "tsp", "roth_401k",
+                  "roth 401(k)", "roth_401(k)"}
+_EMPLOYER_NAME = re.compile(r"\b(401|403)\s*\(?[kb]\)?|\b457\b|\btsp\b|thrift savings", re.I)
+# A type or a name that says IRA or rollover ("Rollover from old 401k") is an IRA,
+# even when the name mentions an employer plan.
+IRA_TYPES = {"ira", "rollover", "rollover_ira", "traditional_ira", "roth_ira", "sep",
+             "sep_ira", "simple_ira"}
+_IRA_NAME = re.compile(r"\bira\b|\brollover\b", re.I)
 CASH_SYMBOLS = frozenset({"CASH", "$CASH", "USD"})
 # Share counts may differ from the purchase total by rounding in a broker export.
 SHARE_TOLERANCE = 0.001
+# settings.near_term_limit written "none": the accounts have no loss limit of their own
+NO_LIMIT = 1.0
 
 DEFAULT_EXPECTED_RETURNS = {"stocks": 0.07, "bonds": 0.045, "cash": 0.04,
                             "real_estate": 0.06, "commodities": 0.04, "other": 0.05}
@@ -44,7 +56,7 @@ class InputError(ValueError):
 
 @dataclass
 class Settings:
-    limit: float = 0.10                 # loss limit for one calendar year
+    limit: float = 0.10                 # loss limit for one calendar year; `plan` needs it set
     federal_income: float = 0.24        # interest, short-term gains, non-qualified dividends
     federal_gains: float = 0.15         # long-term gains, qualified dividends
     state: float = 0.05                 # all income except US Treasury interest
@@ -55,8 +67,16 @@ class Settings:
     expected_returns: dict[str, float] = field(
         default_factory=lambda: dict(DEFAULT_EXPECTED_RETURNS))
     company_warning: float = 0.10       # warn when one company is over this share of your money
+    company_cap: float | None = None    # planner: no company above this share of your money
     unrealised_gains_tax: bool = False  # deduct tax on taxable gains from "your money"
     international_qualified: float = 0.70  # share of foreign dividends that are qualified
+    international_share: float | None = None  # planner: part of your stocks kept in
+                                              # international stocks (+-5 points); None: today's
+    near_term_accounts: list[str] | None = None  # planner: accounts whose money you may need
+                                                 # soon; None: every taxable account; []: none
+    near_term_limit: float | None = None    # planner: the most those accounts may lose together
+                                            # in a calendar year; None: the same as limit;
+                                            # NO_LIMIT ("none" in the file): no limit of their own
 
     def __post_init__(self):
         if self.withdrawal_tax is None:
@@ -92,6 +112,7 @@ class Account:
     contributions: list[dict[str, Any]] = field(default_factory=list)
     reinvest_dividends: list[str] = field(default_factory=list)
     recent_buys: list[dict[str, Any]] = field(default_factory=list)
+    employer_plan: bool = False         # a 401(k), 403(b), 457 or TSP: buys only from a menu
 
     @property
     def taxable(self) -> bool:
@@ -105,6 +126,7 @@ class Household:
     keep: list[dict[str, Any]] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)   # found while reading the file
     source: str | None = None
+    limit_given: bool = False           # the file (or --limit) set the loss limit
 
 
 # --------------------------------------------------------------------------
@@ -153,6 +175,19 @@ def account_type(raw: str) -> str | None:
     return t if t in ACCOUNT_TYPES else None
 
 
+def employer_plan(raw_type: str, name: str) -> bool:
+    """A 401(k), 403(b), 457 or TSP: from its type, or from its name when the type
+    doesn't say (traditional, roth).  An IRA type, or a name that also says IRA or
+    rollover, is an IRA, which can buy almost any fund."""
+    t = str(raw_type or "").strip().lower()
+    if t in EMPLOYER_TYPES or t.replace(" ", "_") in EMPLOYER_TYPES:
+        return True
+    if t in IRA_TYPES or t.replace(" ", "_") in IRA_TYPES:
+        return False
+    name = name or ""
+    return bool(_EMPLOYER_NAME.search(name)) and not _IRA_NAME.search(name)
+
+
 def parse(data: dict, *, today: _dt.date | None = None, source: str | None = None) -> Household:
     """Build a Household from the parsed JSON; raise InputError listing every problem."""
     today = today or _dt.date.today()
@@ -166,8 +201,22 @@ def parse(data: dict, *, today: _dt.date | None = None, source: str | None = Non
     s_kwargs: dict[str, Any] = {}
     for k in _SETTING_KEYS & set(raw_s):
         v = raw_s[k]
+        if v is None:
+            # null: the default, except that the company cap can be switched off
+            # (international_share's default is null: keep today's share)
+            if k in ("international_share", "company_cap"):
+                s_kwargs[k] = None
+            continue
         if k in ("surtax", "unrealised_gains_tax"):
             s_kwargs[k] = bool(v)
+        elif k == "near_term_accounts":
+            if isinstance(v, list):
+                s_kwargs[k] = [str(x).strip() for x in v]
+            else:
+                problems.append("settings.near_term_accounts: give a list of account names, "
+                                "such as [\"Brokerage\"], or [] for none")
+        elif k == "near_term_limit" and str(v).strip().lower() == "none":
+            s_kwargs[k] = NO_LIMIT
         elif k == "expected_returns":
             er = dict(DEFAULT_EXPECTED_RETURNS)
             for kk, vv in _clean(v or {}).items():
@@ -182,9 +231,14 @@ def parse(data: dict, *, today: _dt.date | None = None, source: str | None = Non
         else:
             x = _number(v, f"settings.{k}", problems)
             if x is not None:
-                if x >= 1 and k != "horizon_years":
+                # 1 is a whole share for international_share, but for a limit it
+                # looks like 1%, and near_term_limit 1 would mean no limit at all
+                top = 1.0 if k == "international_share" else 1.0 - 1e-12
+                if x > top:
                     problems.append(f"settings.{k}: {x:g} looks like a percent; "
-                                    f"write 15% as 0.15")
+                                    f"write 15% as 0.15"
+                                    + (', or "none" for no limit of their own'
+                                       if k == "near_term_limit" else ""))
                 s_kwargs[k] = x
     settings = Settings(**s_kwargs)
 
@@ -208,7 +262,7 @@ def parse(data: dict, *, today: _dt.date | None = None, source: str | None = Non
                             f"{', '.join(ACCOUNT_TYPES)}")
             atype = "taxable"
         acct = Account(
-            name=name, type=atype,
+            name=name, type=atype, employer_plan=employer_plan(ra.get("type"), name),
             menu=[str(x).strip().upper() for x in ra.get("menu") or []],
             reinvest_dividends=[str(x).strip().upper() for x in ra.get("reinvest_dividends") or []],
         )
@@ -245,6 +299,10 @@ def parse(data: dict, *, today: _dt.date | None = None, source: str | None = Non
                 acct.recent_buys.append({"symbol": sym, "date": d, "shares": sh})
         accounts.append(acct)
 
+    for n in settings.near_term_accounts or []:
+        if n not in names:
+            problems.append(f"settings.near_term_accounts: no account named '{n}'")
+
     keep: list[dict[str, Any]] = []
     for rk in data.get("keep") or []:
         rk = _clean(rk or {})
@@ -261,7 +319,7 @@ def parse(data: dict, *, today: _dt.date | None = None, source: str | None = Non
     if problems:
         raise InputError(problems)
     return Household(settings=settings, accounts=accounts, keep=keep,
-                     warnings=warnings, source=source)
+                     warnings=warnings, source=source, limit_given="limit" in s_kwargs)
 
 
 def _holding(rh: dict, where: str, acct: Account, problems: list[str],
@@ -342,13 +400,25 @@ TEMPLATE: dict[str, Any] = {
         "Import purchases from a broker CSV: uv run python -m household import lots.csv --account Brokerage",
         "A fund with no public ticker: give its value (or shares and price) and a similar public fund as proxy.",
         "Uninvested cash: symbol CASH with a value.",
+        "settings.limit: the most your money may lose in one calendar year, such as 2008 or "
+        "2022 (0.10 is 10%). You choose it: `plan` shows what each limit means and asks for "
+        "yours (Enter keeps this one), and `check` uses 10% until you set it.",
+        "settings.international_share: the part of your stocks the planner keeps in "
+        "international stocks, give or take 5 points; null keeps today's share.",
+        "settings.near_term_limit: the most the accounts whose money you may need soon may "
+        "lose together in a calendar year (null: the same as limit; \"none\": no limit of "
+        "their own). `plan` shows what each choice means and asks. Those accounts are "
+        "settings.near_term_accounts (null: every taxable account; []: none).",
+        "A 401(k), 403(b) or 457 with no menu only buys funds it already holds: list its "
+        "funds under menu.",
     ],
     "settings": {
-        "limit": 0.15,
+        "limit": None,
         "federal_income": 0.24, "federal_gains": 0.15, "state": 0.05, "surtax": False,
         "withdrawal_tax": 0.29, "inflation": 0.025,
         "expected_returns": dict(DEFAULT_EXPECTED_RETURNS),
-        "company_warning": 0.10,
+        "company_warning": 0.10, "international_share": None,
+        "near_term_accounts": None, "near_term_limit": None,
     },
     "accounts": [
         {"name": "Brokerage", "type": "taxable",

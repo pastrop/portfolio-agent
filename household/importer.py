@@ -2,7 +2,10 @@
 
 Brokers name their columns differently, so each needed column is found by a
 list of common names: symbol, date acquired, shares and total cost (or cost per
-share).  With ``cost_per_share`` the cost column is read as the price per share
+share).  A column whose name only starts with a common name ("Qty #") is used
+when the rest of its name doesn't say it holds something else ("Cost Basis
+Method", "Security Type") and its values fit (numbers, dates or tickers).
+With ``cost_per_share`` the cost column is read as the price per share
 (a separate per-share column is used if there is one).  Lines before the header
 row and total lines are skipped.  Dollar signs and commas are stripped; a number
 in parentheses is negative, and a row with a negative cost is skipped.  Each
@@ -39,26 +42,67 @@ COLUMNS = {
                        "price paid", "cost/share", "average cost"),
 }
 _TOTAL = re.compile(r"(?i)^(total|account total|grand total|subtotal)\b")
+# A column whose name only starts with a known name is skipped when the rest of
+# its name shows it holds something else: "Cost Basis Method" is not the cost,
+# "Cost Basis Per Share" is not the total, "Security Type" is not the symbol.
+_NOT_THIS = {
+    "symbol": {"type", "description", "name", "id"},
+    "date": {"type", "method"},
+    "shares": {"type", "%"},
+    "cost": {"per", "share", "unit", "method", "type", "date", "%", "gain", "loss"},
+    "cost_per_share": {"method", "type", "date", "total", "%"},
+}
+_PER_SHARE = re.compile(r"\b(cost|price|basis)\b.*(per share|/ ?share|per unit)")
+_TICKER = re.compile(r"^[A-Z][A-Z0-9]{0,5}([.\-/][A-Z]{1,2})?$")
+SAMPLE_ROWS = 20
 
 
 def _norm(h: str) -> str:
     return re.sub(r"\s+", " ", str(h or "").strip().lower())
 
 
-def _find(header: list[str]) -> dict[str, int]:
-    """Column index for each field; exact names first, then 'starts with'."""
+def _prefix_ok(field: str, h: str, names: tuple[str, ...]) -> bool:
+    for n in names:
+        if h.startswith(n):
+            rest = set(re.findall(r"[a-z]+|%", h[len(n):]))
+            if not rest & _NOT_THIS[field]:
+                return True
+    return False
+
+
+def _looks_like(field: str, values: list[str]) -> bool:
+    """Whether most of a column's values fit the field (numbers, dates or tickers)."""
+    vals = [str(v).strip() for v in values if str(v).strip()]
+    if not vals:
+        return True
+    if field == "date":
+        ok = sum(_date(v) is not None for v in vals)
+    elif field == "symbol":
+        ok = sum(bool(_TICKER.match(v.split()[0].upper())) for v in vals)
+    else:
+        ok = sum(_num(v) is not None for v in vals)
+    return ok >= len(vals) / 2
+
+
+def _find(header: list[str], sample: list[list[str]] | None = None) -> dict[str, int]:
+    """Column index for each field.  Exact names win.  Otherwise a column whose
+    name starts with a known name is used, unless the rest of its name says it
+    holds something else; with ``sample`` (the rows below the header), its
+    values must also fit the field."""
     normed = [_norm(h) for h in header]
     found: dict[str, int] = {}
     for field, names in COLUMNS.items():
-        for n in names:
-            if n in normed:
-                found[field] = normed.index(n)
-                break
-        else:
-            for i, h in enumerate(normed):
-                if any(h.startswith(n) for n in names):
-                    found[field] = i
-                    break
+        exact = next((normed.index(n) for n in names if n in normed), None)
+        if exact is not None:
+            found[field] = exact
+            continue
+        cands = [i for i, h in enumerate(normed) if _prefix_ok(field, h, names)]
+        if field == "cost_per_share":
+            cands += [i for i, h in enumerate(normed) if _PER_SHARE.search(h) and i not in cands]
+        if sample:
+            cands = [i for i in cands if _looks_like(field, [r[i] for r in sample if i < len(r)])]
+        if cands:
+            found[field] = cands[0]
     if "cost" in found and found["cost"] == found.get("cost_per_share"):
         del found["cost"]                   # "Cost Per Share" is not the total
     return found
@@ -96,11 +140,17 @@ def read_lots(path: str, *, cost_per_share: bool = False) -> tuple[dict[str, lis
     for i, row in enumerate(rows):
         c = _find(row)
         if "symbol" in c and "shares" in c and "date" in c:
-            header_at, cols = i, c
+            header_at, cols = i, _find(row, rows[i + 1:i + 1 + SAMPLE_ROWS])
             break
     if header_at is None:
         raise schema.InputError([f"{os.path.basename(path)}: no header row with symbol, "
                                  f"date and shares columns"])
+    missing = [f for f in ("symbol", "date", "shares") if f not in cols]
+    if missing:
+        raise schema.InputError([f"{os.path.basename(path)}: the {' and '.join(missing)} "
+                                 f"column{'s' if len(missing) > 1 else ''} found by name "
+                                 f"hold{'' if len(missing) > 1 else 's'} other values; rename "
+                                 f"the right column to {' / '.join(missing)}"])
     if "cost" not in cols and "cost_per_share" not in cols:
         raise schema.InputError([f"{os.path.basename(path)}: no cost column"])
     per_share = cost_per_share or "cost" not in cols
