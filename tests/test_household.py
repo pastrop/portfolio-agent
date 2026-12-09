@@ -686,6 +686,28 @@ def test_percents_are_read_and_checked(value, read, problem):
         assert e.value.problems == [problem]
 
 
+@pytest.mark.parametrize("key, problem", [
+    ("max_loss_in_one_year_taxable_accounts",
+     'settings.max_loss_in_one_year_taxable_accounts: must be below 100%; write "none" '
+     'for no limit of their own'),
+    ("near_term_limit",
+     'settings.near_term_limit: must be below 100%; write "none" for no limit of their own'),
+    ("max_loss_in_one_year_all_accounts",
+     "settings.max_loss_in_one_year_all_accounts: must be below 100%"),
+    ("tax_rate_on_traditional_ira_and_401k_withdrawals",
+     "settings.tax_rate_on_traditional_ira_and_401k_withdrawals: must be below 100%"),
+    ("share_of_foreign_dividends_that_are_qualified", None)])
+def test_100_percent_is_all_of_a_share_but_not_a_limit_or_a_rate(key, problem):
+    f = {"settings": {key: "100%"},
+         "accounts": [{"name": "A", "type": "roth", "holdings": [{"symbol": "VTI", "shares": 1}]}]}
+    if problem is None:
+        assert schema.parse(f, today=TODAY).settings.international_qualified == 1.0
+    else:
+        with pytest.raises(schema.InputError) as e:
+            schema.parse(f, today=TODAY)
+        assert e.value.problems == [problem]
+
+
 def test_words_the_file_may_use_instead_of_numbers():
     s = schema.parse({"settings": {
         "plan_limit_per_company": "none", "max_loss_in_one_year_taxable_accounts": "None",

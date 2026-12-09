@@ -211,6 +211,8 @@ The check stops and lists every problem at once when:
 - an account type is unknown;
 - a rate looks like a percent written as a plain number (`15` instead of
   `"15%"`), or a percent is over 100%;
+- a loss limit, a tax rate or inflation is 100%. A 100% loss limit would be no
+  limit at all; for the taxable accounts, write `"none"` for that;
 - one thing is given under both its earlier and its new name.
 
 It warns, and carries on, about:
@@ -751,7 +753,7 @@ under a second.
 
 ## Tests
 
-`tests/test_household.py` has 81 tests and `tests/test_planner.py` 80. Neither
+`tests/test_household.py` has 86 tests and `tests/test_planner.py` 80. Neither
 uses the network. Yahoo data is replaced by fixed data: the same returns,
 yields and fund weights that produced the plan's example. The check's tests
 reproduce:
@@ -769,7 +771,7 @@ They also cover:
 - the names in the file: the template uses only the new names and lists every
   setting, a file with the earlier names reads exactly the same, one thing
   under both names is an error, percents such as `"15%"` are read and
-  checked, words such as `"none"` and `"same as today"` are read, a null
+  checked (100% only for a share, never for a loss limit or a rate), words such as `"none"` and `"same as today"` are read, a null
   `exempt_from_state_tax` is the same as leaving it out, and an import writes
   the new names into an older file;
 - the CSV import (including skipped lines, the per-share cost option,
@@ -823,7 +825,7 @@ also check:
   answer asked again, `--near-limit`, no answer plans nothing).
 
 ```bash
-uv run pytest -q      # 241 passed
+uv run pytest -q      # 246 passed
 ```
 
 ## Known limits

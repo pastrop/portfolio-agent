@@ -43,6 +43,10 @@ CASH_SYMBOLS = frozenset({"CASH", "$CASH", "USD"})
 SHARE_TOLERANCE = 0.001
 # settings.near_term_limit written "none": the accounts have no loss limit of their own
 NO_LIMIT = 1.0
+# Settings that may be all of it, written "100%".  A loss limit, a tax rate or
+# inflation must be below 100%: a 100% loss limit is no limit at all ("none").
+UP_TO_ALL = frozenset({"international_share", "international_qualified",
+                       "company_warning", "company_cap"})
 
 DEFAULT_EXPECTED_RETURNS = {"stocks": 0.07, "bonds": 0.045, "cash": 0.04,
                             "real_estate": 0.06, "commodities": 0.04, "other": 0.05}
@@ -331,17 +335,23 @@ def parse(data: dict, *, today: _dt.date | None = None, source: str | None = Non
                 s_kwargs[k] = int(x)
         else:
             x = _number(v, setting(k), problems)
-            if x is not None:
-                # 1 is a whole share for international_share, but for a limit it
-                # looks like 1%, and near_term_limit 1 would mean no limit at all;
-                # "100%" is written on purpose
-                top = 1.0 if k == "international_share" or _is_percent(v) else 1.0 - 1e-12
-                if x > top:
-                    problems.append(_too_big(v, x, setting(k))
-                                    + (', or "none" for no limit of their own'
-                                       if k == "near_term_limit" and not _is_percent(v)
-                                       else ""))
+            if x is None:
+                continue
+            pct = _is_percent(v)
+            # 1 is all of it for international_share, but elsewhere it looks like
+            # 1%; "100%" is written on purpose, and allowed where all of it makes
+            # sense (UP_TO_ALL)
+            top = 1.0 if k == "international_share" or (pct and k in UP_TO_ALL) else 1.0 - 1e-12
+            if x <= top:
                 s_kwargs[k] = x
+            elif pct and x <= 1.0:
+                problems.append(f"{setting(k)}: must be below 100%"
+                                + ('; write "none" for no limit of their own'
+                                   if k == "near_term_limit" else ""))
+            else:
+                problems.append(_too_big(v, x, setting(k))
+                                + (', or "none" for no limit of their own'
+                                   if k == "near_term_limit" and not pct else ""))
     settings = Settings(**s_kwargs)
 
     accounts: list[Account] = []
