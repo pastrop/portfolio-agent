@@ -453,16 +453,21 @@ in the household file is used as it is.
 The yields come from two public sources that need no key: the US Treasury's daily
 yield curves (home.treasury.gov) and the ICE BofA US Corporate indexes' extra yield
 over Treasuries, overall and by years to maturity (FRED, fred.stlouisfed.org). The
-requests carry no personal data. If they can't be downloaded, an older copy is used.
-A site that doesn't answer, or answers that it's busy or won't serve the file
-(HTTP 403, 429 or 5xx), is tried once per run and not again for 10 minutes
-(`--refresh` tries at once). So a run without the network waits at most 20
-seconds per site. Without the Treasury's curves every fund keeps Yahoo's figure, and the report says
-so. Without the figures by years, the overall one is used (0.95% on 8 December
-2026); without that too, the corporate part is left out and each fund's line says
-so. Both reports list each cash and bond fund
-under "What cash and bond funds earn", with how its yield was worked out and Yahoo's
-figure beside it.
+requests carry no personal data.
+
+If they can't be downloaded, the copy from an earlier run is used, but only if its
+yields are at most 10 days old: older ones aren't today's. A site that doesn't
+answer, or answers that it's busy or won't serve the file (HTTP 403, 429 or 5xx), is
+tried once per run and not again for 10 minutes (`--refresh` tries at once). So a
+run without the network waits at most 20 seconds per site.
+
+Without the Treasury's curves from the last 10 days, every fund keeps Yahoo's figure
+and the report says so. Without the corporate figures by years, the overall one is
+used (0.95% on 8 December 2026). Without that too, or if it's more than 10 days old,
+the corporate part is left out and each fund's line says so.
+
+Both reports list each cash and bond fund under "What cash and bond funds earn", with
+how its yield was worked out and Yahoo's figure beside it.
 
 **After tax and inflation.**
 - Stocks are assumed to return 7%; bonds and cash earn the yield above.
@@ -823,7 +828,7 @@ under a second.
 ## Tests
 
 `tests/test_household.py` has 86 tests, `tests/test_planner.py` 80 and
-`tests/test_rates.py` 45. None uses the network. Yahoo data is replaced by
+`tests/test_rates.py` 46. None uses the network. Yahoo data is replaced by
 fixed data: the same returns, yields and fund weights that produced the plan's
 example. The check's tests reproduce:
 - the mix: 80.0/15.0/5.0 on the broker's numbers and 80.3/13.9/5.8 on your money;
@@ -900,11 +905,12 @@ also check:
   kinds that keep Yahoo's figure, your own `yearly_yield`, reading the Treasury's
   and FRED's files (a missing day, last year's file in early January, a failed
   download keeping the old copy, a site that doesn't answer or answers 403, 429
-  or 503 tried once and then rested 10 minutes, a missing file not resting it),
-  and both reports' "What cash and bond funds earn".
+  or 503 tried once and then rested 10 minutes, a missing file not resting it,
+  yields more than 10 days old not used), and both reports' "What cash and bond
+  funds earn".
 
 ```bash
-uv run pytest -q      # 291 passed
+uv run pytest -q      # 292 passed
 ```
 
 ## Known limits

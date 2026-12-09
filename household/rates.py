@@ -13,10 +13,12 @@ So the check and the planner value cash and bond funds at today's yields instead
 - what corporate bonds pay over Treasuries, overall and by years to maturity: the ICE
   BofA US Corporate indexes' option-adjusted spreads, from FRED (fred.stlouisfed.org).
 
-Both are public and need no key.  They are cached in household/.cache/rates for a day,
-and the requests carry no personal data.  A site that doesn't answer, or answers that
-it's busy or won't serve the file, is tried once per run, and not again for 10 minutes.  ``today`` never raises: without the data it
-returns None, and every fund keeps Yahoo's figure.
+Both are public and need no key, and the requests carry no personal data.  They are
+cached in household/.cache/rates for a day.  When a download fails, the copy from an
+earlier run is used, but yields more than 10 days old aren't today's and aren't used.
+A site that doesn't answer, or answers that it's busy or won't serve the file, is
+tried once per run, and not again for 10 minutes.  ``today`` never raises: without the
+data it returns None, and every fund keeps Yahoo's figure.
 """
 from __future__ import annotations
 
@@ -46,6 +48,7 @@ TTL = 86400                             # a day, like prices
 MAX_BYTES = 5_000_000
 TIMEOUT = 20                            # seconds
 RETRY_AFTER = 600                       # a site that didn't answer rests 10 minutes
+MAX_AGE_DAYS = 10                       # older yields aren't today's: Yahoo's figure instead
 REST_CODES = (403, 429)                 # refused, too many requests; and every 5xx
 
 
@@ -235,18 +238,25 @@ def _get(url: str, path: str, refresh: bool, usable: Callable[[str], bool],
 
 
 def today(cache_dir: str, refresh: bool = False, on: _dt.date | None = None) -> Rates | None:
-    """Today's rates, or None when the Treasury's yields can't be had."""
+    """Today's rates, or None when the Treasury's yields of the last MAX_AGE_DAYS days
+    can't be had.  Older yields count as none: a copy kept from an earlier run when
+    today's download fails, or last year's file after early January."""
     on = on or _dt.date.today()
     folder = os.path.join(cache_dir, "rates")
     down: set[str] = set()                  # sites that didn't answer in this run
 
+    def recent(day: str | None) -> bool:
+        return day is not None and (on - _dt.date.fromisoformat(day)).days <= MAX_AGE_DAYS
+
     def curve(kind: str) -> tuple[str | None, tuple[tuple[float, float], ...]]:
-        for year in (on.year, on.year - 1):          # early January: last year's file
+        # early January: this year's file has no rows yet, and last year's newest are
+        # the latest; any other time last year's are too old
+        for year in (on.year, on.year - 1):
             text = _get(TREASURY_URL.format(year=year, kind=kind),
                         os.path.join(folder, f"{kind}_{year}.csv"), refresh,
                         lambda t: bool(parse_curve(t)[1]), down)
             got = parse_curve(text) if text else (None, ())
-            if got[1]:
+            if got[1] and recent(got[0]):
                 return got
         return None, ()
 
@@ -259,6 +269,8 @@ def today(cache_dir: str, refresh: bool = False, on: _dt.date | None = None) -> 
                 os.path.join(folder, "fred_corporate_spreads.csv"), refresh,
                 lambda t: CORPORATE_SPREAD in parse_fred(t)[1], down)
     spread_as_of, got = parse_fred(text) if text else (None, {})
+    if not recent(spread_as_of):
+        got = {}                            # the corporate part is left out, and said so
     return Rates(as_of=as_of, nominal=nominal, real=real,
                  corporate_spread=got.get(CORPORATE_SPREAD),
                  spread_as_of=spread_as_of if got else None,

@@ -27,6 +27,10 @@ FRED_CSV = ("observation_date,BAMLC0A0CM,BAMLC1A0C13Y,BAMLC2A0C35Y,BAMLC3A0C57Y,
             "2026-12-09,.,.,.,.,.,.,.\n")
 
 _DAY, _SPREADS = R.parse_fred(FRED_CSV)
+# the same files on the last days of 2026, for runs in early January 2027
+NOMINAL_DEC31 = NOMINAL_CSV.replace("12/09/2026", "12/31/2026")
+REAL_DEC31 = REAL_CSV.replace("12/09/2026", "12/31/2026")
+FRED_DEC30 = FRED_CSV.replace("2026-12-08", "2026-12-30")
 RATES = R.Rates(as_of="2026-12-09", nominal=R.parse_curve(NOMINAL_CSV)[1],
                 real=R.parse_curve(REAL_CSV)[1], corporate_spread=_SPREADS["BAMLC0A0CM"],
                 spread_as_of=_DAY,
@@ -274,13 +278,14 @@ def test_today_uses_last_years_file_in_early_january(tmp_path, monkeypatch):
     def fake(req, timeout):
         url = req.full_url
         if "fred" in url:
-            return _Response(FRED_CSV)
-        body = REAL_CSV if R.REAL in url else NOMINAL_CSV
+            return _Response(FRED_DEC30)
+        body = REAL_DEC31 if R.REAL in url else NOMINAL_DEC31
         return _Response(body if "/2026/" in url else 'Date,"3 Mo"\n')   # 2027: no rows yet
     monkeypatch.setattr(R.urllib.request, "urlopen", fake)
     import datetime as dt
     got = R.today(str(tmp_path), on=dt.date(2027, 1, 1))
-    assert got is not None and got.as_of == "2026-12-09"
+    assert got is not None and got.as_of == "2026-12-31" and got.real
+    assert got.spread_as_of == "2026-12-30"
 
 
 def test_a_failed_download_keeps_the_old_copy_or_gives_none(tmp_path, monkeypatch):
@@ -302,13 +307,13 @@ def test_a_failed_download_keeps_the_old_copy_or_gives_none(tmp_path, monkeypatc
     assert path.read_text() == NOMINAL_CSV
 
 
-def _answers(calls):
+def _answers(calls, nominal=NOMINAL_CSV, real=REAL_CSV, fred=FRED_CSV):
     def fake(req, timeout):
         url = req.full_url
         calls.append(url)
         if "fred" in url:
-            return _Response(FRED_CSV)
-        return _Response(REAL_CSV if R.REAL in url else NOMINAL_CSV)
+            return _Response(fred)
+        return _Response(real if R.REAL in url else nominal)
     return fake
 
 
@@ -356,7 +361,7 @@ def test_a_missing_file_doesnt_rest_the_site(tmp_path, monkeypatch):
     import datetime as dt
     import urllib.error
     calls = []
-    answers = _answers(calls)
+    answers = _answers(calls, NOMINAL_DEC31, REAL_DEC31, FRED_DEC30)
 
     def fake(req, timeout):
         if "/2027/" in req.full_url:        # early January: no file for the new year
@@ -365,9 +370,36 @@ def test_a_missing_file_doesnt_rest_the_site(tmp_path, monkeypatch):
         return answers(req, timeout)
     monkeypatch.setattr(R.urllib.request, "urlopen", fake)
     got = R.today(str(tmp_path), on=dt.date(2027, 1, 2))
-    assert got is not None and got.as_of == "2026-12-09" and got.real
+    assert got is not None and got.as_of == "2026-12-31" and got.real
     assert len(calls) == 5                  # 2027 and 2026, twice; then FRED
     assert not (tmp_path / "rates" / "resting_home.treasury.gov").exists()
+
+
+def test_yields_more_than_10_days_old_arent_used(tmp_path, monkeypatch):
+    """When today's download fails, only old copies are left: last year's file in
+    June, or this year's from weeks ago.  They aren't today's yields."""
+    import datetime as dt
+    folder = tmp_path / "rates"
+    folder.mkdir()
+    (folder / f"{R.NOMINAL}_2026.csv").write_text(NOMINAL_CSV)        # 9 December
+    (folder / f"{R.REAL}_2026.csv").write_text(REAL_CSV)
+    (folder / "fred_corporate_spreads.csv").write_text(FRED_CSV)      # 8 December
+
+    def silent(req, timeout):
+        raise TimeoutError("timed out")
+    monkeypatch.setattr(R.urllib.request, "urlopen", silent)
+    # 9 and 10 days later: still used
+    got = R.today(str(tmp_path), refresh=True, on=dt.date(2026, 12, 18))
+    assert got is not None and got.as_of == "2026-12-09" and got.corporate_spread == .0095
+    # a day later the spreads are 11 days old: the corporate part is left out
+    got = R.today(str(tmp_path), refresh=True, on=dt.date(2026, 12, 19))
+    assert got is not None and got.corporate_spread is None and got.corporate_spreads == ()
+    assert R.fund_yield(R.Terms("nominal", 8.5, 0.25), got, inflation=.025,
+                        fee=.0003)[1].endswith("which couldn't be downloaded)")
+    # 11 days: the Treasury's yields too, so funds keep Yahoo's figure
+    assert R.today(str(tmp_path), refresh=True, on=dt.date(2026, 12, 20)) is None
+    # June: last year's file isn't today's
+    assert R.today(str(tmp_path), refresh=True, on=dt.date(2027, 6, 1)) is None
 
 
 def test_yahoo_market_says_when_rates_are_missing(tmp_path, monkeypatch):
