@@ -1,6 +1,7 @@
 """Write the household check as Markdown and JSON."""
 from __future__ import annotations
 
+import datetime as _dt
 import json
 import os
 from typing import Any
@@ -32,6 +33,61 @@ def _num(x: float | None) -> str:
     if x is None:
         return "—"
     return f"{x:,.4f}".rstrip("0").rstrip(".") if x != int(x) else f"{x:,.0f}"
+
+
+def day_text(iso: str | None) -> str:
+    """2026-12-09 -> 9 December 2026."""
+    if not iso:
+        return "an unknown day"
+    d = _dt.date.fromisoformat(iso)
+    return f"{d.day} {d.strftime('%B')} {d.year}"
+
+
+def returns_text(res: dict[str, Any]) -> str:
+    """What bonds and cash are assumed to earn, for the line on ballpark returns."""
+    if (res.get("treasury") or {}).get("used"):
+        return "cash and bond funds earn today's market yields (see What cash and bond funds earn)"
+    return "bonds and cash earn their yield: what they paid over the past year"
+
+
+def fund_yield_lines(rows: list[dict[str, Any]], treasury: dict[str, Any]) -> list[str]:
+    """The "What cash and bond funds earn" section of the check and the plan.  Nothing
+    when today's yields weren't looked up (fixed test data)."""
+    if not rows or not (treasury.get("used") or treasury.get("note")):
+        return []
+    out = ["## What cash and bond funds earn", ""]
+    if not treasury.get("used"):
+        return out + [treasury["note"], ""]
+    sp = treasury.get("corporate_spread")
+    by_years = [v for _, v in treasury.get("corporate_spreads") or []]
+    paid = (f"{pct(min(by_years), digits=2)} to {pct(max(by_years), digits=2)} more than "
+            f"Treasuries on {day_text(treasury.get('spread_as_of'))}, depending on their "
+            "years to maturity (ICE BofA US Corporate indexes" if by_years else
+            f"{pct(sp, digits=2)} more than Treasuries on "
+            f"{day_text(treasury.get('spread_as_of'))} (ICE BofA US Corporate Index")
+    out.append("Each fund earns today's market yield, before tax. What it paid over the past "
+               "year (Yahoo's figure) is shown beside it: when interest rates move, past "
+               "payouts lag behind, and they leave out what a fund's bonds gain as they near "
+               f"maturity. Treasury yields of {day_text(treasury['as_of'])}, from the US "
+               "Treasury"
+               + (f"; corporate bonds paid {paid}, from FRED)." if sp is not None else
+                  ". What corporate bonds pay more than Treasuries couldn't be downloaded "
+                  "from FRED, so funds that hold corporate bonds come out a little low."))
+    out += ["", "| Fund | Earns a year | How | Paid over the past year (Yahoo) |",
+            "|---|---:|---|---:|"]
+    for r in rows:
+        if r["source"] == "today's rates":
+            how = r["basis"]
+        elif r["source"] == "your file":
+            how = "your setting (yearly_yield in the household file)"
+        elif r["source"] == "Yahoo":
+            how = ("what it paid over the past year: Treasury yields don't describe "
+                   + (f"{r['category']} funds" if r["category"] else "this fund"))
+        else:
+            how = "a ballpark figure: Yahoo has none"
+        out.append(f"| {r['symbol']} | {pct(r['yield'], digits=2)} | {how} | "
+                   f"{pct(r['yahoo'], digits=2) if r['yahoo'] is not None else '—'} |")
+    return out + [""]
 
 
 def markdown(res: dict[str, Any]) -> str:
@@ -249,8 +305,8 @@ def markdown(res: dict[str, Any]) -> str:
     push("")
     er = s["expected_returns"]
     push(f"Ballpark yearly returns: stocks {pct(er['stocks'])}, real estate "
-         f"{pct(er['real_estate'])}, commodities {pct(er['commodities'])}; bonds and cash "
-         f"earn their current yield. Inflation {pct(s['inflation'])}. In a traditional "
+         f"{pct(er['real_estate'])}, commodities {pct(er['commodities'])}; "
+         f"{returns_text(res)}. Inflation {pct(s['inflation'])}. In a traditional "
          f"account the money grows at the full rate, because the withdrawal tax is already "
          f"taken off \"your money\".")
     push("")
@@ -262,6 +318,7 @@ def markdown(res: dict[str, Any]) -> str:
              f"{pct(r['taxable_after_tax'], digits=2)} | {pct(r['taxable_real'], True, 2)} | "
              f"{pct(r['tax_free_real'], True, 2)} | {', '.join(r['held_in'])} |")
     push("")
+    L.extend(fund_yield_lines(res.get("fund_yields") or [], res.get("treasury") or {}))
 
     # ---- warnings ----------------------------------------------------------
     push("## Warnings")

@@ -21,6 +21,7 @@ from functools import lru_cache
 from universe.categories import EXCLUDE
 from universe.categories import classify as category_class
 
+from . import rates as R
 from .schema import CASH_SYMBOLS, Holding
 
 _REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -110,7 +111,9 @@ class Recognition:
     split: dict[str, float] = field(default_factory=dict)    # group -> fraction
     income: dict[str, float] = field(default_factory=dict)   # qualified|ordinary|treasury|muni -> share of the yield
     yield_: float = 0.0
-    yield_source: str = "ballpark"
+    yield_source: str = "ballpark"     # your file | today's rates | Yahoo | ballpark
+    yield_basis: str | None = None     # how today's rates give the yield
+    yield_yahoo: float | None = None   # what Yahoo shows: the past year's payouts
     cap_gain_payout: float = 0.0
     meta_symbol: str | None = None      # whose Yahoo data describes it (itself, or your proxy)
     quote_type: str | None = None
@@ -204,7 +207,14 @@ def _income(split: dict[str, float], *, treasury: bool, muni: bool, reit: bool,
     return {k: v / s for k, v in out.items() if v > 0} if s else {"ordinary": 1.0}
 
 
-def recognise(h: Holding, market, *, international_qualified: float = 0.70) -> Recognition:
+def market_rates(market) -> R.Rates | None:
+    """The market's Treasury yields today, if it has them."""
+    get = getattr(market, "rates", None)
+    return get() if callable(get) else None
+
+
+def recognise(h: Holding, market, *, international_qualified: float = 0.70,
+              inflation: float = 0.025) -> Recognition:
     sym = h.symbol
     if sym in CASH_SYMBOLS:
         r = Recognition(symbol=sym, kind="cash", name="Uninvested cash", split={"cash": 1.0},
@@ -298,9 +308,20 @@ def recognise(h: Holding, market, *, international_qualified: float = 0.70) -> R
         r.yield_, r.yield_source = h.yield_, "your file"
     elif m.get("yield") is not None:
         r.yield_, r.yield_source = float(m["yield"]), "Yahoo"
+        r.yield_yahoo = r.yield_
     else:
         r.yield_ = sum(f * BALLPARK_YIELD[g] for g, f in r.split.items())
         r.yield_source = "ballpark"
+    # cash and bond funds earn today's yields, not what they paid over the past year
+    if h.yield_ is None and r.split and r.split.keys() <= {"bonds", "cash"}:
+        rates = market_rates(market)
+        terms = R.terms_for(cat, name, money_market=r.kind == "money_market",
+                            muni=muni) if rates else None
+        got = (R.fund_yield(terms, rates, inflation=inflation, fee=m.get("expense_ratio"))
+               if terms else None)
+        if got:
+            r.yield_, r.yield_basis = got
+            r.yield_source = "today's rates"
 
     r.is_index = bool(_INDEX_NAME.search(name or ""))
     if h.cap_gain_payout is not None:

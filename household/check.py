@@ -106,7 +106,8 @@ def build_positions(hh: Household, market, *, today: _dt.date, chains: dict | No
         for h in acct.holdings:
             key = (h.symbol, h.proxy, h.yield_, h.cap_gain_payout, h.state_tax_free)
             if key not in recs:
-                recs[key] = C.recognise(h, market, international_qualified=s.international_qualified)
+                recs[key] = C.recognise(h, market, international_qualified=s.international_qualified,
+                                        inflation=s.inflation)
             positions.append(Position(account=acct, holding=h, rec=recs[key]))
     own = sorted({p.symbol for p in positions
                   if p.rec.meta_symbol == p.symbol and p.rec.kind != "money_market"})
@@ -141,6 +142,8 @@ def run_check(hh: Household, market, *, today: _dt.date | None = None,
         "stress": _stress(hh, positions, total_broker, total_your),
         "tax": _tax(positions, s),
         "after_tax": _after_tax(positions, s),
+        "fund_yields": fund_yields(p.rec for p in positions),
+        "treasury": today_rates(market),
         "stand_ins": _stand_in_rows(positions),
     }
     warnings += _warnings(hh, positions, result, today)
@@ -440,6 +443,32 @@ def _after_tax(positions, s) -> list[dict[str, Any]]:
         out.append({"symbol": p.symbol, "yield": p.rec.yield_, "income": p.rec.income_label,
                     "held_in": accounts, **a})
     return out
+
+
+def fund_yields(recs) -> list[dict[str, Any]]:
+    """Each cash and bond fund: what it earns a year and how, with what it paid over
+    the past year (Yahoo's figure) beside it."""
+    out, seen = [], set()
+    for r in recs:
+        if (r.symbol in seen or r.kind in ("cash", "unknown") or not r.split
+                or not r.split.keys() <= {"bonds", "cash"}):
+            continue
+        seen.add(r.symbol)
+        out.append({"symbol": r.symbol, "name": r.name, "category": r.category,
+                    "yield": r.yield_, "source": r.yield_source, "basis": r.yield_basis,
+                    "yahoo": r.yield_yahoo})
+    return sorted(out, key=lambda x: x["symbol"])
+
+
+def today_rates(market) -> dict[str, Any]:
+    """The Treasury yields the funds were valued at, or why there are none."""
+    rt = C.market_rates(market)
+    if rt is None:
+        return {"used": False, "note": getattr(market, "rates_note", None)}
+    return {"used": True, "as_of": rt.as_of, "bill": rt.nominal_at(0.25),
+            "ten_year": rt.nominal_at(10.0), "corporate_spread": rt.corporate_spread,
+            "corporate_spreads": [list(x) for x in rt.corporate_spreads],
+            "spread_as_of": rt.spread_as_of}
 
 
 def _stand_in_rows(positions) -> list[dict[str, Any]]:

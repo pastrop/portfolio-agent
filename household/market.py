@@ -3,7 +3,8 @@
 ``YahooMarket`` reads Yahoo through yfinance, keeps a disk cache in
 ``household/.cache/`` (metadata for 7 days, prices for 1 day) and never
 raises: a failed lookup comes back empty and the check reports the holding as
-not recognised.  Requests contain only ticker symbols.
+not recognised.  Requests contain only ticker symbols.  ``rates`` reads today's
+Treasury yields (see rates.py): public tables, no personal data.
 
 ``StaticMarket`` serves fixed data; the tests use it, so they need no network.
 """
@@ -17,6 +18,9 @@ from typing import Any, Iterable, Protocol
 
 import pandas as pd
 
+from . import rates as R
+from .rates import Rates
+
 PRICE_START = "2007-12-01"          # one month before the oldest stress year
 CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache")
 META_TTL = 7 * 86400
@@ -26,11 +30,14 @@ FUND_TYPES = ("ETF", "MUTUALFUND", "MONEYMARKET")
 
 class Market(Protocol):
     def meta(self, symbol: str) -> dict[str, Any]:
-        """Keys: found, quote_type, name, category, yield, sector, country,
-        market_cap, exchange, price, asset_classes, top_holdings."""
+        """Keys: found, quote_type, name, category, yield, expense_ratio, sector,
+        country, market_cap, exchange, price, asset_classes, top_holdings."""
 
     def prices(self, symbols: Iterable[str]) -> pd.DataFrame:
         """Daily adjusted closes from PRICE_START, one column per symbol that has data."""
+
+    def rates(self) -> Rates | None:
+        """Today's Treasury yields, or None without them."""
 
 
 def _yield(info: dict, quote_type: str) -> float | None:
@@ -52,6 +59,17 @@ def _yield(info: dict, quote_type: str) -> float | None:
     return y if y is not None else (0.0 if quote_type == "EQUITY" else None)
 
 
+def _fee(info: dict) -> float | None:
+    """A fund's yearly fee as a fraction.  yfinance gives ``netExpenseRatio`` in percent
+    units (AGG: 0.03 = 0.03%) and, for mutual funds, ``annualReportExpenseRatio`` as a
+    fraction (VBTLX: 0.0004).  Money-market funds have neither."""
+    for key, scale in (("netExpenseRatio", 100.0), ("annualReportExpenseRatio", 1.0)):
+        v = info.get(key)
+        if isinstance(v, (int, float)) and v == v and v >= 0:
+            return float(v) / scale
+    return None
+
+
 def _fetch_meta(symbol: str) -> dict[str, Any]:
     import yfinance as yf
     logging.getLogger("yfinance").setLevel(logging.CRITICAL)
@@ -71,6 +89,7 @@ def _fetch_meta(symbol: str) -> dict[str, Any]:
         "name": info.get("longName") or info.get("shortName"),
         "category": info.get("category"),
         "yield": _yield(info, qt),
+        "expense_ratio": _fee(info) if qt in FUND_TYPES else None,
         "sector": info.get("sector"),
         "country": info.get("country"),
         "market_cap": info.get("marketCap"),
@@ -106,6 +125,9 @@ class YahooMarket:
         self.refresh = refresh
         self._meta: dict[str, dict] = {}
         self._prices: dict[str, pd.Series] = {}
+        self._rates: Rates | None = None
+        self._rates_read = False
+        self.rates_note: str | None = None
         os.makedirs(os.path.join(cache_dir, "meta"), exist_ok=True)
         os.makedirs(os.path.join(cache_dir, "prices"), exist_ok=True)
 
@@ -121,10 +143,13 @@ class YahooMarket:
         if symbol in self._meta:
             return self._meta[symbol]
         path = os.path.join(self.cache_dir, "meta", self._safe(symbol) + ".json")
+        m = None
         if self._fresh(path, META_TTL):
             with open(path) as f:
                 m = json.load(f)
-        else:
+            if m.get("quote_type") in FUND_TYPES and "expense_ratio" not in m:
+                m = None                # cached before fees were read: read it again
+        if m is None:
             try:
                 m = _fetch_meta(symbol)
             except Exception as exc:
@@ -155,6 +180,16 @@ class YahooMarket:
         cols = {s: self._prices[s] for s in want if s in self._prices and len(self._prices[s])}
         return pd.DataFrame(cols).sort_index()
 
+    def rates(self) -> Rates | None:
+        if not self._rates_read:
+            self._rates_read = True
+            self._rates = R.today(self.cache_dir, refresh=self.refresh)
+            if self._rates is None:
+                self.rates_note = ("Today's Treasury yields could not be downloaded, so cash "
+                                   "and bond funds use what they paid over the past year "
+                                   "(Yahoo's figure).")
+        return self._rates
+
     @staticmethod
     def _download(symbols: list[str]) -> dict[str, pd.Series]:
         try:
@@ -180,11 +215,14 @@ class YahooMarket:
 
 
 class StaticMarket:
-    """Fixed data: ``meta`` maps symbol -> meta dict; ``prices`` is a DataFrame."""
+    """Fixed data: ``meta`` maps symbol -> meta dict; ``prices`` is a DataFrame;
+    ``rates`` today's Treasury yields (None: funds keep their Yahoo figure)."""
 
-    def __init__(self, meta: dict[str, dict], prices: pd.DataFrame):
+    def __init__(self, meta: dict[str, dict], prices: pd.DataFrame,
+                 rates: Rates | None = None):
         self._meta = meta
         self._prices = prices
+        self._rates = rates
 
     def meta(self, symbol: str) -> dict[str, Any]:
         m = self._meta.get(symbol)
@@ -196,3 +234,6 @@ class StaticMarket:
     def prices(self, symbols: Iterable[str]) -> pd.DataFrame:
         cols = [s for s in symbols if s in self._prices.columns]
         return self._prices[sorted(set(cols))].dropna(how="all")
+
+    def rates(self) -> Rates | None:
+        return self._rates
