@@ -58,6 +58,11 @@ META = {
                  category="Ultrashort Bond", expense_ratio=.0018, **{"yield": .047}),
     "VMSXX": dict(quote_type="MONEYMARKET", name="Vanguard Municipal Money Market Fund",
                   category=None, **{"yield": .028}),
+    # made-up funds whose names say both Government and Credit
+    "GVCR": dict(quote_type="ETF", name="Example Intermediate Government/Credit Bond ETF",
+                 category="Intermediate Core Bond", expense_ratio=.0005, **{"yield": .042}),
+    "USGC": dict(quote_type="ETF", name="Example Ultra-Short Government/Credit ETF",
+                 category="Ultrashort Bond", expense_ratio=.002, **{"yield": .046}),
 }
 
 
@@ -163,6 +168,9 @@ def test_years_in_a_funds_name():
      "3-year Treasury 4.74% + 100% in corporate bonds × 0.76% more − 0.03% fee"),
     ("LQD", .04963 + .0114 - .0014,
      "11-year Treasury 4.96% + 100% in corporate bonds × 1.14% more − 0.14% fee"),
+    # "Government/Credit" holds both kinds: the category's share stands
+    ("GVCR", .0488 + .25 * .0114 - .0005,
+     "8.5-year Treasury 4.88% + 25% in corporate bonds × 1.14% more − 0.05% fee"),
     # inflation-protected: what it pays over inflation, plus the household's inflation
     ("VAIPX", .0271 + .001 / 6 + .025 - .001,            # 7.5 years: a sixth of 7 to 10
      "7.5-year inflation-protected Treasury 2.73% + your 2.50% expected inflation − 0.10% fee"),
@@ -178,7 +186,7 @@ def test_fund_earns_todays_yield(market, symbol, value, basis):
     assert r.yield_yahoo == META[symbol]["yield"]
 
 
-@pytest.mark.parametrize("symbol", ["VTEB", "VMSXX", "HYG", "JPST", "JEPI", "VOO"])
+@pytest.mark.parametrize("symbol", ["VTEB", "VMSXX", "HYG", "JPST", "USGC", "JEPI", "VOO"])
 def test_funds_treasury_yields_dont_describe_keep_yahoos_figure(market, symbol):
     """Municipal, high-yield and corporate ultrashort funds, and stock funds."""
     r = classify.recognise(Holding(symbol=symbol), market)
@@ -282,7 +290,7 @@ def test_a_failed_download_keeps_the_old_copy_or_gives_none(tmp_path, monkeypatc
     assert R.today(str(tmp_path)) is None
     # an old copy is used, however old
     path = tmp_path / "rates" / "old.csv"
-    path.parent.mkdir()
+    path.parent.mkdir(exist_ok=True)        # made by the run above, for its note
     path.write_text(NOMINAL_CSV)
     os.utime(path, (time.time() - 30 * 86400,) * 2)
     assert R._get("https://example.invalid/x.csv", str(path), False, bool) == NOMINAL_CSV
@@ -292,6 +300,58 @@ def test_a_failed_download_keeps_the_old_copy_or_gives_none(tmp_path, monkeypatc
     assert R._get("https://example.invalid/x.csv", str(path), True,
                   lambda t: bool(R.parse_curve(t)[1])) == NOMINAL_CSV
     assert path.read_text() == NOMINAL_CSV
+
+
+def _answers(calls):
+    def fake(req, timeout):
+        url = req.full_url
+        calls.append(url)
+        if "fred" in url:
+            return _Response(FRED_CSV)
+        return _Response(REAL_CSV if R.REAL in url else NOMINAL_CSV)
+    return fake
+
+
+def test_a_site_that_doesnt_answer_is_tried_once_and_rested(tmp_path, monkeypatch):
+    import datetime as dt
+    on = dt.date(2026, 12, 9)
+    calls = []
+
+    def silent(req, timeout):
+        calls.append(req.full_url)
+        raise TimeoutError("timed out")
+    monkeypatch.setattr(R.urllib.request, "urlopen", silent)
+    assert R.today(str(tmp_path), on=on) is None
+    assert len(calls) == 1                  # not last year's file as well
+    # the next run within 10 minutes doesn't wait on it
+    assert R.today(str(tmp_path), on=on) is None and len(calls) == 1
+    note = tmp_path / "rates" / "no_answer_home.treasury.gov"
+    os.utime(note, (time.time() - R.RETRY_AFTER - 1,) * 2)
+    assert R.today(str(tmp_path), on=on) is None and len(calls) == 2
+    # --refresh tries at once
+    assert R.today(str(tmp_path), refresh=True, on=on) is None and len(calls) == 3
+    # once it answers, the note goes
+    monkeypatch.setattr(R.urllib.request, "urlopen", _answers(calls))
+    assert R.today(str(tmp_path), refresh=True, on=on) == RATES
+    assert not note.exists()
+
+
+def test_a_missing_file_doesnt_rest_the_site(tmp_path, monkeypatch):
+    import datetime as dt
+    import urllib.error
+    calls = []
+    answers = _answers(calls)
+
+    def fake(req, timeout):
+        if "/2027/" in req.full_url:        # early January: no file for the new year
+            calls.append(req.full_url)
+            raise urllib.error.HTTPError(req.full_url, 404, "Not Found", {}, None)
+        return answers(req, timeout)
+    monkeypatch.setattr(R.urllib.request, "urlopen", fake)
+    got = R.today(str(tmp_path), on=dt.date(2027, 1, 2))
+    assert got is not None and got.as_of == "2026-12-09" and got.real
+    assert len(calls) == 5                  # 2027 and 2026, twice; then FRED
+    assert not (tmp_path / "rates" / "no_answer_home.treasury.gov").exists()
 
 
 def test_yahoo_market_says_when_rates_are_missing(tmp_path, monkeypatch):

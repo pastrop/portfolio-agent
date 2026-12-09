@@ -430,7 +430,9 @@ bonds come from the indexes such funds follow:
 
 A range in the fund's name replaces the typical years: "1-3 Year" is 2 years,
 "7-10 Year" 8.5, "20+ Year" 25. A fund named Treasury or Government counts no
-corporate bonds; one named Corporate counts all of them.
+corporate bonds, unless its name also says Corporate or Credit: a
+"Government/Credit" fund holds both kinds and keeps its category's share. One
+named Corporate, and not Treasury or Government, counts all of them.
 
 What corporate bonds pay more than Treasuries depends on their years to maturity.
 On 8 December 2026 it was 0.67% at 1–3 years, 0.84% at 3–5, 0.99% at 5–7, 1.14% at
@@ -452,7 +454,9 @@ The yields come from two public sources that need no key: the US Treasury's dail
 yield curves (home.treasury.gov) and the ICE BofA US Corporate indexes' extra yield
 over Treasuries, overall and by years to maturity (FRED, fred.stlouisfed.org). The
 requests carry no personal data. If they can't be downloaded, an older copy is used.
-Without the Treasury's curves every fund keeps Yahoo's figure, and the report says
+A site that doesn't answer is tried once per run and not again for 10 minutes
+(`--refresh` tries at once), so a run without the network waits at most 20
+seconds per site. Without the Treasury's curves every fund keeps Yahoo's figure, and the report says
 so. Without the figures by years, the overall one is used (0.95% on 8 December
 2026); without that too, the corporate part is left out and each fund's line says
 so. Both reports list each cash and bond fund
@@ -818,7 +822,7 @@ under a second.
 ## Tests
 
 `tests/test_household.py` has 86 tests, `tests/test_planner.py` 80 and
-`tests/test_rates.py` 38. None uses the network. Yahoo data is replaced by
+`tests/test_rates.py` 42. None uses the network. Yahoo data is replaced by
 fixed data: the same returns, yields and fund weights that produced the plan's
 example. The check's tests reproduce:
 - the mix: 80.0/15.0/5.0 on the broker's numbers and 80.3/13.9/5.8 on your money;
@@ -890,14 +894,16 @@ also check:
   answer asked again, `--near-limit`, no answer plans nothing).
 - what cash and bond funds earn at today's rates (`tests/test_rates.py`, on
   the Treasury's curves of 9 December 2026): each kind of fund and its fee, the
-  years in a fund's name, corporate bonds' extra yield by years to maturity,
-  inflation-protected funds below 5 years, the kinds that keep Yahoo's figure,
-  your own `"yield"`, reading the Treasury's and FRED's files (a missing day,
-  last year's file in early January, a failed download keeping the old copy),
-  and both reports' "What cash and bond funds earn".
+  years in a fund's name, "Government/Credit" names, corporate bonds' extra
+  yield by years to maturity, inflation-protected funds below 5 years, the
+  kinds that keep Yahoo's figure, your own `"yield"`, reading the Treasury's
+  and FRED's files (a missing day, last year's file in early January, a failed
+  download keeping the old copy, a site that doesn't answer tried once and then
+  rested 10 minutes, a missing file not resting it), and both reports' "What
+  cash and bond funds earn".
 
 ```bash
-uv run pytest -q      # 284 passed
+uv run pytest -q      # 288 passed
 ```
 
 ## Known limits

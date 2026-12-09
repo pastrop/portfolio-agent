@@ -14,7 +14,8 @@ So the check and the planner value cash and bond funds at today's yields instead
   BofA US Corporate indexes' option-adjusted spreads, from FRED (fred.stlouisfed.org).
 
 Both are public and need no key.  They are cached in household/.cache/rates for a day,
-and the requests carry no personal data.  ``today`` never raises: without the data it
+and the requests carry no personal data.  A site that doesn't answer is tried once per
+run, and not again for 10 minutes.  ``today`` never raises: without the data it
 returns None, and every fund keeps Yahoo's figure.
 """
 from __future__ import annotations
@@ -25,6 +26,8 @@ import io
 import os
 import re
 import time
+import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from typing import Callable
@@ -42,6 +45,7 @@ SPREAD_BY_YEARS = (("BAMLC1A0C13Y", 2.0), ("BAMLC2A0C35Y", 4.0), ("BAMLC3A0C57Y"
 TTL = 86400                             # a day, like prices
 MAX_BYTES = 5_000_000
 TIMEOUT = 20                            # seconds
+RETRY_AFTER = 600                       # a site that didn't answer rests 10 minutes
 
 
 def _interp(points: tuple[tuple[float, float], ...], years: float) -> float | None:
@@ -154,11 +158,47 @@ def _read(path: str) -> str | None:
         return None
 
 
-def _get(url: str, path: str, refresh: bool, usable: Callable[[str], bool]) -> str | None:
+def _age(path: str) -> float | None:
+    """Seconds since the file was written; None if there is no file."""
+    try:
+        return time.time() - os.path.getmtime(path)
+    except OSError:
+        return None
+
+
+def _mark(path: str, failed: bool) -> None:
+    """Note in the cache folder that a site didn't answer, or remove the note."""
+    try:
+        if failed:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w"):
+                pass
+            os.utime(path)
+        elif os.path.exists(path):
+            os.remove(path)
+    except OSError:
+        pass
+
+
+def _get(url: str, path: str, refresh: bool, usable: Callable[[str], bool],
+         down: set[str] | None = None) -> str | None:
     """The text at ``url``, cached at ``path`` for a day.  If the download fails or
-    isn't usable, the cached copy, however old; None if there is none."""
-    if (not refresh and os.path.exists(path)
-            and time.time() - os.path.getmtime(path) < TTL):
+    isn't usable, the cached copy, however old; None if there is none.
+
+    A site that doesn't answer (no network, a timeout) is tried once per run: ``down``
+    holds the sites that didn't.  A note in the cache folder rests it for RETRY_AFTER
+    seconds, so runs without the network don't each wait TIMEOUT seconds per file.
+    A site that answers with an error, such as a file that doesn't exist yet, isn't
+    rested.  ``refresh`` tries again at once."""
+    age = _age(path)
+    if not refresh and age is not None and age < TTL:
+        return _read(path)
+    down = set() if down is None else down
+    host = urllib.parse.urlsplit(url).hostname or ""
+    note = os.path.join(os.path.dirname(path), f"no_answer_{host}")
+    rested = _age(note)
+    if host in down or (not refresh and rested is not None and rested < RETRY_AFTER):
+        down.add(host)
         return _read(path)
     try:
         # Python's own client name: FRED doesn't answer requests from a name it doesn't
@@ -166,29 +206,40 @@ def _get(url: str, path: str, refresh: bool, usable: Callable[[str], bool]) -> s
         req = urllib.request.Request(url)
         with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
             body = resp.read(MAX_BYTES + 1)
-        if len(body) > MAX_BYTES:
-            raise ValueError("response too large")
+    except urllib.error.HTTPError:        # it answered: no such file, or an error
+        _mark(note, False)
+        return _read(path)
+    except Exception:                     # no answer: offline, a timeout, refused
+        down.add(host)
+        _mark(note, True)
+        return _read(path)
+    _mark(note, False)
+    try:
         text = body.decode("utf-8-sig", errors="replace")
-        if not usable(text):
-            raise ValueError("no usable rows")
+        if len(body) > MAX_BYTES or not usable(text):
+            return _read(path)            # too large, or not a table we can read
+    except Exception:
+        return _read(path)
+    try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w") as f:
             f.write(text)
-        return text
-    except Exception:                     # offline, blocked, changed format
-        return _read(path)
+    except OSError:
+        pass                              # used this run, just not kept
+    return text
 
 
 def today(cache_dir: str, refresh: bool = False, on: _dt.date | None = None) -> Rates | None:
     """Today's rates, or None when the Treasury's yields can't be had."""
     on = on or _dt.date.today()
     folder = os.path.join(cache_dir, "rates")
+    down: set[str] = set()                  # sites that didn't answer in this run
 
     def curve(kind: str) -> tuple[str | None, tuple[tuple[float, float], ...]]:
         for year in (on.year, on.year - 1):          # early January: last year's file
             text = _get(TREASURY_URL.format(year=year, kind=kind),
                         os.path.join(folder, f"{kind}_{year}.csv"), refresh,
-                        lambda t: bool(parse_curve(t)[1]))
+                        lambda t: bool(parse_curve(t)[1]), down)
             got = parse_curve(text) if text else (None, ())
             if got[1]:
                 return got
@@ -201,7 +252,7 @@ def today(cache_dir: str, refresh: bool = False, on: _dt.date | None = None) -> 
     series = ",".join([CORPORATE_SPREAD] + [s for s, _ in SPREAD_BY_YEARS])   # one file
     text = _get(FRED_URL.format(series=series),
                 os.path.join(folder, "fred_corporate_spreads.csv"), refresh,
-                lambda t: CORPORATE_SPREAD in parse_fred(t)[1])
+                lambda t: CORPORATE_SPREAD in parse_fred(t)[1], down)
     spread_as_of, got = parse_fred(text) if text else (None, {})
     return Rates(as_of=as_of, nominal=nominal, real=real,
                  corporate_spread=got.get(CORPORATE_SPREAD),
@@ -245,6 +296,14 @@ _RANGE = re.compile(r"(?i)\b(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*(month|
 _PLUS = re.compile(r"(?i)\b(\d+(?:\.\d+)?)\s*\+\s*(year|yr)s?\b")
 _TREASURY = re.compile(r"(?i)treasury|t-bill|\bgovernment\b|\bgovt\b")
 _CORPORATE = re.compile(r"(?i)corporate")
+_CREDIT = re.compile(r"(?i)\bcredit\b")
+
+
+def _government_only(name: str | None) -> bool:
+    """Named Treasury or Government, and not also Corporate or Credit: a
+    "Government/Credit" fund holds both kinds."""
+    n = name or ""
+    return bool(_TREASURY.search(n)) and not (_CORPORATE.search(n) or _CREDIT.search(n))
 
 
 def name_years(name: str | None) -> float | None:
@@ -268,7 +327,7 @@ def terms_for(category: str | None, name: str | None, *, money_market: bool,
     elif category == "Ultrashort Bond":
         # Treasury-bill funds (SGOV, BIL) only: other ultrashort funds hold corporate
         # and floating-rate bonds, which Treasury bills don't describe
-        if not _TREASURY.search(name or ""):
+        if not _government_only(name):
             return None
         t = BILL
     else:
@@ -278,9 +337,9 @@ def terms_for(category: str | None, name: str | None, *, money_market: bool,
     years = name_years(name)
     corporate = t.corporate
     if t.curve != "real":
-        if _TREASURY.search(name or ""):
+        if _government_only(name):
             corporate = 0.0
-        elif _CORPORATE.search(name or ""):
+        elif _CORPORATE.search(name or "") and not _TREASURY.search(name or ""):
             corporate = 1.0
     return Terms(t.curve, years if years is not None else t.years, corporate)
 
