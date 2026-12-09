@@ -6,7 +6,9 @@ that don't add up to the share count, dates in the future, an unknown account
 type) stop the run with every problem listed at once; anything the check can
 work around becomes a warning in the report.
 
-Keys that start with "_" are comments and are ignored.
+Each name in the file says what it is (the tables of names below); the shorter
+names that older files used are still read.  Shares and rates can be written
+"15%" or 0.15.  Keys that start with "_" are ignored.
 """
 from __future__ import annotations
 
@@ -23,7 +25,7 @@ TYPE_ALIASES = {
     "ira": "traditional", "rollover": "traditional", "rollover_ira": "traditional",
     "traditional_ira": "traditional", "401k": "traditional", "401(k)": "traditional",
     "403b": "traditional", "403(b)": "traditional", "457": "traditional", "sep": "traditional",
-    "sep_ira": "traditional", "simple_ira": "traditional",
+    "sep_ira": "traditional", "simple_ira": "traditional", "tsp": "traditional",
     "roth_ira": "roth", "roth_401k": "roth", "roth 401(k)": "roth", "roth_401(k)": "roth",
 }
 TAX_FREE_TYPES = ("traditional", "roth", "hsa")       # no tax on trades or income inside
@@ -132,6 +134,45 @@ class Household:
 # --------------------------------------------------------------------------
 # reading
 # --------------------------------------------------------------------------
+# The names in the file, each saying what it is.  The code works with the short
+# names on the left, which older files used and which are still read.
+SETTING_NAMES = {
+    "limit": "max_loss_in_one_year_all_accounts",
+    "near_term_limit": "max_loss_in_one_year_taxable_accounts",
+    "near_term_accounts": "taxable_accounts_limit_applies_to",
+    "federal_income": "federal_income_tax_bracket",
+    "federal_gains": "federal_long_term_capital_gains_tax_rate",
+    "state": "state_income_tax_rate",
+    "surtax": "pays_net_investment_income_tax",
+    "withdrawal_tax": "tax_rate_on_traditional_ira_and_401k_withdrawals",
+    "international_qualified": "share_of_foreign_dividends_that_are_qualified",
+    "unrealised_gains_tax": "count_taxable_accounts_after_tax_on_gains",
+    "inflation": "expected_inflation_per_year",
+    "expected_returns": "expected_yearly_returns_before_inflation",
+    "company_warning": "warn_if_one_company_is_over",
+    "company_cap": "plan_limit_per_company",
+    "international_share": "target_international_share_of_stocks",
+    "horizon_years": "horizon_years_for_whatif_checks",
+}
+TOP_NAMES = {"keep": "holdings_to_keep"}
+ACCOUNT_NAMES = {"menu": "funds_available_to_buy",
+                 "reinvest_dividends": "dividends_reinvested_for",
+                 "recent_buys": "purchases_in_the_last_30_days"}
+HOLDING_NAMES = {"value": "total_value", "price": "price_per_share", "lots": "purchases",
+                 "proxy": "similar_public_fund", "yield": "yearly_yield",
+                 "cap_gain_payout": "yearly_capital_gains_payout",
+                 "state_tax_free": "exempt_from_state_tax"}
+PURCHASE_NAMES = {"cost": "total_cost"}
+CONTRIBUTION_NAMES = {"amount": "dollars_each_time", "every": "how_often"}
+KEEP_NAMES = {"at_least": "keep_at_least_dollars"}
+# words the file may use instead of a number
+ALL_TAXABLE = "all taxable accounts"        # taxable_accounts_limit_applies_to
+SAME_AS_TODAY = "same as today"             # target_international_share_of_stocks
+HOW_OFTEN = {"monthly": "month", "month": "month", "yearly": "year", "annually": "year",
+             "year": "year", "quarterly": "quarter", "quarter": "quarter",
+             "weekly": "week", "week": "week", "every paycheck": "paycheck",
+             "paycheck": "paycheck"}
+
 _SETTING_KEYS = {f for f in Settings.__dataclass_fields__}
 _HOLDING_KEYS = {"symbol", "shares", "value", "price", "lots", "proxy", "yield",
                  "cap_gain_payout", "state_tax_free"}
@@ -139,22 +180,66 @@ _ACCOUNT_KEYS = {"name", "type", "holdings", "menu", "contributions",
                  "reinvest_dividends", "recent_buys"}
 
 
+def _read_names(d: dict, names: dict[str, str], where: str,
+                problems: list[str]) -> tuple[dict, dict[str, str]]:
+    """``d`` with the file's names turned into the code's short ones, and each
+    key's name as the file wrote it, for messages.  The short names themselves
+    (older files) are read as they are; giving both is a problem."""
+    short = {long: s for s, long in names.items()}
+    out: dict = {}
+    written: dict[str, str] = {}
+    for k, v in d.items():
+        key = short.get(k, k)
+        if key in out:
+            problems.append(f"{where}: '{written[key]}' and '{k}' are the same thing; "
+                            f"keep one")
+            continue
+        out[key], written[key] = v, k
+    return out, written
+
+
 def _clean(d: dict) -> dict:
     return {k: v for k, v in d.items() if not str(k).startswith("_")}
 
 
+def _is_percent(v) -> bool:
+    return isinstance(v, str) and v.strip().endswith("%")
+
+
 def _number(v, what: str, problems: list[str], *, minimum: float | None = 0.0):
+    """A number; text such as "15%" is read as 0.15."""
     if v is None:
         return None
     try:
-        x = float(v)
+        x = float(v.strip()[:-1]) / 100 if _is_percent(v) else float(v)
     except (TypeError, ValueError):
         problems.append(f"{what}: '{v}' is not a number")
         return None
     if minimum is not None and x < minimum:
-        problems.append(f"{what}: {x:g} is below {minimum:g}")
+        problems.append(f"{what}: {v if _is_percent(v) else f'{x:g}'} is below "
+                        f"{f'{minimum:.0%}' if _is_percent(v) else f'{minimum:g}'}")
         return None
     return x
+
+
+def _too_big(v, x: float, what: str, example: str = "15%") -> str:
+    """The problem with a share over 100%: a slip if it was written with %, else
+    most likely a percent written as a plain number."""
+    if _is_percent(v):
+        return f"{what}: {v.strip()} is more than 100%"
+    return f'{what}: {x:g} looks like a percent; write {example} as "{example}"'
+
+
+def _yes_no(v, what: str, problems: list[str]) -> bool | None:
+    if isinstance(v, bool):
+        return v
+    word = str(v).strip().lower()
+    if word in ("true", "yes", "1"):
+        return True
+    if word in ("false", "no", "0"):
+        return False
+    problems.append(f"{what}: '{v}' is not true or false")
+    return None
 
 
 def _date(v, what: str, problems: list[str], today: _dt.date):
@@ -193,14 +278,21 @@ def parse(data: dict, *, today: _dt.date | None = None, source: str | None = Non
     today = today or _dt.date.today()
     problems: list[str] = []
     warnings: list[str] = []
-    data = _clean(data or {})
+    data, top_written = _read_names(_clean(data or {}), TOP_NAMES, "the file", problems)
 
-    raw_s = _clean(data.get("settings") or {})
+    raw_s, written = _read_names(_clean(data.get("settings") or {}), SETTING_NAMES,
+                                 "settings", problems)
+
+    def setting(k: str) -> str:
+        """A setting as messages name it: the way the file wrote it."""
+        return "settings." + (written.get(k) or SETTING_NAMES.get(k, k))
+
     for k in sorted(set(raw_s) - _SETTING_KEYS):
         warnings.append(f"settings: unknown key '{k}' ignored")
     s_kwargs: dict[str, Any] = {}
     for k in _SETTING_KEYS & set(raw_s):
         v = raw_s[k]
+        word = v.strip().lower() if isinstance(v, str) else None
         if v is None:
             # null: the default, except that the company cap can be switched off
             # (international_share's default is null: keep today's share)
@@ -208,37 +300,44 @@ def parse(data: dict, *, today: _dt.date | None = None, source: str | None = Non
                 s_kwargs[k] = None
             continue
         if k in ("surtax", "unrealised_gains_tax"):
-            s_kwargs[k] = bool(v)
+            yes = _yes_no(v, setting(k), problems)
+            if yes is not None:
+                s_kwargs[k] = yes
         elif k == "near_term_accounts":
+            if word == ALL_TAXABLE:
+                continue                                # the default
             if isinstance(v, list):
                 s_kwargs[k] = [str(x).strip() for x in v]
             else:
-                problems.append("settings.near_term_accounts: give a list of account names, "
-                                "such as [\"Brokerage\"], or [] for none")
-        elif k == "near_term_limit" and str(v).strip().lower() == "none":
-            s_kwargs[k] = NO_LIMIT
+                problems.append(f'{setting(k)}: give "{ALL_TAXABLE}", a list of account '
+                                f'names such as ["Brokerage"], or [] for none')
+        elif word == "none" and k in ("near_term_limit", "company_cap"):
+            s_kwargs[k] = NO_LIMIT if k == "near_term_limit" else None
+        elif word == SAME_AS_TODAY and k == "international_share":
+            s_kwargs[k] = None
         elif k == "expected_returns":
             er = dict(DEFAULT_EXPECTED_RETURNS)
             for kk, vv in _clean(v or {}).items():
-                x = _number(vv, f"settings.expected_returns.{kk}", problems, minimum=-1)
+                x = _number(vv, f"{setting(k)}.{kk}", problems, minimum=-1)
                 if x is not None:
                     er[kk] = x
             s_kwargs[k] = er
         elif k == "horizon_years":
-            x = _number(v, f"settings.{k}", problems, minimum=1)
+            x = _number(v, setting(k), problems, minimum=1)
             if x is not None:
                 s_kwargs[k] = int(x)
         else:
-            x = _number(v, f"settings.{k}", problems)
+            x = _number(v, setting(k), problems)
             if x is not None:
                 # 1 is a whole share for international_share, but for a limit it
-                # looks like 1%, and near_term_limit 1 would mean no limit at all
-                top = 1.0 if k == "international_share" else 1.0 - 1e-12
+                # looks like 1%, and near_term_limit 1 would mean no limit at all;
+                # "100%" is written on purpose
+                top = 1.0 if k == "international_share" or _is_percent(v) else 1.0 - 1e-12
                 if x > top:
-                    problems.append(f"settings.{k}: {x:g} looks like a percent; "
-                                    f"write 15% as 0.15"
+                    problems.append(_too_big(v, x, setting(k))
                                     + (', or "none" for no limit of their own'
-                                       if k == "near_term_limit" else ""))
+                                       if k == "near_term_limit" and not _is_percent(v)
+                                       else ""))
                 s_kwargs[k] = x
     settings = Settings(**s_kwargs)
 
@@ -251,6 +350,7 @@ def parse(data: dict, *, today: _dt.date | None = None, source: str | None = Non
         ra = _clean(ra or {})
         name = str(ra.get("name") or "").strip() or f"Account {i + 1}"
         where = f"account '{name}'"
+        ra, a_written = _read_names(ra, ACCOUNT_NAMES, where, problems)
         for k in sorted(set(ra) - _ACCOUNT_KEYS):
             warnings.append(f"{where}: unknown key '{k}' ignored")
         if name in names:
@@ -258,8 +358,9 @@ def parse(data: dict, *, today: _dt.date | None = None, source: str | None = Non
         names.add(name)
         atype = account_type(ra.get("type"))
         if atype is None:
-            problems.append(f"{where}: type '{ra.get('type')}' is not one of "
-                            f"{', '.join(ACCOUNT_TYPES)}")
+            problems.append(f"{where}: type '{ra.get('type')}' is not an account type; "
+                            f"use taxable, ira, roth_ira, 401k, roth_401k, 403b, 457, tsp, "
+                            f"sep_ira, simple_ira or hsa")
             atype = "taxable"
         acct = Account(
             name=name, type=atype, employer_plan=employer_plan(ra.get("type"), name),
@@ -277,19 +378,25 @@ def parse(data: dict, *, today: _dt.date | None = None, source: str | None = Non
             seen.add(h.symbol)
             acct.holdings.append(h)
         for rc in ra.get("contributions") or []:
-            rc = _clean(rc or {})
+            rc, c_written = _read_names(_clean(rc or {}), CONTRIBUTION_NAMES,
+                                        f"{where} contribution", problems)
             sym = str(rc.get("symbol") or "").strip().upper()
             amt = _number(rc.get("amount"), f"{where} contribution", problems)
             if not sym or amt is None:
-                problems.append(f"{where}: each contribution needs a symbol and an amount")
+                problems.append(f"{where}: each contribution needs a symbol and "
+                                f"{c_written.get('amount', CONTRIBUTION_NAMES['amount'])}")
                 continue
-            every = str(rc.get("every") or "month").lower()
-            if every not in ("month", "year", "paycheck", "week", "quarter"):
-                warnings.append(f"{where}: contribution frequency '{every}' read as monthly")
+            how = str(rc.get("every") or "monthly").strip().lower()
+            every = HOW_OFTEN.get(how)
+            if every is None:
+                warnings.append(f"{where}: contribution "
+                                f"{c_written.get('every', CONTRIBUTION_NAMES['every'])} "
+                                f"'{how}' read as monthly")
                 every = "month"
             acct.contributions.append({"symbol": sym, "amount": amt, "every": every})
             if acct.menu and sym not in acct.menu:
-                warnings.append(f"{where}: contribution goes to {sym}, which is not on the menu")
+                warnings.append(f"{where}: contribution goes to {sym}, which is not in "
+                                f"{a_written.get('menu', ACCOUNT_NAMES['menu'])}")
         for rb in ra.get("recent_buys") or []:
             rb = _clean(rb or {})
             sym = str(rb.get("symbol") or "").strip().upper()
@@ -301,19 +408,20 @@ def parse(data: dict, *, today: _dt.date | None = None, source: str | None = Non
 
     for n in settings.near_term_accounts or []:
         if n not in names:
-            problems.append(f"settings.near_term_accounts: no account named '{n}'")
+            problems.append(f"{setting('near_term_accounts')}: no account named '{n}'")
 
+    keep_name = top_written.get("keep", TOP_NAMES["keep"])
     keep: list[dict[str, Any]] = []
     for rk in data.get("keep") or []:
-        rk = _clean(rk or {})
+        rk, _ = _read_names(_clean(rk or {}), KEEP_NAMES, keep_name, problems)
         acct_name, sym = str(rk.get("account") or ""), str(rk.get("symbol") or "").upper()
-        amt = _number(rk.get("at_least", 0), f"keep {acct_name}/{sym}", problems)
+        amt = _number(rk.get("at_least", 0), f"{keep_name} {acct_name}/{sym}", problems)
         acct = next((a for a in accounts if a.name == acct_name), None)
         if acct is None:
-            problems.append(f"keep: no account named '{acct_name}'")
+            problems.append(f"{keep_name}: no account named '{acct_name}'")
             continue
         if not any(h.symbol == sym for h in acct.holdings):
-            warnings.append(f"keep: {sym} is not held in '{acct_name}'")
+            warnings.append(f"{keep_name}: {sym} is not held in '{acct_name}'")
         keep.append({"account": acct_name, "symbol": sym, "at_least": amt or 0.0})
 
     if problems:
@@ -329,30 +437,39 @@ def _holding(rh: dict, where: str, acct: Account, problems: list[str],
         problems.append(f"{where}: a holding has no symbol")
         return None
     what = f"{where} {sym}"
+    rh, written = _read_names(rh, HOLDING_NAMES, what, problems)
+
+    def name(k: str) -> str:
+        """A key as messages name it: the way the file wrote it."""
+        return written.get(k) or HOLDING_NAMES.get(k, k)
+
     for k in sorted(set(rh) - _HOLDING_KEYS):
         warnings.append(f"{what}: unknown key '{k}' ignored")
     h = Holding(
         symbol=sym,
         shares=_number(rh.get("shares"), f"{what} shares", problems),
-        value=_number(rh.get("value"), f"{what} value", problems),
-        price=_number(rh.get("price"), f"{what} price", problems),
+        value=_number(rh.get("value"), f"{what} {name('value')}", problems),
+        price=_number(rh.get("price"), f"{what} {name('price')}", problems),
         proxy=(str(rh["proxy"]).strip().upper() if rh.get("proxy") else None),
-        yield_=_number(rh.get("yield"), f"{what} yield", problems),
-        cap_gain_payout=_number(rh.get("cap_gain_payout"), f"{what} cap_gain_payout", problems),
-        state_tax_free=(bool(rh["state_tax_free"]) if "state_tax_free" in rh else None),
+        yield_=_number(rh.get("yield"), f"{what} {name('yield')}", problems),
+        cap_gain_payout=_number(rh.get("cap_gain_payout"), f"{what} {name('cap_gain_payout')}",
+                                problems),
+        state_tax_free=(_yes_no(rh["state_tax_free"], f"{what} {name('state_tax_free')}",
+                                problems) if "state_tax_free" in rh else None),
     )
     for x, k in ((h.yield_, "yield"), (h.cap_gain_payout, "cap_gain_payout")):
-        if x is not None and x >= 1:
-            problems.append(f"{what} {k}: {x:g} looks like a percent; write 4.1% as 0.041")
+        if x is not None and (x > 1 if _is_percent(rh[k]) else x >= 1):
+            problems.append(_too_big(rh[k], x, f"{what} {name(k)}", "4.1%"))
     for i, rl in enumerate(rh.get("lots") or []):
-        rl = _clean(rl or {})
         lw = f"{what} purchase {i + 1}"
+        rl, l_written = _read_names(_clean(rl or {}), PURCHASE_NAMES, lw, problems)
+        cost_name = l_written.get("cost", PURCHASE_NAMES["cost"])
         if any(rl.get(k) is None for k in ("date", "shares", "cost")):
-            problems.append(f"{lw}: needs date, shares and cost")
+            problems.append(f"{lw}: needs date, shares and {cost_name}")
             continue
         d = _date(rl["date"], lw, problems, today)
         sh = _number(rl["shares"], f"{lw} shares", problems)
-        cost = _number(rl["cost"], f"{lw} cost", problems)
+        cost = _number(rl["cost"], f"{lw} {cost_name}", problems)
         if sh is not None and sh <= 0:
             problems.append(f"{lw}: shares must be above 0")
             continue
@@ -369,12 +486,12 @@ def _holding(rh: dict, where: str, acct: Account, problems: list[str],
             warnings.append(f"{what}: purchases are only used in taxable accounts; ignored here")
             h.lots = []
     if h.shares is None and h.value is None and sym not in CASH_SYMBOLS:
-        problems.append(f"{what}: give shares, purchases, or a value")
+        problems.append(f"{what}: give shares, {name('lots')} or {name('value')}")
     if sym in CASH_SYMBOLS and h.value is None:
         if h.shares is not None:
             h.value = h.shares
         else:
-            problems.append(f"{what}: give the cash amount as value")
+            problems.append(f"{what}: give the cash amount as {name('value')}")
     return h
 
 
@@ -390,54 +507,54 @@ def load(path: str, *, today: _dt.date | None = None) -> Household:
 # --------------------------------------------------------------------------
 # template
 # --------------------------------------------------------------------------
+def _pct(x: float) -> str:
+    return f"{x * 100:g}%"
+
+
+# Every setting but the what-if checks' horizon, at its default, so that nothing
+# the plan or the check uses is hidden.
+_DEFAULTS = Settings()
 TEMPLATE: dict[str, Any] = {
-    "_comment": [
-        "Household file for `uv run python -m household check`. Keys starting with _ are comments.",
-        "Rates are fractions: 15% is 0.15. Delete any setting to use its default.",
-        "Account types: taxable, traditional (IRA, 401(k), 403(b)), roth, hsa.",
-        "Taxable accounts: list each purchase (lot) with date, shares and total cost.",
-        "Mutual funds on average cost: enter one purchase at the average cost.",
-        "Import purchases from a broker CSV: uv run python -m household import lots.csv --account Brokerage",
-        "A fund with no public ticker: give its value (or shares and price) and a similar public fund as proxy.",
-        "Uninvested cash: symbol CASH with a value.",
-        "settings.limit: the most your money may lose in one calendar year, such as 2008 or "
-        "2022 (0.10 is 10%). You choose it: `plan` shows what each limit means and asks for "
-        "yours (Enter keeps this one), and `check` uses 10% until you set it.",
-        "settings.international_share: the part of your stocks the planner keeps in "
-        "international stocks, give or take 5 points; null keeps today's share.",
-        "settings.near_term_limit: the most the accounts whose money you may need soon may "
-        "lose together in a calendar year (null: the same as limit; \"none\": no limit of "
-        "their own). `plan` shows what each choice means and asks. Those accounts are "
-        "settings.near_term_accounts (null: every taxable account; []: none).",
-        "A 401(k), 403(b) or 457 with no menu only buys funds it already holds: list its "
-        "funds under menu.",
-    ],
     "settings": {
-        "limit": None,
-        "federal_income": 0.24, "federal_gains": 0.15, "state": 0.05, "surtax": False,
-        "withdrawal_tax": 0.29, "inflation": 0.025,
-        "expected_returns": dict(DEFAULT_EXPECTED_RETURNS),
-        "company_warning": 0.10, "international_share": None,
-        "near_term_accounts": None, "near_term_limit": None,
+        "max_loss_in_one_year_all_accounts": _pct(_DEFAULTS.limit),
+        "max_loss_in_one_year_taxable_accounts": _pct(_DEFAULTS.limit),
+        "taxable_accounts_limit_applies_to": ALL_TAXABLE,
+        "federal_income_tax_bracket": _pct(_DEFAULTS.federal_income),
+        "federal_long_term_capital_gains_tax_rate": _pct(_DEFAULTS.federal_gains),
+        "state_income_tax_rate": _pct(_DEFAULTS.state),
+        "pays_net_investment_income_tax": False,
+        "tax_rate_on_traditional_ira_and_401k_withdrawals": _pct(_DEFAULTS.withdrawal_tax),
+        "share_of_foreign_dividends_that_are_qualified":
+            _pct(_DEFAULTS.international_qualified),
+        "count_taxable_accounts_after_tax_on_gains": False,
+        "expected_inflation_per_year": _pct(_DEFAULTS.inflation),
+        "expected_yearly_returns_before_inflation":
+            {k: _pct(v) for k, v in DEFAULT_EXPECTED_RETURNS.items()},
+        "warn_if_one_company_is_over": _pct(_DEFAULTS.company_warning),
+        "plan_limit_per_company": "none",
+        "target_international_share_of_stocks": SAME_AS_TODAY,
     },
     "accounts": [
         {"name": "Brokerage", "type": "taxable",
          "holdings": [
-             {"symbol": "VTI", "lots": [{"date": "2019-03-01", "shares": 100, "cost": 14800}]},
+             {"symbol": "VTI",
+              "purchases": [{"date": "2019-03-01", "shares": 100, "total_cost": 14800}]},
              {"symbol": "VUSXX", "shares": 20000},
-             {"symbol": "CASH", "value": 1500}],
-         "reinvest_dividends": ["VTI"],
-         "recent_buys": []},
-        {"name": "401(k)", "type": "traditional",
+             {"symbol": "CASH", "total_value": 1500}],
+         "dividends_reinvested_for": ["VTI"]},
+        {"name": "401(k)", "type": "401k",
          "holdings": [
              {"symbol": "VFIAX", "shares": 300},
-             {"symbol": "STABLE VALUE", "value": 25000, "proxy": "SHV",
-              "_comment": "no public ticker: SHV stands in for its history and yield"}],
-         "menu": ["VFIAX", "VBTLX", "VTIAX", "STABLE VALUE"],
-         "contributions": [{"symbol": "VFIAX", "amount": 1000, "every": "month"}]},
-        {"name": "Roth IRA", "type": "roth", "holdings": [{"symbol": "QQQ", "shares": 50}]},
+             {"symbol": "STABLE VALUE", "total_value": 25000, "similar_public_fund": "SHV"}],
+         "funds_available_to_buy": ["VFIAX", "VBTLX", "VTIAX", "STABLE VALUE"],
+         "contributions": [{"symbol": "VFIAX", "dollars_each_time": 1000,
+                            "how_often": "monthly"}]},
+        {"name": "Roth IRA", "type": "roth_ira",
+         "holdings": [{"symbol": "QQQ", "shares": 50}],
+         "purchases_in_the_last_30_days": []},
     ],
-    "keep": [{"account": "Brokerage", "symbol": "VUSXX", "at_least": 20000}],
+    "holdings_to_keep": [
+        {"account": "Brokerage", "symbol": "VUSXX", "keep_at_least_dollars": 20000}],
 }
 
 

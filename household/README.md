@@ -12,9 +12,9 @@ parts that take a lot of lookups or arithmetic by hand:
 - **"Your money" view.** A traditional account counts at 71% by default,
   because 29% goes to tax when the money comes out. Every percentage is shown
   on both the broker's numbers and on your money.
-- **Companies counted through funds.** One stock's total is the shares you
-  hold directly plus its weight inside every stock fund you hold, in every
-  account.
+- **Companies counted through funds.** One company's total is the shares you
+  hold directly plus its weight in the top 10 holdings of every stock fund you
+  hold (the list Yahoo gives), in every account.
 - **Losses in 2008, 2020 and 2022.** Each holding's own calendar-year return
   is weighted by your money. A single stock uses its own loss (AAPL fell
   56.9% in 2008), not its index's. Any holding without 2008 data gets a
@@ -71,31 +71,147 @@ included.
 
 ## The input file
 
-The file is one JSON document. `python -m household template` writes a filled-in
-example. Rates are fractions, so 15% is `0.15`. Keys that start with `_` are
-comments.
+The file is one JSON document. `python -m household template` writes an
+example that lists every setting at its default. Percentages are written with
+a percent sign, such as `"15%"`; a fraction such as `0.15` works too. Any key
+that starts with `_`, such as `"_note"`, is ignored, so it can hold notes.
 
-| Part | Keys |
+One term comes up several times. **Your money** counts traditional (pre-tax)
+accounts after the tax due when the money comes out: at 29%, $100,000 in a
+401(k) counts as $71,000.
+
+**Top level**
+
+| Field | What it is |
 |---|---|
-| `settings` | `limit` (yours to set: `plan` asks for it, and Enter keeps this one), `federal_income` (0.24), `federal_gains` (0.15), `state` (0.05), `surtax` (false), `withdrawal_tax` (federal income + state), `inflation` (0.025), `expected_returns`, `company_warning` (0.10), `unrealised_gains_tax` (false), `company_cap` (none; planner only), `international_share` (planner only; `null`, the default, keeps today's share), `near_term_accounts` (planner only; `null`, the default, means every taxable account; `[]` means none), `near_term_limit` (planner only; `null`, the default, means the household's limit; `"none"` means no limit of their own; `plan` asks for it) |
-| account | `name`, `type` (`taxable`, `traditional`, `roth`, `hsa`; `ira`, `401k`, `joint` and similar are accepted), `holdings`, `menu` (the funds a 401(k) can buy; without one, a 401(k), 403(b), 457 or TSP buys only the funds it holds), `contributions`, `reinvest_dividends`, `recent_buys` |
-| holding | `symbol`; `shares` or `lots` or `value`; optional `price`, `proxy`, `yield`, `cap_gain_payout`, `state_tax_free` |
-| lot (purchase) | `date`, `shares`, `cost` (total dollars). Needed in taxable accounts only. |
-| `keep` | `account`, `symbol`, `at_least`. The planner keeps at least this much of the holding. |
+| `settings` | The numbers the check and the plan use: loss limits, tax rates, expected returns and warnings. |
+| `accounts` | One entry per account, each with its holdings. |
+| `holdings_to_keep` | Holdings the plan must not sell below a dollar amount. |
+
+**`settings`**
+
+| Field | In the template | What it means |
+|---|---|---|
+| `max_loss_in_one_year_all_accounts` | `"10%"` | The most all your accounts together may lose in a calendar year like 2008, 2020 or 2022, counted on your money. The check says whether today's holdings stay within it, and the plan stays within it. `plan` asks for it each time; Enter keeps this value. |
+| `max_loss_in_one_year_taxable_accounts` | `"10%"` | The same limit for your taxable accounts together, counted on their own money. `"none"` means they have no limit of their own. If the line is missing, the all-accounts limit is used. Plan only; `plan` asks for it too. |
+| `taxable_accounts_limit_applies_to` | `"all taxable accounts"` | Which accounts the line above covers: every taxable account, a list of account names such as `["Brokerage"]`, or `[]` for none. Plan only. |
+| `federal_income_tax_bracket` | `"24%"` | Your federal rate on interest, non-qualified dividends and short-term gains (held a year or less). |
+| `federal_long_term_capital_gains_tax_rate` | `"15%"` | Your federal rate on qualified dividends and long-term gains (held over a year). |
+| `state_income_tax_rate` | `"5%"` | Your state rate, added to all investment income except US Treasury interest. Muni-bond interest pays only this rate. |
+| `pays_net_investment_income_tax` | `false` | `true` if you pay the extra 3.8% federal tax on investment income (income over $200,000 single or $250,000 married filing jointly). It adds 3.8% to everything except muni interest. |
+| `tax_rate_on_traditional_ira_and_401k_withdrawals` | `"29%"` | The tax you expect to pay when money comes out of traditional (pre-tax) accounts. Their balances count as your money at 1 minus this rate. If the line is missing, it's your federal bracket plus your state rate. |
+| `share_of_foreign_dividends_that_are_qualified` | `"70%"` | The part of international stock dividends taxed at the long-term rate. The rest is taxed at your income rate. |
+| `count_taxable_accounts_after_tax_on_gains` | `false` | If `true`, the check also subtracts the tax you'd owe if you sold everything in your taxable accounts today. Gains and losses net out, and a net loss counts only up to $3,000. |
+| `expected_inflation_per_year` | `"2.5%"` | Only used to show returns after inflation in the reports. |
+| `expected_yearly_returns_before_inflation` | stocks `"7%"`, bonds `"4.5%"`, cash `"4%"`, real_estate `"6%"`, commodities `"4%"`, other `"5%"` | A rough yearly return for each kind of holding. The plan uses them to compare choices, and the check shows them for each holding. Bond and cash funds use what they pay now instead, so the bonds and cash numbers only apply to a fund that pays nothing and to the bond part of a mixed fund. |
+| `warn_if_one_company_is_over` | `"10%"` | The check warns when one company is more than this share of your money. It counts the company's shares you own plus its part of each fund's top 10 holdings (see "Companies" under "How the numbers are computed"). Check only. |
+| `plan_limit_per_company` | `"none"` | The plan keeps every company at or below this share, counted the same way. `"none"` means no limit. |
+| `target_international_share_of_stocks` | `"same as today"` | The share of your stocks the plan keeps in international stocks, give or take 5 points. `"same as today"` keeps today's share. |
+| `horizon_years_for_whatif_checks` | not written; 5 | How many years ahead what-if's own checks look inside `check`. The plan doesn't use it. |
+
+**Each account**
+
+| Field | What it means |
+|---|---|
+| `name` | Your name for the account. The reports use it, and so do `holdings_to_keep`, `taxable_accounts_limit_applies_to` and `import --account`. Each account needs a different name. |
+| `type` | How the account is taxed. **`taxable`** (or `brokerage`, `individual`, `joint`, `trust`): tax every year on payouts, and on gains when you sell. **`traditional`, `ira`, `401k`, `403b`, `457`, `tsp`, `sep_ira`, `simple_ira`:** no tax inside; counted after the withdrawal tax. **`roth_ira`, `roth_401k`, `hsa`:** no tax inside and counted in full. `401k`, `403b`, `457` and `tsp` also tell the plan the account can only buy from its fund list. So does a `traditional` account whose name says 401(k), 403(b), 457 or TSP. |
+| `holdings` | What the account holds (fields below). |
+| `funds_available_to_buy` | The funds the plan may buy in this account, such as a 401(k)'s fund list. Without it, a 401(k), 403(b), 457 or TSP buys only funds it already holds. Other accounts buy from SPYM, IDEV, IEMG, AGG and SGOV, or from a fund of the same kind they already hold. |
+| `contributions` | Money that goes into the account regularly (fields below). The plan report splits it among the funds the account should hold after the plan. |
+| `dividends_reinvested_for` | Symbols whose dividends are reinvested automatically in this account. |
+| `purchases_in_the_last_30_days` | Each recent buy: `symbol`, `date`, and optionally `shares`. |
+
+The last three fields are used for wash sales. If you sell at a loss within 30
+days of buying the same fund or stock, the loss can't be deducted that year.
+The check and the plan flag such sales, and they count contributions and
+reinvested dividends as buys.
+
+**Each holding**
+
+| Field | What it means |
+|---|---|
+| `symbol` | The ticker, such as `VTI`. Use `CASH` for uninvested cash. A fund with no public ticker can have any name, such as `"STABLE VALUE"`. |
+| `shares` | How many shares you own. Not needed if you give `purchases` (their total is used) or `total_value`. |
+| `purchases` | Each purchase you still hold (fields below). Only needed in taxable accounts, to work out the tax on selling; ignored in other accounts. |
+| `total_value` | The holding's dollar value, for cash or a fund with no public price. It's used as is. |
+| `price_per_share` | Used instead of Yahoo's latest price. |
+| `similar_public_fund` | A public fund whose past returns, kind and yield stand in for a fund with no ticker, such as SHV for a stable-value fund. |
+| `yearly_yield` | What the holding pays out in a year as a share of its value, such as `"4.1%"`. Used instead of Yahoo's figure. |
+| `yearly_capital_gains_payout` | The gains a mutual fund pays out each year as a share of its value. They're taxed every year in a taxable account. If the line is missing: for a mutual fund, 0.3% (index and target-date funds) or 3% (other funds), times the fund's stock share; 0 for everything else. |
+| `exempt_from_state_tax` | `true` if the holding's interest is free of state tax, as with US Treasury funds. The check spots Treasury funds by itself; this line overrides that. |
+
+**Each purchase** (inside `purchases`)
+
+| Field | What it means |
+|---|---|
+| `date` | The day you bought, as `"YYYY-MM-DD"`. More than a year ago means a long-term gain. |
+| `shares` | The shares from that purchase that you still hold. |
+| `total_cost` | The dollars you paid in total for those shares, not per share. |
+
+`python -m household import` fills in a taxable account's purchases from your
+broker's cost-basis CSV (see "Run it").
+
+**Each contribution** (inside `contributions`)
+
+| Field | What it means |
+|---|---|
+| `symbol` | The fund the money buys. |
+| `dollars_each_time` | The amount each time. |
+| `how_often` | `"monthly"` (the default if missing), `"every paycheck"`, `"weekly"`, `"quarterly"` or `"yearly"`. |
+
+**Each entry in `holdings_to_keep`**
+
+| Field | What it means |
+|---|---|
+| `account` | The account's name. |
+| `symbol` | The holding. |
+| `keep_at_least_dollars` | The plan keeps at least this many dollars of the holding. |
+
+Files written with the earlier, shorter names still work. Each reads as its
+new name, and giving both names for one thing is an error:
+
+| Earlier name | Name now |
+|---|---|
+| `limit` | `max_loss_in_one_year_all_accounts` |
+| `near_term_limit` | `max_loss_in_one_year_taxable_accounts` |
+| `near_term_accounts` | `taxable_accounts_limit_applies_to` |
+| `federal_income` | `federal_income_tax_bracket` |
+| `federal_gains` | `federal_long_term_capital_gains_tax_rate` |
+| `state` | `state_income_tax_rate` |
+| `surtax` | `pays_net_investment_income_tax` |
+| `withdrawal_tax` | `tax_rate_on_traditional_ira_and_401k_withdrawals` |
+| `international_qualified` | `share_of_foreign_dividends_that_are_qualified` |
+| `unrealised_gains_tax` | `count_taxable_accounts_after_tax_on_gains` |
+| `inflation` | `expected_inflation_per_year` |
+| `expected_returns` | `expected_yearly_returns_before_inflation` |
+| `company_warning` | `warn_if_one_company_is_over` |
+| `company_cap` | `plan_limit_per_company` |
+| `international_share` | `target_international_share_of_stocks` |
+| `horizon_years` | `horizon_years_for_whatif_checks` |
+| `menu` | `funds_available_to_buy` |
+| `reinvest_dividends` | `dividends_reinvested_for` |
+| `recent_buys` | `purchases_in_the_last_30_days` |
+| `lots`, and `cost` in each | `purchases`, and `total_cost` in each |
+| `value`, `price`, `proxy` | `total_value`, `price_per_share`, `similar_public_fund` |
+| `yield`, `cap_gain_payout`, `state_tax_free` | `yearly_yield`, `yearly_capital_gains_payout`, `exempt_from_state_tax` |
+| `amount`, `every` (in a contribution) | `dollars_each_time`, `how_often` |
+| `keep`, and `at_least` in each | `holdings_to_keep`, and `keep_at_least_dollars` in each |
 
 Special cases:
-- **A 401(k) fund with no public ticker:** give `value` (or `shares` and
-  `price`) and a similar public fund as `proxy`. The proxy supplies its
-  history, class and yield.
-- **Uninvested cash:** use symbol `CASH` with a `value`.
-- **A broker on average cost:** for a mutual fund, enter one lot at the
+- **A 401(k) fund with no public ticker:** give `total_value` (or `shares`
+  and `price_per_share`) and a similar public fund as `similar_public_fund`.
+  That fund supplies its history, class and yield.
+- **Uninvested cash:** use symbol `CASH` with a `total_value`.
+- **A broker on average cost:** for a mutual fund, enter one purchase at the
   average cost.
 
 The check stops and lists every problem at once when:
 - a holding's purchases don't add up to its share count;
 - a date is in the future;
 - an account type is unknown;
-- a rate looks like a percent (`15` instead of `0.15`).
+- a rate looks like a percent written as a plain number (`15` instead of
+  `"15%"`), or a percent is over 100%;
+- one thing is given under both its earlier and its new name.
 
 It warns, and carries on, about:
 - unknown keys, such as `share` instead of `shares`;
@@ -206,9 +322,9 @@ run on live Yahoo data to check recognition:
 - taxable, Roth and HSA: 1.0;
 - traditional: 1 − the withdrawal tax.
 
-With `unrealised_gains_tax` on, the tax on selling every taxable purchase is
-also taken off. Gains and losses net across the household, and a net loss
-counts only for the $3,000 a year that can reduce other income.
+With `count_taxable_accounts_after_tax_on_gains` on, the tax on selling every
+taxable purchase is also taken off. Gains and losses net across the household,
+and a net loss counts only for the $3,000 a year that can reduce other income.
 
 **Yearly loss check.** For each holding:
 1. Take its return from the last close of the previous year to the last
@@ -220,7 +336,7 @@ less than 90% of your money covered is not judged. This is the same rule as
 what-if's.
 
 **Which history stands in.** The first rule that applies:
-1. Your `proxy`. It is used in every year.
+1. Your `similar_public_fund`. It is used in every year.
 2. Money-market funds and cash: SHV, in every year.
 3. Otherwise the holding's own data, for every year it covers.
 
@@ -250,6 +366,14 @@ market value), and never more than that company's weight. The estimate is only m
 
 Target-date funds hold other funds, so the companies inside them are not
 counted.
+
+The top 10 is enough for the 10% warning. A company outside a fund's top 10
+is smaller than the fund's 10th-largest holding. In December 2026 that was
+1.72% of an S&P 500 fund (VOO), 1.55% of a total-market fund (VTI), 2.95% of
+QQQ and 0.66% of a total-international fund (VXUS). So even with all your
+money in QQQ, a company outside its top 10 is under 2.95% of your money. Only
+a company in some fund's top 10, or one you hold directly, can come near 10%,
+and both are counted.
 
 **Tax.** Yearly tax on a taxable holding is value × yield × the rate for its
 kind of income. Mutual-fund capital-gain payouts are added at the long-term
@@ -286,11 +410,11 @@ chooses what to sell (in a taxable account, which purchases) and what to buy
 with the money, so that:
 - the household's loss on your money in each of 2008, 2020 and 2022 stays
   within the limit you set;
-- the loss on the money you may need soon (every taxable account, unless the
-  file lists others) stays within a limit of its own: the household's, unless
-  you set another;
+- the loss on your taxable accounts together (or the accounts the file lists
+  under `taxable_accounts_limit_applies_to`) stays within a limit of their own,
+  `max_loss_in_one_year_taxable_accounts`;
 - international stocks stay near their share of your stocks today, give or
-  take 5 points, unless you set `international_share`;
+  take 5 points, unless you set `target_international_share_of_stocks`;
 - every sale is worth at least $1,000 over 10 years after its tax, moving
   cash included; otherwise the holding stays as it is;
 - the tax due now is as small as possible and the expected growth over 10
@@ -308,7 +432,7 @@ uv run python -m household plan household/private/household.json --tax-budget 50
 
 Before it plans, `plan` shows the plan at several loss limits and asks for
 yours (see "The loss limit is your choice" below). Then it does the same for
-the money you may need soon (see "The money you may need soon").
+your taxable accounts (see "The loss limit for your taxable accounts").
 
 The report goes next to the input file as `household_plan.md` and
 `household_plan.json`; both are git-ignored. It has:
@@ -316,12 +440,12 @@ The report goes next to the input file as `household_plan.md` and
   reason: payouts taxed every year (an option-income fund such as JEPI grows
   about 4.7% a year after tax in a taxable account, against 6.8% for SPYM), a
   larger fall in a past bad year than the fund that replaces it (with a
-  pointer to `keep` if you want to hold on to it), or the household's loss
+  pointer to `holdings_to_keep` if you want to hold on to it), or the household's loss
   limit;
 - what each sale is worth: the expected gain it adds over 10 years, after the
   yearly tax, less the tax due now, compared with the best plan that keeps the
-  holding; or "needed for your loss limit" (or the limit for the money you may
-  need soon) when no plan that keeps it is within the limit. When keeping it
+  holding; or "needed for your loss limit" (or the limit for your taxable
+  accounts) when no plan that keeps it is within the limit. When keeping it
   would mean selling another holding instead, the report names that holding:
   the other sale counts $1,000 too, so such a sale can be worth less than
   $1,000 and still be made;
@@ -333,9 +457,10 @@ The report goes next to the input file as `household_plan.md` and
 - the plan again at loss limits of 5%, 10%, 15% and 20% (and yours): stocks,
   the loss in the worst past year in percent and dollars, the expected gain a
   year and the tax due now;
-- the losses of the money you may need soon on its own, and of your other
-  accounts, before and after; and the plan again at other limits for that
-  money (1% to 5% in 1% steps, the household's limit, yours and none);
+- the losses of your taxable accounts on their own, and of your other
+  accounts, before and after; and the plan again at other limits for the
+  taxable accounts (1% to 5% in 1% steps, the household's limit, yours and
+  none);
 - each account before and after;
 - the tax due now, and the losses and the mix before and after;
 - a wash-sale calendar;
@@ -344,14 +469,14 @@ The report goes next to the input file as `household_plan.md` and
 
 Options for `plan`:
 - `--limit 15` sets the loss limit and skips the question;
-- `--near-limit 10` sets the limit for the money you may need soon (`none`
-  for no limit of its own) and skips that question;
+- `--near-limit 10` sets the limit for your taxable accounts (`none` for no
+  limit of their own) and skips that question;
 - `--tax-budget 5000` caps the tax due now, in dollars. The report then also
   shows the plan with a $0 cap and with no cap, side by side;
 - `--no-whatif`, `--refresh` and `--out DIR` work as for `check`.
 
-`settings.company_cap` (for example `0.12`) adds a cap on any one company,
-counted through funds the same way the check counts it.
+`settings.plan_limit_per_company` (for example `"12%"`) adds a cap on any one
+company, counted through funds the same way the check counts it.
 
 ### The loss limit is your choice
 
@@ -359,8 +484,8 @@ The limit is the most your money may lose in a calendar year such as 2008 or
 2022. There is no right default: it trades a smaller loss in a bad year for a
 smaller gain in ordinary years, and it sets how much of your money goes into
 stocks. So `plan` asks for it before it plans. It first works out the plan at
-limits of 5%, 10%, 15% and 20%, and at the household file's `settings.limit`
-if it has one. For the made-up household below (fixed data):
+limits of 5%, 10%, 15% and 20%, and at the household file's
+`max_loss_in_one_year_all_accounts` if it has one. For the made-up household below (fixed data):
 
 ```text
    Limit  Stocks  Worst year and its loss        Expected gain a year  Tax due now
@@ -375,8 +500,10 @@ Planning with a 12.5% loss limit ...
 
 Enter keeps the file's limit; 10, 10% and 0.10 all mean 10%. A wrong answer
 is asked again. `--limit` skips the question, and so does running `plan`
-without a terminal, for example from a script; it then needs `settings.limit`
-in the file. The template leaves `limit` empty.
+without a terminal, for example from a script; it then uses
+`max_loss_in_one_year_all_accounts` from the file. The template sets it and
+`max_loss_in_one_year_taxable_accounts` to 10%, so the file always shows both
+limits; `plan` still asks for both.
 
 These numbers are for calendar years, before rounding to whole shares. The
 report repeats the table after planning, with each limit aimed as far below
@@ -395,7 +522,7 @@ Going from 15% to 10% gives up $3,545 of expected gain a year to lose $43,414
 less in a year like 2008, and costs $5,957 of tax now because the taxable
 account has to sell stocks with gains.
 
-### The money you may need soon
+### The loss limit for your taxable accounts
 
 The household's limit is judged on all your money together. With only that
 limit, the planner puts the stocks where they cost the least tax: in the
@@ -404,15 +531,15 @@ while a taxable account is all stocks. That is a problem if you may need the
 taxable money in the next few years.
 
 So the taxable accounts get a loss limit of their own, judged on their money
-alone. By default it is the household's limit. `settings.near_term_accounts`
-lists other accounts instead (`[]` for none), and `settings.near_term_limit`
-sets another limit (`"none"` for no limit of their own). `plan` asks for it
-after the household's limit. A made-up household has $100,000 of cash in a
+alone: `max_loss_in_one_year_taxable_accounts` (`"none"` for no limit of
+their own; a file without it uses the household's limit).
+`taxable_accounts_limit_applies_to` lists other accounts instead (`[]` for
+none). `plan` asks for the limit after the household's. A made-up household has $100,000 of cash in a
 taxable account and $400,000 in a traditional IRA (fixed data, from the
 tests):
 
 ```text
-Brokerage is the account whose money you may need soon (your taxable account). With only the
+Brokerage is your taxable account. With only the
 household's limit, the planner may put most of the stocks in it, where they often cost
 the least tax. A limit of its own keeps it safer; the stocks then go to your other accounts.
 The plan at a few limits for Brokerage, the household at 15% (calendar years only):
@@ -431,7 +558,7 @@ Planning with a 15% loss limit, Brokerage 10% on its own ...
 ```
 
 The table goes from 1% to 5% in 1% steps, then the household's limit, the
-file's `near_term_limit` if it sets one, and none. Any number is an answer,
+file's `max_loss_in_one_year_taxable_accounts` if it sets one, and none. Any number is an answer,
 such as 10 here.
 
 With no limit of its own, Brokerage would be all stocks (SPYM) and would have
@@ -459,9 +586,10 @@ it needs to be, and the report says so.
 
 ### Results: the plan's made-up household
 
-The example file leaves `international_share` as `null`, so the planner keeps
-today's share of international stocks: none, as in the plan document's
-example. It sets `near_term_accounts` to `[]`, so the household is one pool,
+The example file sets `target_international_share_of_stocks` to
+`"same as today"`, so the planner keeps today's share of international stocks:
+none, as in the plan document's example. It sets
+`taxable_accounts_limit_applies_to` to `[]`, so the household is one pool,
 also as in the plan document. Without that line the taxable account would get
 a 15% limit of its own, and the planner would sell all its AAPL ($17,000 of
 tax) and $13,000 of MSFT ($1,560): AAPL fell 56.9% in 2008 and MSFT 44%.
@@ -558,7 +686,8 @@ and $1,081 of yearly tax. On the same fixed data the planner gets 40.2%,
     for an S&P 500 fund ("Large Blend");
   - no account buys individual stocks;
   - international stocks stay within 5 points of their share of your stocks
-    today, or of `international_share` if you set it, counted on your money.
+    today, or of `target_international_share_of_stocks` if you set it,
+    counted on your money.
     Every stock fund is assumed to return the same 7%, so without this rule
     the three past years would pick between US and international funds. The
     rule gives way only where meeting it would cost more than 25 cents per
@@ -573,11 +702,11 @@ and $1,081 of yearly tax. On the same fixed data the planner gets 40.2%,
     wins unless the other is worth $1,000 more for each extra sale: in the
     tests, moving $39,128 of cash into AGG is worth $670 and is made, because
     keeping the cash would mean selling a $2,500 JEPI holding instead;
-  - `keep` amounts stay;
+  - `holdings_to_keep` amounts stay;
   - each year's loss on your money stays within the limit, using the same
-    yearly numbers as the check; so does the loss on the money you may need
-    soon, on its own money, within its own limit;
-  - if set, no company above `company_cap` and no more tax now than
+    yearly numbers as the check; so does the loss on your taxable accounts,
+    on their own money, within their own limit;
+  - if set, no company above `plan_limit_per_company` and no more tax now than
     `--tax-budget`;
   - a holding sold at a loss is not bought in any account. "The same holding"
     means the same ticker, the same company, or a fund in the same near-copy
@@ -606,7 +735,7 @@ and $1,081 of yearly tax. On the same fixed data the planner gets 40.2%,
   shown.
 - **Checks after rounding:** the planned holdings go through the check again,
   with the yearly numbers and with what-if's daily data, for the household and
-  for the money you may need soon on its own. If either is past its limit, the
+  for your taxable accounts on their own. If either is past its limit, the
   planner aims that limit lower by what was missed, plus 0.1 point, and solves
   again (at most 4 times). If aiming a limit lower can't be met, that limit is
   held at the last aim that could be met, and the other is still aimed lower.
@@ -622,7 +751,7 @@ under a second.
 
 ## Tests
 
-`tests/test_household.py` has 60 tests and `tests/test_planner.py` 70. Neither
+`tests/test_household.py` has 80 tests and `tests/test_planner.py` 80. Neither
 uses the network. Yahoo data is replaced by fixed data: the same returns,
 yields and fund weights that produced the plan's example. The check's tests
 reproduce:
@@ -637,6 +766,11 @@ They also cover:
 - a stand-in for every young holding;
 - tax by kind of income, including option-income funds such as JEPI;
 - validation of the input file;
+- the names in the file: the template uses only the new names and lists every
+  setting, a file with the earlier names reads exactly the same, one thing
+  under both names is an error, percents such as `"15%"` are read and
+  checked, words such as `"none"` and `"same as today"` are read, and an
+  import writes the new names into an older file;
 - the CSV import (including skipped lines, the per-share cost option,
   columns whose name only starts like a known one, such as "Cost Basis
   Method", and a failed write) and the template;
@@ -662,8 +796,8 @@ also check:
 - a 401(k) without a menu buys only its own funds; an IRA without one still
   gets the core funds; 401(k), 403(b), 457 and TSP accounts are recognised by
   type or name;
-- `plan` stops without a loss limit, `--limit` supplies one, and the template
-  leaves it empty;
+- `plan` stops without a loss limit and `--limit` supplies one; the template
+  states both limits;
 - `plan` shows the plan at each limit and asks for yours: Enter keeps the
   file's limit, a wrong answer is asked again, `--limit` skips the question,
   and no answer plans nothing; 10, 10%, 12.5% and 0.1 are read as limits;
@@ -673,12 +807,12 @@ also check:
 - what each sale is worth in the example, and a sale the loss limit needs;
 - why cash goes into stocks, shown only when the plan moves cash into stocks;
 - the table of other loss limits, including a limit between its rows;
-- a stock sold for its 2008 fall, and `keep` holding it;
+- a stock sold for its 2008 fall, and `holdings_to_keep` holding it;
 - a wash-sale flag only for a fund in the same category (none for SPYM after
   a JEPI loss);
 - the smallest purchase is a flat amount;
 - cash already in an account is spent, not listed as a trade;
-- the money you may need soon: by default the taxable account keeps the
+- the taxable accounts' limit: by default the taxable account keeps the
   household's 15% on its own (all SPYM as one pool; SPYM and AGG with its
   own limit), "none" shows it without a limit, 5% holds it to 5%, and the
   report's group sections and tables; which accounts form the group, and
@@ -688,7 +822,7 @@ also check:
   answer asked again, `--near-limit`, no answer plans nothing).
 
 ```bash
-uv run pytest -q      # 210 passed
+uv run pytest -q      # 240 passed
 ```
 
 ## Known limits
@@ -709,10 +843,10 @@ uv run pytest -q      # 210 passed
 - **Planner returns are ballpark:** at 9% a year for stocks the example plan
   sells AAPL for $17,000 of tax; at 5% or 7% it doesn't. The report shows both
   so you can see how much the answer depends on this.
-- **The money you may need soon is whole accounts:** if you may need
+- **The taxable accounts' limit covers whole accounts:** if you may need
   $20,000 of a $100,000 taxable account, the whole account gets the limit.
-  List the accounts with `near_term_accounts`, or set the limit to what the
-  whole account may lose.
+  List the accounts with `taxable_accounts_limit_applies_to`, or set the
+  limit to what the whole account may lose.
 - **One date:** the planner plans today's trades only. It doesn't spread gains
   over several tax years.
 - **Three past years:** the loss check says nothing about a different kind of

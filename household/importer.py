@@ -206,7 +206,9 @@ def merge_into(household_path: str, account: str, lots: dict[str, list[dict]],
             h = {"symbol": sym}
             holdings.append(h)
         before = _shares_in_file(h)
-        h["lots"] = sorted(ls, key=lambda l: l["date"])
+        h.pop("lots", None)                 # an older file's name for the purchases
+        h["purchases"] = [{"date": l["date"], "shares": l["shares"], "total_cost": l["cost"]}
+                          for l in sorted(ls, key=lambda l: l["date"])]
         h["shares"] = round(sum(l["shares"] for l in ls), 6)
         summary["symbols"][sym] = {"purchases": len(ls), "shares": h["shares"],
                                    "shares_before": before,
@@ -225,7 +227,7 @@ def _shares_in_file(h: dict) -> float | None:
             return None
     if num(h.get("shares")) is not None:
         return num(h.get("shares"))
-    lots = h.get("lots")
+    lots = h.get("purchases", h.get("lots"))
     counts = [num(l.get("shares")) if isinstance(l, dict) else None
               for l in (lots if isinstance(lots, list) else [])]
     return sum(counts) if counts and None not in counts else None

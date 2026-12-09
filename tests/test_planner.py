@@ -336,7 +336,7 @@ def test_employer_plan_without_menu_buys_only_its_own_funds(market):
     # an IRA without a menu still gets the core funds
     assert "IDEV" in buys(res, "IRA") and buys(res, "IRA") <= set(planner.CORE_FALLBACK.values())
     assert res["menu_missing"] == [{"account": "Work 401k", "funds": ["VFIAX", "VMFXX"]}]
-    assert "**Work 401k has no fund menu in the household file**" in plan_report.markdown(res)
+    assert "**Work 401k has no funds_available_to_buy in the household file**" in plan_report.markdown(res)
 
 
 def test_plan_needs_your_loss_limit(market, tmp_path, monkeypatch, capsys):
@@ -357,14 +357,19 @@ def test_plan_needs_your_loss_limit(market, tmp_path, monkeypatch, capsys):
     assert json.loads((tmp_path / "household_plan.json").read_text())["limit"] == .1
 
 
-def test_template_leaves_the_limit_to_you(tmp_path):
+def test_template_states_both_loss_limits(tmp_path):
     p = str(tmp_path / "household.json")
     schema.write_template(p)
     with open(p) as f:
-        raw = json.load(f)
-    assert raw["settings"]["limit"] is None and raw["settings"]["international_share"] is None
+        raw = json.load(f)["settings"]
+    assert raw["max_loss_in_one_year_all_accounts"] == "10%"
+    assert raw["max_loss_in_one_year_taxable_accounts"] == "10%"
+    assert raw["target_international_share_of_stocks"] == "same as today"
     hh = schema.load(p, today=th.TODAY)
-    assert not hh.limit_given and hh.settings.international_share is None
+    s = hh.settings
+    assert hh.limit_given and s.limit == pytest.approx(.10)
+    assert s.near_term_limit == pytest.approx(.10) and s.near_term_accounts is None
+    assert s.international_share is None and s.company_cap is None
 
 
 def test_other_loss_limits(example):
@@ -398,7 +403,7 @@ def test_sold_for_its_past_losses_and_keep(market):
     (t,) = [t for t in res["trades"] if t["symbol"] == "AAPL"]
     assert t["reason"].startswith("fell 57% in 2008, against 37% for SPYM: without it the "
                                   "household can hold more stocks within the loss limit")
-    assert 'list it under "keep"' in t["reason"]
+    assert 'list it under "holdings_to_keep"' in t["reason"]
     kept = plan(two_accounts(cash, roth_aapl, keep=[
         {"account": "Roth", "symbol": "AAPL", "at_least": 100_000}]), market)
     assert not [t for t in kept["trades"] if t["symbol"] == "AAPL"]
@@ -640,7 +645,7 @@ def test_the_taxable_accounts_have_a_limit_of_their_own(market, soon):
 
 def test_the_report_shows_each_group(soon):
     text = plan_report.markdown(soon)
-    assert ("Brokerage, the money you may need soon, has a limit of its own: 15% "
+    assert ("Brokerage, your taxable account, has a limit of its own: 15% "
             "(the household's).") in text
     assert ("- **Brokerage on its own:** 2008 +2.8% → -15.0%, 2020 +0.8% → +11.7%, "
             "2022 +0.9% → -13.1%: within its own 15% limit in every judged year. "
@@ -671,7 +676,7 @@ def test_a_limit_of_their_own_none_or_lower(market):
     assert [(r["limit"], r["yours"]) for r in none["near_table"]] == [
         (.01, False), (.02, False), (.03, False), (.04, False), (.05, False), (.15, False),
         (None, True)]
-    assert ("Brokerage, the money you may need soon, has no limit of its own"
+    assert ("Brokerage, your taxable account, has no limit of its own"
             in plan_report.markdown(none))
     low = plan(soon_and_later({"near_term_limit": .05}), market)
     assert (low["near"]["limit"], low["near"]["set"]) == (.05, True)
@@ -702,13 +707,13 @@ def test_which_accounts_and_limit(market):
 
 @pytest.mark.parametrize("settings, problem", [
     ({"near_term_accounts": "Brokerage"},
-     "settings.near_term_accounts: give a list of account names"),
+     'settings.near_term_accounts: give "all taxable accounts", a list of account names'),
     ({"near_term_accounts": ["Brokrage"]},
      "settings.near_term_accounts: no account named 'Brokrage'"),
     ({"near_term_limit": 10}, "settings.near_term_limit: 10 looks like a percent"),
     # 1 would otherwise mean no limit at all, not 1%
     ({"near_term_limit": 1}, 'settings.near_term_limit: 1 looks like a percent; write 15% '
-                             'as 0.15, or "none" for no limit of their own'),
+                             'as "15%", or "none" for no limit of their own'),
     ({"near_term_limit": "ten"}, "settings.near_term_limit: 'ten' is not a number")])
 def test_near_term_settings_are_checked(settings, problem):
     with pytest.raises(schema.InputError) as e:
@@ -869,8 +874,7 @@ def test_plan_asks_for_the_limit_of_the_money_you_may_need_soon(market, tmp_path
     assert cli.main(args) == 0
     out = capsys.readouterr().out
     assert out.count("Reading prices and fund data") == 1
-    assert "Brokerage is the account whose money you may need soon (your taxable account)." \
-        in out
+    assert "Brokerage is your taxable account. With only the" in out
     assert "<- the household's limit" in out
     assert "Planning with a 15% loss limit, Brokerage 15% on its own" in out
     assert "Brokerage on its own: 2008 +2.8% -> -15.0%" in out
@@ -906,5 +910,5 @@ def test_plan_asks_for_the_limit_of_the_money_you_may_need_soon(market, tmp_path
     # no answer: nothing planned
     answers[:] = [""]
     assert cli.main(args) == 1
-    assert "No limit given for the accounts you may need soon; nothing planned." in \
+    assert "No limit given for your taxable accounts; nothing planned." in \
         capsys.readouterr().err

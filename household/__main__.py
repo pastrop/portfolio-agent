@@ -9,12 +9,12 @@
 Before it plans, `plan` asks two questions, each after a table of what the plan
 would look like at several answers:
 
-  * the loss limit for the whole household (5%, 10%, 15%, 20% and the household
-    file's); Enter keeps the file's ``settings.limit``;
-  * the limit for the accounts whose money you may need soon, on their own: every
-    taxable account unless ``settings.near_term_accounts`` lists others.  Enter
-    keeps the file's ``settings.near_term_limit``, or else uses the household's
-    limit; "none" gives them no limit of their own.
+  * the loss limit for all accounts together (5%, 10%, 15%, 20% and the household
+    file's); Enter keeps the file's ``max_loss_in_one_year_all_accounts``;
+  * the loss limit for the taxable accounts together (or the accounts listed under
+    ``taxable_accounts_limit_applies_to``).  Enter keeps the file's
+    ``max_loss_in_one_year_taxable_accounts``, or else uses the household's limit;
+    "none" gives them no limit of their own.
 
 ``--limit`` skips the first question and ``--near-limit`` the second.  Running it
 without a terminal skips both (it then uses the file's settings and needs its
@@ -139,11 +139,11 @@ def _ask_near_limit(hh, market, tax_budget: float | None):
     s, who = hh.settings, nt["label"]
     one = len(nt["accounts"]) == 1
     them, are = ("it", "is") if one else ("them", "are")
-    which = ("your taxable account" + ("" if one else "s")
-             if s.near_term_accounts is None else "listed in the household file")
-    print(f"\n{who} {are} the account{'' if one else 's'} whose money you may need soon "
-          f"({which}). With only the\nhousehold's limit, the planner may put most of the "
-          f"stocks in {them}, where they often cost\nthe least tax. A limit of "
+    which = (f"your taxable account{'' if one else 's'}" if s.near_term_accounts is None
+             else f"the account{'' if one else 's'} listed under "
+                  f"{schema.SETTING_NAMES['near_term_accounts']}")
+    print(f"\n{who} {are} {which}. With only the\nhousehold's limit, the planner may put "
+          f"most of the stocks in {them}, where they often cost\nthe least tax. A limit of "
           f"{'its' if one else 'their'} own keeps {them} safer; the stocks then go to your "
           f"other accounts.\nThe plan at a few limits for {who}"
           f"{'' if one else ' together'}, the household at {_limit_text(s.limit)} "
@@ -257,7 +257,7 @@ def _plan(args) -> int:
                 print(reading)
             near = _ask_near_limit(hh, market, args.tax_budget)
             if near is NO_ANSWER:
-                print("No limit given for the accounts you may need soon; nothing planned.",
+                print("No limit given for your taxable accounts; nothing planned.",
                       file=sys.stderr)
                 return 1
             hh.settings.near_term_limit = near
@@ -309,7 +309,9 @@ def _template(args) -> int:
         print(exc, file=sys.stderr)
         return 1
     print(f"Wrote {path}. Fill in your accounts, then run:\n"
-          f"  uv run python -m household check {path}")
+          f"  uv run python -m household check {path}\n"
+          f"To fill in a taxable account's purchases from your broker's cost-basis CSV:\n"
+          f"  uv run python -m household import lots.csv --account Brokerage --into {path}")
     return 0
 
 
@@ -358,9 +360,8 @@ def main(argv: list[str] | None = None) -> int:
     pl.add_argument("--limit", type=_limit_arg,
                     help="loss limit, e.g. 15 or 0.15 for 15%%; skips the question")
     pl.add_argument("--near-limit", type=_near_arg,
-                    help="loss limit for the accounts whose money you may need soon, on their "
-                         "own (every taxable account unless the file lists them), e.g. 10 or "
-                         "none; skips that question")
+                    help="loss limit for your taxable accounts together (or the accounts the "
+                         "file lists for it), e.g. 10 or none; skips that question")
     pl.add_argument("--tax-budget", type=float,
                     help="most tax due now, in dollars; the report also shows $0 and no limit")
     pl.add_argument("--no-whatif", action="store_true", help="skip what-if's daily-data checks")

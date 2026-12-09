@@ -224,7 +224,8 @@ def _history(positions, market, px, chains, warnings) -> None:
         if cands and cands[0].source == "your file":
             p.stand_in = cands[0]
             if _blend_return(px, p.stand_in.tickers, first) is None:
-                warnings.append(f"{p.symbol}: your proxy {p.holding.proxy} has no {first} data")
+                warnings.append(f"{p.symbol}: the similar_public_fund you gave, "
+                                f"{p.holding.proxy}, has no {first} data")
         else:
             for c in cands:
                 if all(year_return(px[t] if t in px.columns else None, first) is not None
@@ -547,7 +548,8 @@ def whatif_inputs(positions: list[Position]) -> dict[str, Any]:
             notes.append(f"uninvested cash is shown as {real}")
         elif r.meta_symbol and r.meta_symbol != p.symbol:
             real = r.meta_symbol
-            notes.append(f"{p.symbol} has no public ticker; shown as its proxy {real}")
+            notes.append(f"{p.symbol} has no public ticker; shown as {real}, a similar "
+                         f"public fund")
         elif r.meta_symbol:
             real = p.symbol
         else:
