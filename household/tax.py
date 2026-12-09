@@ -46,8 +46,10 @@ def yearly_tax(r: Recognition, value: float, s: Settings) -> dict[str, float]:
 
 
 def expected_return(r: Recognition, s: Settings) -> float:
-    """Ballpark yearly return.  Bonds and cash earn what they pay now (their
-    yield); everything else earns the ballpark return for its class."""
+    """Ballpark yearly return.  Bonds and cash earn their yield: today's market
+    yield for the kinds of fund rates.py describes, else what the fund paid over the
+    past year (Yahoo) or your setting.  Everything else earns the ballpark return for
+    its class."""
     if r.split and r.split.keys() <= {"bonds", "cash"} and r.yield_ > 0:
         return r.yield_
     er = s.expected_returns

@@ -144,7 +144,8 @@ def core_recognitions(market, s) -> tuple[dict[str, str], dict[str, C.Recognitio
     """The core choice for each kind of holding, and what it is (its category)."""
     core = core_funds()
     return core, {b: C.recognise(Holding(symbol=sym), market,
-                                 international_qualified=s.international_qualified)
+                                 international_qualified=s.international_qualified,
+                                 inflation=s.inflation)
                   for b, sym in core.items()}
 
 
@@ -314,7 +315,8 @@ def _candidate_positions(hh: Household, positions: list[K.Position], market, tod
     for a, sym in wanted:
         if sym not in recs:
             recs[sym] = C.recognise(Holding(symbol=sym), market,
-                                    international_qualified=s.international_qualified)
+                                    international_qualified=s.international_qualified,
+                                    inflation=s.inflation)
         r = recs[sym]
         if not r.recognised or r.kind in ("unknown", "stock", "cash"):
             continue
@@ -1383,7 +1385,10 @@ def make_plan(hh: Household, market, *, today: _dt.date | None = None,
         "cash_sold": sum(t["dollars"] for t in trades
                          if t["action"] == "sell" and assets[t["asset"]].bucket == "cash"),
         "binding_years": list(binding),
-        "cash_yield": {"symbol": ref.symbol, "yield": ref.rec.yield_} if ref else None,
+        "cash_yield": ({"symbol": ref.symbol, "yield": ref.rec.yield_,
+                        "source": ref.rec.yield_source} if ref else None),
+        "fund_yields": K.fund_yields(a.rec for a in assets),
+        "treasury": K.today_rates(market),
         "international": {"before": now["intl_share"], "after": planned["intl_share"]},
     }
 

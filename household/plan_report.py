@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .render import TYPE_LABEL, _num, money, pct
+from .render import TYPE_LABEL, _num, fund_yield_lines, money, pct, returns_text
 from .schema import CASH_SYMBOLS
 
 
@@ -418,14 +418,16 @@ def markdown(res: dict[str, Any]) -> str:
             push(f"- {x['account']} {x['symbol']}: {x['why']}.")
         push("")
 
+    L.extend(fund_yield_lines(res.get("fund_yields") or [], res.get("treasury") or {}))
+
     # ---- how --------------------------------------------------------------
     push("## How it was worked out")
     push("")
     push(f"- **Goal:** the most expected growth of your money over "
          f"{res['horizon_years']} years, after the yearly tax on payouts in taxable accounts, "
          f"minus the tax on sales, minus {pct(res['trade_cost'])} of each dollar traded. "
-         f"Ballpark returns: stocks {pct(s['expected_returns']['stocks'])}; bonds and cash "
-         f"earn their current yield.")
+         f"Ballpark returns: stocks {pct(s['expected_returns']['stocks'])}; "
+         f"{returns_text(res)}.")
     split = res.get("international_share")
     whose = ("the share you set" if res.get("international_share_set", True)
              else "today's share")
@@ -494,8 +496,11 @@ def _why_cash(res: dict[str, Any]) -> str:
     up = a["mix"]["stocks"]["your_share"] > b["mix"]["stocks"]["your_share"] + 5e-3
     if not (res.get("cash_sold", 0) >= 0.5 and up and cy and er is not None):
         return ""
+    earns = {"today's rates": "earns at today's rates",
+             "your file": "earns by your setting"}.get(cy.get("source"),
+                                                       "paid over the past year")
     text = (f"the plan assumes stocks return {pct(er, digits=0)} a year, against the "
-            f"{pct(cy['yield'], digits=2)} {cy['symbol']} pays now.")
+            f"{pct(cy['yield'], digits=2)} {cy['symbol']} {earns}.")
     years = {y["year"]: y for y in a["years"]}
     bind = [y for y in res.get("binding_years") or [] if y in years]
     if bind:

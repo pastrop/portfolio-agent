@@ -48,8 +48,8 @@ Options for `check`:
   neither the file nor `--limit` sets one, `check` uses 10% and says so in the
   report;
 - `--no-whatif` skips what-if's daily-data checks;
-- `--refresh` ignores the Yahoo cache in `household/.cache/` (prices are kept
-  1 day and fund data 7 days).
+- `--refresh` ignores the cache in `household/.cache/` (prices and today's
+  interest rates are kept 1 day, fund data 7 days).
 
 Options for `import`:
 - `--account NAME` names the account, which is created if it isn't in the
@@ -398,8 +398,69 @@ capital or capital gains, which is taxed less, so 29% is the high end.
 Capital-gain payouts are ballpark: 0.3% a year for index mutual funds, 3% for
 active stock mutual funds, 0% for ETFs.
 
+**What cash and bond funds earn.** Yahoo's yield for a fund is what it paid over
+the past 12 months. That is a poor guide to what it earns from now on. When rates
+move it lags: on 9 December 2026 a 3-month Treasury bill paid 4.38%, while SGOV,
+which holds such bills, showed 3.62%. And a bond fund's payouts leave out what its
+bonds gain as they near maturity, if they were bought below face value. So cash and
+bond funds earn today's market yield instead:
+
+| Kind of fund | Earns a year |
+|---|---|
+| Money-market funds; Treasury-bill funds (SGOV) | today's yield on the Treasury bills they hold: 3 months, or the range in the fund's name ("0-3 Month": 1.5 months) |
+| Treasury funds | today's Treasury yield for the typical time to maturity of the fund's bonds |
+| Bond funds that also hold corporate bonds | the same, plus their share in corporate bonds × what corporate bonds of the same years to maturity pay more than Treasuries today |
+| Inflation-protected funds | today's yield of inflation-protected Treasuries over inflation, plus your `expected_inflation_per_year` |
+
+Each fund's fee is taken off. The typical time to maturity and share in corporate
+bonds come from the indexes such funds follow:
+
+| Morningstar category | Years | In corporate bonds |
+|---|---:|---:|
+| Short Government | 2 | — |
+| Intermediate Government | 5 | — |
+| Long Government | 15 | — |
+| Short-Term Bond | 3 | 30% |
+| Intermediate Core Bond, Intermediate-Term Bond | 8.5 | 25% |
+| Intermediate Core-Plus Bond | 8.5 | 35% |
+| Long-Term Bond | 23 | 55% |
+| Corporate Bond | 11 | 100% |
+| Inflation-Protected Bond | 7.5 | — |
+| Short-Term Inflation-Protected Bond | 2.5 (the 5-year yield: the shortest the Treasury publishes) | — |
+
+A range in the fund's name replaces the typical years: "1-3 Year" is 2 years,
+"7-10 Year" 8.5, "20+ Year" 25. A fund named Treasury or Government counts no
+corporate bonds; one named Corporate counts all of them.
+
+What corporate bonds pay more than Treasuries depends on their years to maturity.
+On 8 December 2026 it was 0.67% at 1–3 years, 0.84% at 3–5, 0.99% at 5–7, 1.14% at
+7–10 and at 10–15, and 1.12% over 15 years. Each range counts at its middle (over 15
+at 20 years), with a straight line between them: at 3 years, halfway between 0.67%
+and 0.84%, 0.755%.
+
+For example, a total bond fund (AGG) on 9 December 2026: 8.5-year Treasury 4.88% +
+25% × 1.14% − 0.03% fee = 5.135%, where Yahoo showed 4.14%. Mortgage bonds are
+counted like Treasuries, so such funds come out a little low: about 0.1 point for a
+total bond fund.
+
+Municipal, high-yield, bank-loan, mortgage, multisector, international and other
+bond funds, and ultrashort funds that hold corporate bonds, keep Yahoo's figure:
+Treasury yields don't describe them well enough. A `"yield"` you give a holding
+in the household file is used as it is.
+
+The yields come from two public sources that need no key: the US Treasury's daily
+yield curves (home.treasury.gov) and the ICE BofA US Corporate indexes' extra yield
+over Treasuries, overall and by years to maturity (FRED, fred.stlouisfed.org). The
+requests carry no personal data. If they can't be downloaded, an older copy is used.
+Without the Treasury's curves every fund keeps Yahoo's figure, and the report says
+so. Without the figures by years, the overall one is used (0.95% on 8 December
+2026); without that too, the corporate part is left out and each fund's line says
+so. Both reports list each cash and bond fund
+under "What cash and bond funds earn", with how its yield was worked out and Yahoo's
+figure beside it.
+
 **After tax and inflation.**
-- Stocks are assumed to return 7%; bonds and cash return their current yield.
+- Stocks are assumed to return 7%; bonds and cash earn the yield above.
 - In a taxable account, the yearly tax is taken off that return.
 - In a tax-free account it isn't. In a traditional account the withdrawal tax
   is already taken off "your money".
@@ -452,9 +513,9 @@ The report goes next to the input file as `household_plan.md` and
   the other sale counts $1,000 too, so such a sale can be worth less than
   $1,000 and still be made;
 - when the plan moves cash into stocks, why: stocks are assumed to return 7%
-  a year against what the cash fund pays now (4.10% for VUSXX in December
-  2026), the loss limit sets how much, and the share in stocks if stocks
-  returned 5% instead;
+  a year against what the cash fund earns at today's rates (4.38% for VUSXX on
+  9 December 2026), the loss limit sets how much, and the share in stocks if
+  stocks returned 5% instead;
 - the expected gain a year on your money, before and after;
 - the plan again at loss limits of 5%, 10%, 15% and 20% (and yours): stocks,
   the loss in the worst past year in percent and dollars, the expected gain a
@@ -718,7 +779,8 @@ and $1,081 of yearly tax. On the same fixed data the planner gets 40.2%,
 - **What it aims for:** the most expected growth of your money over 10
   years, after the yearly tax on payouts in taxable accounts, minus the tax on
   sales, minus 0.1% of every dollar traded. Stocks are assumed to return 7%;
-  bonds and cash return their current yield. The 0.1% covers spreads and stops
+  cash and bond funds earn today's market yields (see "What cash and bond funds
+  earn" above). The 0.1% covers spreads and stops
   trades for tiny gains.
 - **Which purchases it sells:** the ones with the least tax per dollar. In the
   tests it sells a $5,000 loss first, then a $3,000 long-term gain (taxed at
@@ -755,10 +817,10 @@ under a second.
 
 ## Tests
 
-`tests/test_household.py` has 86 tests and `tests/test_planner.py` 80. Neither
-uses the network. Yahoo data is replaced by fixed data: the same returns,
-yields and fund weights that produced the plan's example. The check's tests
-reproduce:
+`tests/test_household.py` has 86 tests, `tests/test_planner.py` 80 and
+`tests/test_rates.py` 38. None uses the network. Yahoo data is replaced by
+fixed data: the same returns, yields and fund weights that produced the plan's
+example. The check's tests reproduce:
 - the mix: 80.0/15.0/5.0 on the broker's numbers and 80.3/13.9/5.8 on your money;
 - AAPL at 16.5% and MSFT at 9.5%;
 - the losses: 2008 −32.2%, 2020 +29.8%, 2022 −20.4%, and −14.9% for the taxable account alone;
@@ -826,9 +888,16 @@ also check:
   aimed lower is held while the household's is still aimed lower; and `plan`'s
   second question (Enter follows the household's limit, "none", a wrong
   answer asked again, `--near-limit`, no answer plans nothing).
+- what cash and bond funds earn at today's rates (`tests/test_rates.py`, on
+  the Treasury's curves of 9 December 2026): each kind of fund and its fee, the
+  years in a fund's name, corporate bonds' extra yield by years to maturity,
+  inflation-protected funds below 5 years, the kinds that keep Yahoo's figure,
+  your own `"yield"`, reading the Treasury's and FRED's files (a missing day,
+  last year's file in early January, a failed download keeping the old copy),
+  and both reports' "What cash and bond funds earn".
 
 ```bash
-uv run pytest -q      # 246 passed
+uv run pytest -q      # 284 passed
 ```
 
 ## Known limits
@@ -862,7 +931,9 @@ uv run pytest -q      # 246 passed
 - **Overlap is partly estimated:** it uses Yahoo's top-10 lists. When a fund's
   list shows only one of Alphabet's two share classes, the other class is
   missed.
-- **Yields:** stocks use the coming year's dividend over the price; funds use
-  Yahoo's figure. If Yahoo has none, the yield is a ballpark: 1.2% for US
+- **Yields:** stocks use the coming year's dividend over the price. Cash and
+  bond funds use today's market yields where Treasury yields describe them, and
+  hold them for the whole 10 years: if rates fall, cash earns less. Other funds
+  use Yahoo's figure. If Yahoo has none, the yield is a ballpark: 1.2% for US
   stocks, 4.2% for bonds, 0.5% for uninvested cash.
 - **Not tax advice.**

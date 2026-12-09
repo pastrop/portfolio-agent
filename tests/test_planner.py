@@ -517,7 +517,8 @@ def test_why_cash_goes_into_stocks(market, example):
     assert buys(res) == {"SPYM", "AGG"}
     text = plan_report.markdown(res)
     assert ("- **Why cash goes into stocks:** the plan assumes stocks return 7% a year, "
-            "against the 4.10% VUSXX pays now. Your 15% loss limit sets how much: with ") in text
+            "against the 4.10% VUSXX paid over the past year. Your 15% loss limit sets how much: "
+            "with ") in text
     assert "If stocks returned 5%, the plan would put" in text
     # the example sells stocks: no such line
     assert "Why cash goes into stocks" not in plan_report.markdown(example)
