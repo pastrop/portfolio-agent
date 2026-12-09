@@ -81,7 +81,8 @@ class Settings:
     near_term_accounts: list[str] | None = None  # planner: accounts whose money you may need
                                                  # soon; None: every taxable account; []: none
     near_term_limit: float | None = None    # planner: the most those accounts may lose together
-                                            # in a calendar year; None: the same as limit;
+                                            # in a calendar year; None ("same as all
+                                            # accounts" in the file): the same as limit;
                                             # NO_LIMIT ("none" in the file): no limit of their own
 
     def __post_init__(self):
@@ -172,6 +173,7 @@ KEEP_NAMES = {"at_least": "keep_at_least_dollars"}
 # words the file may use instead of a number
 ALL_TAXABLE = "all taxable accounts"        # taxable_accounts_limit_applies_to
 SAME_AS_TODAY = "same as today"             # target_international_share_of_stocks
+SAME_AS_ALL = "same as all accounts"        # max_loss_in_one_year_taxable_accounts
 HOW_OFTEN = {"monthly": "month", "month": "month", "yearly": "year", "annually": "year",
              "year": "year", "quarterly": "quarter", "quarter": "quarter",
              "weekly": "week", "week": "week", "every paycheck": "paycheck",
@@ -318,6 +320,8 @@ def parse(data: dict, *, today: _dt.date | None = None, source: str | None = Non
             else:
                 problems.append(f'{setting(k)}: give "{ALL_TAXABLE}", a list of account '
                                 f'names such as ["Brokerage"], or [] for none')
+        elif word == SAME_AS_ALL and k == "near_term_limit":
+            s_kwargs[k] = None                      # follows the household's limit
         elif word == "none" and k in ("near_term_limit", "company_cap"):
             s_kwargs[k] = NO_LIMIT if k == "near_term_limit" else None
         elif word == SAME_AS_TODAY and k == "international_share":

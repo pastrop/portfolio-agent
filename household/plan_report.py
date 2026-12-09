@@ -664,5 +664,6 @@ def _push_near_table(push, res: dict[str, Any], near: dict[str, Any]) -> None:
                      f"as this plan was.")
     push(note + " To change the limit, answer the question `plan` asks, or set "
          "settings.max_loss_in_one_year_taxable_accounts in the household file (\"none\" "
-         f"for no limit of {_own(near)}).")
+         f"for no limit of {_own(near)}, \"same as all accounts\" to follow the "
+         f"household's limit).")
     push("")

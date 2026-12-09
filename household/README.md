@@ -93,7 +93,7 @@ accounts after the tax due when the money comes out: at 29%, $100,000 in a
 | Field | In the template | What it means |
 |---|---|---|
 | `max_loss_in_one_year_all_accounts` | `"10%"` | The most all your accounts together may lose in a calendar year like 2008, 2020 or 2022, counted on your money. The check says whether today's holdings stay within it, and the plan stays within it. `plan` asks for it each time; Enter keeps this value. |
-| `max_loss_in_one_year_taxable_accounts` | `"10%"` | The same limit for your taxable accounts together, counted on their own money. `"none"` means they have no limit of their own. If the line is missing, the all-accounts limit is used. Plan only; `plan` asks for it too. |
+| `max_loss_in_one_year_taxable_accounts` | `"10%"` | The same limit for your taxable accounts together, counted on their own money. `"none"` means they have no limit of their own. `"same as all accounts"` makes it follow the all-accounts limit, as leaving the line out does. Plan only; `plan` asks for it too. |
 | `taxable_accounts_limit_applies_to` | `"all taxable accounts"` | Which accounts the line above covers: every taxable account, a list of account names such as `["Brokerage"]`, or `[]` for none. Plan only. |
 | `federal_income_tax_bracket` | `"24%"` | Your federal rate on interest, non-qualified dividends and short-term gains (held a year or less). |
 | `federal_long_term_capital_gains_tax_rate` | `"15%"` | Your federal rate on qualified dividends and long-term gains (held over a year). |
@@ -534,7 +534,8 @@ taxable money in the next few years.
 
 So the taxable accounts get a loss limit of their own, judged on their money
 alone: `max_loss_in_one_year_taxable_accounts` (`"none"` for no limit of
-their own; a file without it uses the household's limit).
+their own, `"same as all accounts"` to follow the household's limit, as a file
+without the line does).
 `taxable_accounts_limit_applies_to` lists other accounts instead (`[]` for
 none). `plan` asks for the limit after the household's. A made-up household has $100,000 of cash in a
 taxable account and $400,000 in a traditional IRA (fixed data, from the
@@ -817,7 +818,8 @@ also check:
 - cash already in an account is spent, not listed as a trade;
 - the taxable accounts' limit: by default the taxable account keeps the
   household's 15% on its own (all SPYM as one pool; SPYM and AGG with its
-  own limit), "none" shows it without a limit, 5% holds it to 5%, and the
+  own limit), "none" shows it without a limit, "same as all accounts"
+  follows the household's limit, 5% holds it to 5%, and the
   report's group sections and tables; which accounts form the group, and
   the file's settings checked; a sale its limit needs; a limit that can't be
   aimed lower is held while the household's is still aimed lower; and `plan`'s

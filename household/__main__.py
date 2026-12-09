@@ -13,8 +13,9 @@ would look like at several answers:
     file's); Enter keeps the file's ``max_loss_in_one_year_all_accounts``;
   * the loss limit for the taxable accounts together (or the accounts listed under
     ``taxable_accounts_limit_applies_to``).  Enter keeps the file's
-    ``max_loss_in_one_year_taxable_accounts``, or else uses the household's limit;
-    "none" gives them no limit of their own.
+    ``max_loss_in_one_year_taxable_accounts``, or else uses the household's limit
+    (as "same as all accounts" in the file does); "none" gives them no limit of
+    their own.
 
 ``--limit`` skips the first question and ``--near-limit`` the second.  Running it
 without a terminal skips both (it then uses the file's settings and needs its

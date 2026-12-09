@@ -694,6 +694,11 @@ def test_a_limit_of_their_own_none_or_lower(market):
 def test_which_accounts_and_limit(market):
     assert soon_and_later({"near_term_limit": "None"}).settings.near_term_limit == \
         schema.NO_LIMIT
+    # "same as all accounts" follows the household's limit, as leaving it out does
+    same = planner.near_term(soon_and_later(
+        {"max_loss_in_one_year_taxable_accounts": "Same as all accounts"}))
+    assert (same["limit"], same["set"]) == (.15, False)
+    assert soon_and_later({"near_term_limit": "same as all accounts"}) == soon_and_later()
     # the whole household at the household's limit is no group of its own
     assert planner.near_term(soon_and_later({"near_term_accounts": ["Brokerage", "IRA"]})) \
         is None
