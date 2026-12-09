@@ -751,7 +751,7 @@ under a second.
 
 ## Tests
 
-`tests/test_household.py` has 80 tests and `tests/test_planner.py` 80. Neither
+`tests/test_household.py` has 81 tests and `tests/test_planner.py` 80. Neither
 uses the network. Yahoo data is replaced by fixed data: the same returns,
 yields and fund weights that produced the plan's example. The check's tests
 reproduce:
@@ -769,8 +769,9 @@ They also cover:
 - the names in the file: the template uses only the new names and lists every
   setting, a file with the earlier names reads exactly the same, one thing
   under both names is an error, percents such as `"15%"` are read and
-  checked, words such as `"none"` and `"same as today"` are read, and an
-  import writes the new names into an older file;
+  checked, words such as `"none"` and `"same as today"` are read, a null
+  `exempt_from_state_tax` is the same as leaving it out, and an import writes
+  the new names into an older file;
 - the CSV import (including skipped lines, the per-share cost option,
   columns whose name only starts like a known one, such as "Cost Basis
   Method", and a failed write) and the template;
@@ -822,7 +823,7 @@ also check:
   answer asked again, `--near-limit`, no answer plans nothing).
 
 ```bash
-uv run pytest -q      # 240 passed
+uv run pytest -q      # 241 passed
 ```
 
 ## Known limits

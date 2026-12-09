@@ -231,6 +231,9 @@ def _too_big(v, x: float, what: str, example: str = "15%") -> str:
 
 
 def _yes_no(v, what: str, problems: list[str]) -> bool | None:
+    """true/false (or yes/no); null is the same as leaving the key out."""
+    if v is None:
+        return None
     if isinstance(v, bool):
         return v
     word = str(v).strip().lower()

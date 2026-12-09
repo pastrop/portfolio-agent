@@ -698,6 +698,20 @@ def test_words_the_file_may_use_instead_of_numbers():
     assert s.international_share is None and s.near_term_accounts is None and s.surtax is True
 
 
+def test_exempt_from_state_tax_null_is_the_same_as_leaving_it_out():
+    def read(key, value):
+        h = {"symbol": "SGOV", "shares": 1, key: value}
+        return schema.parse({"accounts": [{"name": "A", "type": "roth", "holdings": [h]}]},
+                            today=TODAY).accounts[0].holdings[0].state_tax_free
+    assert read("exempt_from_state_tax", None) is None and read("state_tax_free", None) is None
+    assert read("exempt_from_state_tax", "no") is False
+    assert read("exempt_from_state_tax", "Yes") is True
+    with pytest.raises(schema.InputError) as e:
+        read("exempt_from_state_tax", "maybe")
+    assert e.value.problems == [
+        "account 'A' SGOV exempt_from_state_tax: 'maybe' is not true or false"]
+
+
 @pytest.mark.parametrize("how_often, every, warned", [
     ("monthly", "month", False), ("Quarterly", "quarter", False), ("yearly", "year", False),
     ("every paycheck", "paycheck", False), ("week", "week", False),
