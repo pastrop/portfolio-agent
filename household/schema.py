@@ -529,7 +529,12 @@ def _pct(x: float) -> str:
 
 
 # Every setting but the what-if checks' horizon, at its default, so that nothing
-# the plan or the check uses is hidden.
+# the plan or the check uses is hidden.  That includes both loss limits, on
+# purpose: the file shows them, `plan` still asks for both in a terminal and
+# prints the ones it plans with, and a file without them still stops with "set
+# your loss limit first".  The taxable accounts' limit stays at its own value
+# when the all-accounts limit changes, since that money may be needed soon;
+# "same as all accounts" makes it follow instead.
 _DEFAULTS = Settings()
 TEMPLATE: dict[str, Any] = {
     "settings": {

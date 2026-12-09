@@ -505,7 +505,8 @@ is asked again. `--limit` skips the question, and so does running `plan`
 without a terminal, for example from a script; it then uses
 `max_loss_in_one_year_all_accounts` from the file. The template sets it and
 `max_loss_in_one_year_taxable_accounts` to 10%, so the file always shows both
-limits; `plan` still asks for both.
+limits; `plan` still asks for both. The taxable accounts keep their 10% if you
+change the all-accounts limit; write `"same as all accounts"` to make it follow.
 
 These numbers are for calendar years, before rounding to whole shares. The
 report repeats the table after planning, with each limit aimed as far below
