@@ -222,9 +222,9 @@ def recognise(h: Holding, market, *, international_qualified: float = 0.70) -> R
     if not m.get("found"):
         r = Recognition(symbol=sym, kind="unknown", split={"other": 1.0},
                         income={"ordinary": 1.0}, recognised=False)
-        r.notes.append(f"{sym} was not found on Yahoo" + (f", nor was its proxy {h.proxy}"
-                                                         if h.proxy else "")
-                       + "; add a similar public fund as \"proxy\"")
+        r.notes.append(f"{sym} was not found on Yahoo"
+                       + (f", nor was its similar_public_fund {h.proxy}" if h.proxy else "")
+                       + "; give a similar public fund as \"similar_public_fund\"")
         if h.yield_ is not None:
             r.yield_, r.yield_source = h.yield_, "your file"
         return r
@@ -236,7 +236,8 @@ def recognise(h: Holding, market, *, international_qualified: float = 0.70) -> R
                     market_cap=m.get("market_cap"), exchange=m.get("exchange"),
                     top_holdings=m.get("top_holdings"))
     if meta_symbol != sym:
-        r.notes.append(f"{sym} is not on Yahoo; described by your proxy {meta_symbol}")
+        r.notes.append(f"{sym} is not on Yahoo; described by its similar_public_fund "
+                       f"{meta_symbol}")
     treasury = muni = reit = False
     if qt == "EQUITY":
         r.kind = "stock"
@@ -276,7 +277,8 @@ def recognise(h: Holding, market, *, international_qualified: float = 0.70) -> R
             else:
                 r.split, r.recognised = {"other": 1.0}, False
                 r.notes.append(f"{sym}: category '{cat or 'none'}' is not recognised; "
-                               f"counted as Other. Add a similar fund as \"proxy\" to fix this")
+                               f"counted as Other. Give a similar public fund as "
+                               f"\"similar_public_fund\" to fix this")
         treasury = r.asset_class in TREASURY_CLASSES or (
             r.split.keys() <= {"bonds", "cash"} and bool(_TREASURY_NAME.search(name or "")))
         muni = r.asset_class == "muni"

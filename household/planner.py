@@ -13,13 +13,13 @@ Rules it follows:
     largest fund it holds in the same category as the fund list's core choice
     (SPYM, IDEV, IEMG, AGG, SGOV), or else the core choice itself, so an
     option-income fund such as JEPI doesn't stand in for an S&P 500 fund;
-  * holdings you mark "keep" stay at or above the amount you set;
+  * holdings listed under "holdings_to_keep" stay at or above the amount set;
   * the household's loss on your money in each of 2008, 2020 and 2022 stays
     within the limit: each holding's own calendar-year return, with a
     stand-in for years it has no data (the same numbers as the check);
-  * so does the loss of the accounts whose money you may need soon (every
-    taxable account unless the file lists them), on their own money, within
-    a limit of their own: the household's unless you set another or "none".
+  * so does the loss of the taxable accounts (or the accounts the file lists
+    for that limit), on their own money, within a limit of their own: the
+    household's unless you set another or "none".
     Without it, the stocks go where they cost the least tax, the taxable
     accounts, while a 401(k) of cash meets the household's limit;
   * international stocks stay within 5 points of their share of your stocks
@@ -196,8 +196,8 @@ def names_text(names: list[str]) -> str:
 
 
 def near_term(hh: Household) -> dict[str, Any] | None:
-    """The accounts whose money you may need soon (every taxable account unless the
-    file lists them) and their own loss limit: the file's, else the household's;
+    """The accounts under the taxable accounts limit (every taxable account unless
+    the file lists others) and their own loss limit: the file's, else the household's;
     NO_LIMIT when you chose none.  None when there are no such accounts, or when
     they are the whole household and their limit is no stricter than its."""
     s = hh.settings
@@ -210,7 +210,7 @@ def near_term(hh: Household) -> dict[str, Any] | None:
     if len(names) == len(hh.accounts) and limit >= s.limit:
         return None
     return {"accounts": names, "label": names_text(names), "limit": limit,
-            "set": s.near_term_limit is not None}
+            "set": s.near_term_limit is not None, "listed": s.near_term_accounts is not None}
 
 
 def _menu(acct: Account) -> list[str] | None:
@@ -878,7 +878,8 @@ def reason(t: dict, a: Asset, s, *, here: list[tuple[Asset, float]] = (),
             if fell:
                 y = min(fell, key=fell.get)
                 return (f"fell {-fell[y]:.0%} in {y}: selling it keeps {_within_own(near)}; "
-                        f'{tax}. To hold on to it, list it under "keep" in the household file')
+                        f'{tax}. To hold on to it, list it under "holdings_to_keep" in the '
+                        f'household file')
         if kind == "bonds":
             if not taxfree:
                 return (f"its interest costs {drag:.2%} of its value a year in tax here; "
@@ -901,7 +902,8 @@ def reason(t: dict, a: Asset, s, *, here: list[tuple[Asset, float]] = (),
                 return (f"fell {-a.pos.returns[y]:.0%} in {y}, against "
                         f"{-swap.pos.returns[y]:.0%} for {swap.symbol}: without it the "
                         f"household can hold more stocks within the loss limit; {tax}. "
-                        f'To hold on to it, list it under "keep" in the household file')
+                        f'To hold on to it, list it under "holdings_to_keep" in the '
+                        f'household file')
         parts = []
         if past_limit:
             parts.append("lowers the household's loss in a bad year")
@@ -1136,9 +1138,9 @@ def make_plan(hh: Household, market, *, today: _dt.date | None = None,
               tax_budget: float | None = None, with_whatif: bool = True,
               chains: dict | None = None) -> dict[str, Any]:
     if not hh.limit_given:
-        raise PlanError("set your loss limit first: settings.limit in the household file, "
-                        "or --limit. It is the most your money may lose in a calendar year "
-                        "such as 2008 or 2022, for example 0.10 for 10%.")
+        raise PlanError("set your loss limit first: settings.max_loss_in_one_year_all_accounts "
+                        "in the household file, or --limit. It is the most your money may "
+                        "lose in a calendar year such as 2008 or 2022, for example \"10%\".")
     today = today or _dt.date.today()
     s = hh.settings
     target = s.limit
@@ -1260,6 +1262,7 @@ def make_plan(hh: Household, market, *, today: _dt.date | None = None,
         near = {"accounts": nt["accounts"], "label": nt["label"],
                 "limit": near_target if near_on else None,
                 "limit_used": near_used if near_on else None, "set": nt["set"],
+                "listed": nt["listed"],
                 "reachable": near_reachable, "binding": list(near_binding),
                 "before": _view(near_before), "after": _view(near_after),
                 "rest": None if rest_before is None else {

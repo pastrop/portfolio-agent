@@ -29,6 +29,13 @@ def _lim(v: float) -> str:
     return f"{round(v * 100, 4):g}%"
 
 
+def _group(near: dict) -> str:
+    """What the accounts under the second limit are, in the file's words."""
+    s = "" if len(near["accounts"]) == 1 else "s"
+    return (f"the account{s} listed under taxable_accounts_limit_applies_to"
+            if near.get("listed") else f"your taxable account{s}")
+
+
 def _own(near: dict[str, Any]) -> str:
     return "its own" if len(near["accounts"]) == 1 else "their own"
 
@@ -53,7 +60,7 @@ def markdown(res: dict[str, Any]) -> str:
     push("")
     own = ""
     if near:
-        own = (f" {near['label']}, the money you may need soon, "
+        own = (f" {near['label']}, {_group(near)}, "
                + (f"{'has' if len(near['accounts']) == 1 else 'have'} no limit of "
                   f"{_own(near)} (your choice)." if near["limit"] is None else
                   f"{'has' if len(near['accounts']) == 1 else 'have'} a limit of "
@@ -110,7 +117,7 @@ def markdown(res: dict[str, Any]) -> str:
         whose = (f"you set {pct(share, digits=0)}, give or take {band * 100:.0f} points"
                  if res.get("international_share_set", True) else
                  f"kept within {band * 100:.0f} points of today's share unless you set "
-                 f"settings.international_share")
+                 f"settings.target_international_share_of_stocks")
         push(f"- **International stocks, as a share of your stocks:** "
              f"{pct(intl['before'])} → {pct(intl['after'])} ({whose})"
              + (": outside that range, because meeting it would cost more than 25 cents "
@@ -147,9 +154,10 @@ def markdown(res: dict[str, Any]) -> str:
             used = pct(res["limit_used"]) if tight else "the limit itself"
         push(f"- **Limit used for solving: {used}.** {_tightened(res)}")
     for m in res.get("menu_missing", []):
-        push(f"- **{m['account']} has no fund menu in the household file**, so it may only "
-             f"buy the funds it holds ({', '.join(m['funds']) or 'none'}). Add its menu "
-             f"(\"menu\": [\"...\"]) to let the planner choose among all its funds.")
+        push(f"- **{m['account']} has no funds_available_to_buy in the household file**, "
+             f"so it may only buy the funds it holds ({', '.join(m['funds']) or 'none'}). "
+             f"List every fund it offers (\"funds_available_to_buy\": [\"...\"]) to let the "
+             f"planner choose among them.")
     push("")
 
     # ---- trades ------------------------------------------------------------
@@ -422,7 +430,7 @@ def markdown(res: dict[str, Any]) -> str:
     whose = ("the share you set" if res.get("international_share_set", True)
              else "today's share")
     push("- **Rules:** each account's total stays the same; no individual stocks are "
-         "bought; \"keep\" amounts stay; each year's loss stays within the limit"
+         "bought; the amounts in holdings_to_keep stay; each year's loss stays within the limit"
          + (f", for the household and, on {_own(near)}, for {near['label']} "
             f"({_lim(near['limit'])})" if near and near["limit"] is not None else "")
          + (f"; international stocks stay within {res['split_band'] * 100:.0f} points of "
@@ -437,8 +445,8 @@ def markdown(res: dict[str, Any]) -> str:
          + (f"; tax due now at most {money(res['tax_budget'])}"
             if res["tax_budget"] is not None else "")
          + "; a holding sold at a loss isn't bought in any account.")
-    push("- **Funds it may buy:** in an account with a menu, the menu funds; in a 401(k), "
-         "403(b) or 457 without a menu, only the funds it holds. Any other account buys, "
+    push("- **Funds it may buy:** in an account with funds_available_to_buy, those funds; in "
+         "a 401(k), 403(b) or 457 without them, only the funds it holds. Any other account buys, "
          "for each kind of holding, the largest fund it holds in the same Morningstar "
          "category as the fund list's core choice (SPYM for US stocks, IDEV international, "
          "IEMG emerging markets, AGG bonds, SGOV cash), or else the core choice itself. A "
@@ -584,7 +592,7 @@ def _push_groups(push, near: dict[str, Any]) -> None:
     push("## Losses by group of accounts")
     push("")
     push(f"The household's limit is judged on all your money together. {near['label']}, "
-         f"the money you may need soon, "
+         f"{_group(near)}, "
          + (f"{'has' if len(near['accounts']) == 1 else 'have'} no limit of {_own(near)}."
             if near["limit"] is None else
             f"also {'has' if len(near['accounts']) == 1 else 'have'} a limit of "
@@ -655,6 +663,7 @@ def _push_near_table(push, res: dict[str, Any], near: dict[str, Any]) -> None:
             note += (f" Each was aimed {margin * 100:.1f} points below its limit, "
                      f"as this plan was.")
     push(note + " To change the limit, answer the question `plan` asks, or set "
-         "settings.near_term_limit in the household file (\"none\" for no limit of "
-         f"{_own(near)}).")
+         "settings.max_loss_in_one_year_taxable_accounts in the household file (\"none\" "
+         f"for no limit of {_own(near)}, \"same as all accounts\" to follow the "
+         f"household's limit).")
     push("")

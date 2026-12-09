@@ -43,8 +43,8 @@ def markdown(res: dict[str, Any]) -> str:
     push("")
     push(f"{res.get('source') or 'household file'} · {res['as_of']} · loss limit "
          f"{pct(limit, digits=0)}"
-         + ("" if res.get("limit_given", True) else " (the default: set settings.limit to "
-            "your own)")
+         + ("" if res.get("limit_given", True) else
+            " (the default: set settings.max_loss_in_one_year_all_accounts to your own)")
          + f" in a calendar year, judged on your money. No trades are "
          f"proposed; this is measurement only. Not tax advice.")
     push("")
