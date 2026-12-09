@@ -79,7 +79,7 @@ def fund_yield_lines(rows: list[dict[str, Any]], treasury: dict[str, Any]) -> li
         if r["source"] == "today's rates":
             how = r["basis"]
         elif r["source"] == "your file":
-            how = "your setting (\"yield\" in the household file)"
+            how = "your setting (yearly_yield in the household file)"
         elif r["source"] == "Yahoo":
             how = ("what it paid over the past year: Treasury yields don't describe "
                    + (f"{r['category']} funds" if r["category"] else "this fund"))

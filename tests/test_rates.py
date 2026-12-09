@@ -325,7 +325,7 @@ def test_a_site_that_doesnt_answer_is_tried_once_and_rested(tmp_path, monkeypatc
     assert len(calls) == 1                  # not last year's file as well
     # the next run within 10 minutes doesn't wait on it
     assert R.today(str(tmp_path), on=on) is None and len(calls) == 1
-    note = tmp_path / "rates" / "no_answer_home.treasury.gov"
+    note = tmp_path / "rates" / "resting_home.treasury.gov"
     os.utime(note, (time.time() - R.RETRY_AFTER - 1,) * 2)
     assert R.today(str(tmp_path), on=on) is None and len(calls) == 2
     # --refresh tries at once
@@ -334,6 +334,22 @@ def test_a_site_that_doesnt_answer_is_tried_once_and_rested(tmp_path, monkeypatc
     monkeypatch.setattr(R.urllib.request, "urlopen", _answers(calls))
     assert R.today(str(tmp_path), refresh=True, on=on) == RATES
     assert not note.exists()
+
+
+@pytest.mark.parametrize("code", [403, 429, 503])
+def test_a_busy_or_refusing_site_is_rested(tmp_path, monkeypatch, code):
+    import datetime as dt
+    import urllib.error
+    on = dt.date(2026, 12, 9)
+    calls = []
+
+    def busy(req, timeout):
+        calls.append(req.full_url)
+        raise urllib.error.HTTPError(req.full_url, code, "busy", {}, None)
+    monkeypatch.setattr(R.urllib.request, "urlopen", busy)
+    assert R.today(str(tmp_path), on=on) is None and len(calls) == 1
+    assert R.today(str(tmp_path), on=on) is None and len(calls) == 1
+    assert (tmp_path / "rates" / "resting_home.treasury.gov").exists()
 
 
 def test_a_missing_file_doesnt_rest_the_site(tmp_path, monkeypatch):
@@ -351,7 +367,7 @@ def test_a_missing_file_doesnt_rest_the_site(tmp_path, monkeypatch):
     got = R.today(str(tmp_path), on=dt.date(2027, 1, 2))
     assert got is not None and got.as_of == "2026-12-09" and got.real
     assert len(calls) == 5                  # 2027 and 2026, twice; then FRED
-    assert not (tmp_path / "rates" / "no_answer_home.treasury.gov").exists()
+    assert not (tmp_path / "rates" / "resting_home.treasury.gov").exists()
 
 
 def test_yahoo_market_says_when_rates_are_missing(tmp_path, monkeypatch):
@@ -453,7 +469,7 @@ def test_each_way_a_fund_yield_is_explained():
     text = "\n".join(render.fund_yield_lines(rows, check.today_rates(
         StaticMarket(META, th.make_prices(tp.FIRST), rates=RATES))))
     assert "| AGG | 5.14% | 8.5-year Treasury ... | 4.14% |" in text
-    assert '| BND | 5.00% | your setting ("yield" in the household file) | — |' in text
+    assert "| BND | 5.00% | your setting (yearly_yield in the household file) | — |" in text
     assert ("| HYG | 5.70% | what it paid over the past year: Treasury yields don't "
             "describe High Yield Bond funds | 5.70% |") in text
     assert ("| VMSXX | 2.80% | what it paid over the past year: Treasury yields don't "

@@ -14,8 +14,8 @@ So the check and the planner value cash and bond funds at today's yields instead
   BofA US Corporate indexes' option-adjusted spreads, from FRED (fred.stlouisfed.org).
 
 Both are public and need no key.  They are cached in household/.cache/rates for a day,
-and the requests carry no personal data.  A site that doesn't answer is tried once per
-run, and not again for 10 minutes.  ``today`` never raises: without the data it
+and the requests carry no personal data.  A site that doesn't answer, or answers that
+it's busy or won't serve the file, is tried once per run, and not again for 10 minutes.  ``today`` never raises: without the data it
 returns None, and every fund keeps Yahoo's figure.
 """
 from __future__ import annotations
@@ -46,6 +46,7 @@ TTL = 86400                             # a day, like prices
 MAX_BYTES = 5_000_000
 TIMEOUT = 20                            # seconds
 RETRY_AFTER = 600                       # a site that didn't answer rests 10 minutes
+REST_CODES = (403, 429)                 # refused, too many requests; and every 5xx
 
 
 def _interp(points: tuple[tuple[float, float], ...], years: float) -> float | None:
@@ -185,17 +186,18 @@ def _get(url: str, path: str, refresh: bool, usable: Callable[[str], bool],
     """The text at ``url``, cached at ``path`` for a day.  If the download fails or
     isn't usable, the cached copy, however old; None if there is none.
 
-    A site that doesn't answer (no network, a timeout) is tried once per run: ``down``
-    holds the sites that didn't.  A note in the cache folder rests it for RETRY_AFTER
-    seconds, so runs without the network don't each wait TIMEOUT seconds per file.
-    A site that answers with an error, such as a file that doesn't exist yet, isn't
-    rested.  ``refresh`` tries again at once."""
+    A site that doesn't answer (no network, a timeout), or answers that it's busy or
+    won't serve the file (403, 429, 5xx), is tried once per run: ``down`` holds those
+    sites.  A note in the cache folder rests it for RETRY_AFTER seconds, so runs
+    without the network don't each wait TIMEOUT seconds per file, and a busy site
+    isn't asked again on every run.  A file that doesn't exist (404, such as the new
+    year's in early January) doesn't rest the site.  ``refresh`` tries again at once."""
     age = _age(path)
     if not refresh and age is not None and age < TTL:
         return _read(path)
     down = set() if down is None else down
     host = urllib.parse.urlsplit(url).hostname or ""
-    note = os.path.join(os.path.dirname(path), f"no_answer_{host}")
+    note = os.path.join(os.path.dirname(path), f"resting_{host}")
     rested = _age(note)
     if host in down or (not refresh and rested is not None and rested < RETRY_AFTER):
         down.add(host)
@@ -206,8 +208,11 @@ def _get(url: str, path: str, refresh: bool, usable: Callable[[str], bool],
         req = urllib.request.Request(url)
         with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
             body = resp.read(MAX_BYTES + 1)
-    except urllib.error.HTTPError:        # it answered: no such file, or an error
-        _mark(note, False)
+    except urllib.error.HTTPError as exc:     # it answered, with an error
+        busy = exc.code in REST_CODES or exc.code >= 500
+        if busy:
+            down.add(host)
+        _mark(note, busy)
         return _read(path)
     except Exception:                     # no answer: offline, a timeout, refused
         down.add(host)
